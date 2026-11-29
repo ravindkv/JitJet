@@ -1,0 +1,27 @@
+% chapter 11: the strips. Left: the charge of a particle, shared with the neighbours. Right: the rule of the FED.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]}]
+% left: sharing
+\node[font=\small] at (3.5,5.1) {the charge induced on the strips};
+\fill[blue!8] (0,0) rectangle (7,1.4); \draw (0,0) rectangle (7,1.4);
+\foreach \i in {0,...,6} \fill[orange!70] (\i+0.3,1.4) rectangle (\i+0.7,1.55);
+\draw[very thick] (3.25,-0.5) -- (3.75,2.0);
+\foreach \i/\h/\l in {1/0.045/{1.2\,\%},2/0.27/{7\,\%},3/3.2/{$84\,\%$},4/0.27/{7\,\%},5/0.045/{1.2\,\%}} {
+  \fill[orange!70] (\i+0.25,1.75) rectangle (\i+0.75,{1.75+\h*0.75});
+  \node[above,font=\scriptsize] at (\i+0.5,{1.75+\h*0.75}) {\l}; }
+\draw[<->] (3.3,-0.75) -- (4.3,-0.75) node[midway,below,font=\scriptsize] {pitch, 80 to $183\um$};
+\node[font=\scriptsize,align=left] at (0.9,3.1) {cross-talk between\\neighbouring strips\\(inner barrel)};
+% right: the zero suppression
+\begin{scope}[shift={(9.0,0)}]
+\node[font=\small] at (4.3,5.1) {what the FED writes};
+\draw[->] (0,0) -- (8.9,0) node[below left,font=\scriptsize] {strip};
+\draw[->] (0,0) -- (0,4.1) node[above,font=\scriptsize] {counts};
+\draw[red!75!black,thick,dashed] (0,2.5) -- (8.7,2.5) node[above left,font=\scriptsize] {5 times the noise};
+\draw[red!75!black,dashed] (0,1.0) -- (8.7,1.0) node[above left,font=\scriptsize] {2 times the noise};
+\foreach \i/\h/\c in {0/0.3/black!25, 1/-0.2/black!25, 2/1.25/green!55!black, 3/3.6/green!55!black, 4/1.6/green!55!black, 5/0.5/black!25,
+                      6/1.3/black!25, 7/0.2/black!25, 8/1.15/green!55!black, 9/1.2/green!55!black, 10/-0.3/black!25, 11/0.4/black!25}
+  \fill[\c] (0.3+0.68*\i,0) rectangle (0.78+0.68*\i,\h);
+\node[font=\scriptsize,align=center] at (2.6,-0.55) {a particle};
+\node[font=\scriptsize,align=center] at (4.6,-0.55) {alone:\\not written};
+\node[font=\scriptsize,align=center] at (6.6,-0.55) {two neighbours:\\written, noise};
+\end{scope}
+\end{tikzpicture}

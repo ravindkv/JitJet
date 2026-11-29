@@ -1,0 +1,33 @@
+% chapter 11: one crystal from light to a frame, and who decides whether the frame is written.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,minimum height=10mm,text width=2.2cm,align=center,inner sep=2pt}]
+% the crystal
+\fill[green!18] (0,0.55) -- (3.2,0.7) -- (3.2,-0.7) -- (0,-0.55) -- cycle;
+\draw (0,0.55) -- (3.2,0.7) -- (3.2,-0.7) -- (0,-0.55) -- cycle;
+\fill[orange!75] (3.2,-0.35) rectangle (3.45,0.35);
+\draw[->,thick] (-1.0,0) -- (0,0);
+\foreach \x/\y in {0.4/0.1,0.7/-0.15,0.9/0.2,1.2/0.0,1.3/-0.3,1.6/0.25,1.9/-0.1,2.2/0.15,2.5/-0.25} \fill[green!45!black] (\x,\y) circle (1.2pt);
+\node[font=\scriptsize] at (1.6,1.05) {PbWO$_4$, 23\,cm};
+\node[font=\scriptsize,align=center] at (3.3,-1.15) {photodiode\\(APD)};
+\node[b] (g) at (5.6,0) {amplifier, three gains\\$\times12,\ \times6,\ \times1$};
+\node[b] (a) at (8.6,0) {12-bit ADC\\every $25\ns$};
+\node[b,fill=green!12,text width=3.4cm] (f) at (12.2,0) {frame: ten samples\\{\scriptsize\ttfamily 201 198 200 200 271 294 \dots}};
+\draw[->] (3.45,0) -- (g); \draw[->] (g) -- (a); \draw[->] (a) -- (f);
+\node[font=\scriptsize,text=black!65,align=center] at (1.3,-2.1) {$E\times2250$ photoelectrons\\$\times$ the light still given};
+\node[font=\scriptsize,text=black!65,align=center] at (5.6,-1.05) {the highest gain\\that fits};
+\node[font=\scriptsize,text=black!65,align=center] at (8.6,-1.05) {pedestal 200,\\noise, 1 count $=34\MeV$};
+% the trigger tower and the selective readout
+\begin{scope}[shift={(4.9,-5.9)}]
+\foreach \i in {0,1,2} \foreach \j in {0,1,2} { \fill[orange!15] (1.0*\i,1.0*\j) rectangle ++(1.0,1.0); }
+\fill[orange!50] (1.0,1.0) rectangle ++(1.0,1.0);
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} \draw[black!40,line width=0.2pt] (1.0+0.2*\i,1.0+0.2*\j) rectangle ++(0.2,0.2);
+\foreach \i in {0,1,2} \foreach \j in {0,1,2} { \draw[black!55] (1.0*\i,1.0*\j) rectangle ++(1.0,1.0); }
+\node[font=\scriptsize,align=center] at (1.5,3.3) {trigger towers of $5\times5$ crystals};
+\node[font=\scriptsize,align=left,anchor=west] at (3.6,2.55) {primitive of the tower $\geq4\GeV$: the tower\\\emph{and its eight neighbours} are read in full};
+\node[font=\scriptsize,align=left,anchor=west] at (3.6,1.5) {$\geq2\GeV$: the tower alone is read in full};
+\node[font=\scriptsize,align=left,anchor=west] at (3.6,0.5) {below: a crystal is written only if its\\filter amplitude passes $9.5$ counts};
+\end{scope}
+\draw[->] (a.south) ++(0,-0.95) -- ++(0,-0.45) -| (6.4,-2.35) node[pos=0.25,above,font=\scriptsize] {all frames};
+\draw[->] (12.6,-2.85) -- (12.6,-0.55);
+\node[font=\scriptsize,align=left,anchor=west] at (12.75,-1.7) {written,\\or not};
+\end{tikzpicture}

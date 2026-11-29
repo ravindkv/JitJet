@@ -172,7 +172,11 @@ FIGURES := example/ME/journey_ME.pdf \
            example/SIM/Standalone/pages/simHits_mixed_10_SIM_ALL_etaphi.png \
            example/SIM/Standalone/pages/geant4_tracker.png \
            example/SIM/Standalone/theory_SIM.pdf \
-           example/SIM/Standalone/animate_standalone_SIM_stills.pdf
+           example/SIM/Standalone/animate_standalone_SIM_stills.pdf \
+           example/DIGI/Standalone/digi_ledger.tex \
+           example/DIGI/Standalone/pages/digis_signal_11_DIGI_etaphi.png \
+           example/DIGI/Standalone/theory_DIGI.pdf \
+           example/DIGI/Standalone/animate_standalone_DIGI_stills.pdf
 
 figures: $(FIGURES)
 
@@ -379,7 +383,7 @@ example/PS/Standalone/veto_algorithm.pdf: example/PS/Standalone/plot_veto_algori
 # Event records produced by the standalone scripts. They are committed; run
 # `make records` after changing a script (needs numpy + scipy).
 RECORDS := example/PS/event_PS.lhe example/MPI/event_MPI.lhe example/Had/event_Had.lhe example/Decay/event_Decay.lhe example/GenJet/event_GenJet.lhe \
-           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe
+           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe example/DIGI/event_DIGI.lhe
 
 records: $(RECORDS)
 
@@ -480,6 +484,34 @@ $(SIMDIR)/theory_SIM.pdf: $(SIMDIR)/plot_theory_SIM.py example/SIM/event_SIM.lhe
 $(SIMDIR)/animate_standalone_SIM_stills.pdf: $(SIMDIR)/animate_standalone_SIM.py $(SIMDIR)/pages/geant4_tracker.png $(SIMDIR)/pages/simHits_mixed_10_SIM_ALL_etaphi.png example/SIM/event_SIM.lhe
 	$(PYTHON) $(SIMDIR)/animate_standalone_SIM.py --stills $@ --no-video
 
+# Chapter 11: the digitisers of CMSSW in NumPy (standalone_DIGI.py) on the three Geant4 hit files of chapter 10.
+# Three samples: the family alone, with its own bunch crossing, with all sixteen (a second, three seconds, twelve).
+# release_shapes_DIGI.npz holds the pulse shapes of the release and is committed; `make digi-shapes CMSSW_SRC=...`
+# remakes it from a checkout of cms-sw/cmssw. tables_DIGI.py writes the tables of the chapter and the record.
+DIGIDIR := example/DIGI/Standalone
+DIGIS := example/DIGI/digis_signal.npz example/DIGI/digis_intime.npz example/DIGI/digis_mixed.npz
+DIGISRC := $(DIGIDIR)/standalone_DIGI.py $(DIGIDIR)/release_DIGI.py $(DIGIDIR)/release_shapes_DIGI.npz
+digi-shapes:
+	$(PYTHON) $(DIGIDIR)/port_release_DIGI.py --src $(CMSSW_SRC)
+example/DIGI/digis_signal.npz: $(DIGISRC) example/SIM/simhits_signal.npz
+	$(PYTHON) $(DIGIDIR)/standalone_DIGI.py --mix none -vv --log $(DIGIDIR)/standalone_DIGI_signal.log --quiet
+example/DIGI/digis_intime.npz: $(DIGISRC) example/SIM/simhits_signal.npz example/SIM/simhits_intime.npz
+	$(PYTHON) $(DIGIDIR)/standalone_DIGI.py --mix intime --quiet
+example/DIGI/digis_mixed.npz: $(DIGISRC) $(SIMHITS)
+	$(PYTHON) $(DIGIDIR)/standalone_DIGI.py --mix all -vv --log $(DIGIDIR)/standalone_DIGI.log --quiet
+digi-validate $(DIGIDIR)/validate_DIGI.json: $(DIGIDIR)/validate_DIGI.py $(DIGIDIR)/release_DIGI.py
+	$(PYTHON) $(DIGIDIR)/validate_DIGI.py > $(DIGIDIR)/validate_DIGI.log
+example/DIGI/event_DIGI.lhe: $(DIGIDIR)/tables_DIGI.py $(DIGIS) $(DIGIDIR)/validate_DIGI.json example/SIM/event_SIM.lhe
+	$(PYTHON) $(DIGIDIR)/tables_DIGI.py
+$(DIGIDIR)/digi_ledger.tex: example/DIGI/event_DIGI.lhe
+$(DIGIDIR)/pages/digis_signal_11_DIGI_etaphi.png: $(DIGIDIR)/plot_digis_DIGI.py $(DIGIS)
+	$(PYTHON) $(DIGIDIR)/plot_digis_DIGI.py
+	example/compress_png.sh $(DIGIDIR)/pages/digis_*.png
+$(DIGIDIR)/theory_DIGI.pdf: $(DIGIDIR)/plot_theory_DIGI.py $(DIGISRC) $(SIMHITS)
+	$(PYTHON) $(DIGIDIR)/plot_theory_DIGI.py -o $@ > $(DIGIDIR)/plot_theory_DIGI.log
+$(DIGIDIR)/animate_standalone_DIGI_stills.pdf: $(DIGIDIR)/animate_standalone_DIGI.py $(DIGIDIR)/theory_DIGI.pdf $(DIGIDIR)/pages/digis_signal_11_DIGI_etaphi.png example/DIGI/event_DIGI.lhe
+	$(PYTHON) $(DIGIDIR)/animate_standalone_DIGI.py --stills $@ --no-video
+
 clean:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \
 	      $(MAIN).lof $(MAIN).lot $(MAIN).fls $(MAIN).fdb_latexmk $(MAIN).pyg chapter/*.aux chapter/aux/*.aux \
@@ -494,4 +526,4 @@ clean:
 distclean: clean
 	rm -f $(MAIN).pdf $(COVER) $(PRERENDER) cover/cover_timeline.pdf cover/cover_timeline_minimal.pdf cover/cover_timeline_spiral.pdf
 
-.PHONY: venv-sim gdml shapes sim-validate sim-intime sim-oot quickcover cover-timeline cover-timeline-minimal cover-timeline-spiral cover-video cover-video-short trailer-part1 cover-youtube profile-youtube thumbnails-youtube figures records clean distclean
+.PHONY: venv-sim gdml shapes sim-validate sim-intime sim-oot digi-shapes digi-validate quickcover cover-timeline cover-timeline-minimal cover-timeline-spiral cover-video cover-video-short trailer-part1 cover-youtube profile-youtube thumbnails-youtube figures records clean distclean

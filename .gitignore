@@ -101,5 +101,10 @@ example/SIM/g4tracks_signal.npz
 example/SIM/simhits_*_fast.npz
 example/SIM/g4pileup_display.npz
 example/SIM/Standalone/*.out
+# chapter 11: remade in seconds by standalone_DIGI.py from the hit files of chapter 10
+example/DIGI/digis_*.npz
+example/DIGI/Standalone/*.srt
+example/DIGI/Standalone/*.mp4
+example/DIGI/Standalone/*.out
 example/SIM/Standalone/geant4_worker_*.out
 example/SIM/Standalone/.venv/

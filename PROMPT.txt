@@ -1,5 +1,16 @@
 
 --------------------------------------------
+2026-11-29| P42_AddedCh11DIGI
+--------------------------------------------
+
+Let us update the next chapter (DIGI):
++ Change title to "The Digital Avatar of the Hits: The RAW to DIGI step"
++ Follow the flow of previous chapter
++ Enforce the Constitution.md
++ The corresponding step from CMSSW in example/DIGI/CMSSW/README.md
+
+
+--------------------------------------------
 2026-11-28| P41_ReviewedCh10SIM
 --------------------------------------------
 Comments on the JitJet.pdf:

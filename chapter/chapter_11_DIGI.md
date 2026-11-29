@@ -1,33 +1,34 @@
-# Chapter 11 companion: The Customs Form (DIGI)
+# Chapter 11 companion: The Digital Avatar of the Hits (DIGI)
 
-> **Skeleton (2026-11-15).** The sections below follow Constitution rule D; every
-> *TODO* marks content still to come. The chapter itself is
-> [`chapter_11_DIGI.tex`](chapter_11_DIGI.tex).
+This is the technical companion of chapter 11, *The Digital Avatar of the Hits: The RAW to DIGI step*
+([`chapter_11_DIGI.tex`](chapter_11_DIGI.tex)). The chapter gives the physics; this page says how to run the
+scripts, how to read what they write, how each number of the official packages was obtained, and lists every
+table the chapter quotes with the command that produced it. All files are in [`example/DIGI/`](../example/DIGI/)
+unless stated otherwise; the CMSSW side (the DIGI step of the signal alone, of one pileup collision alone and of
+the mixed event) is in [JitJetSW](https://github.com/ravindkv/JitJetSW), see section 4.3.
 
-This is the technical companion of chapter 11, *The Customs Form: Digitisation*. The chapter gives
-the physics; this page says how to run the scripts, how to read what they write, how
-each number of the official packages was obtained, and lists every table the chapter
-quotes with the command that produced it. All files are in
-[`example/DIGI/`](../example/DIGI/) of this repository unless stated otherwise; the
-CMSSW side (the DIGI step of the mixed event) is in [JitJetSW](https://github.com/ravindkv/JitJetSW) and is
-written up there, see section 4.3.
+The conditions are those of Run 3 in 2025, as in chapters 8 to 10: 13.6 TeV, mu = 60 in the sixteen bunch
+crossings bx = -12 ... +3, a 3.8 T field, and for this stop the conditions of the 2025 detector (global tag
+`150X_mcRun3_2025_realistic_v1` of `CMSSW_15_0_5`): the noise, the light the crystals have lost, the dark
+currents of the SiPMs, the thresholds.
 
-The conditions are those of Run 3 in 2025, as in chapter 8: 13.6 TeV, mu = 60, the
-2025 beam spot and the CMS detector of 2025 (`CMSSW_15_0_5`, `auto:phase1_2025_realistic`,
-era `Run3_2025`; the geometry is the `Extended2024` one, which the 2025 global tag reads unchanged). The HL-LHC appears only in
-the exercises and the open problems.
+**Every number of the chapter is the output of `standalone_DIGI.py`** on the three Geant4 hit files of chapter
+10, with seed 1. The exceptions are the middle column of the table "The digitisation obtained three ways" (the
+release without an event, `validate_DIGI.py`) and its right-hand column (CMSSW, JitJetSW).
 
 | | |
 |---|---|
-| Stage | the mixed SimHits of chapter 10 turned into charge, pulses, pedestals, noise and ADC counts, with zero suppression |
-| Standalone script | `example/DIGI/Standalone/standalone_DIGI.py` (TODO: to be written) |
-| Input | the mixed SimHits of chapter 10 |
-| Event record | `example/DIGI/event_DIGI.*` (TODO) |
-| Learning-mode log | `example/DIGI/Standalone/standalone_DIGI.log` (`-v`, seed 1) and its summary `standalone_DIGI.json` (TODO) |
-| Validation with official packages | `example/DIGI/Standalone/validate_DIGI.py`: the digitiser models with the 2025 conditions (TODO) |
-| CMSSW figure | `example/DIGI/CMSSW/*_11_DIGI.pdf`, the lower panel of the chapter's display (TODO) |
-| CMSSW write-up (JitJetSW) | physics details: [`chapter_11_DIGI.tex`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.tex); technical companion: [`chapter_11_DIGI.md`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.md) |
-| Film | scene 11 of the [JitJet playlist](https://www.youtube.com/playlist?list=PLbSW20iyZFd4) (TODO) |
+| Stage | the hits of chapter 10 (family, in-time crowd, out-of-time crowd) turned into charge, pulses, samples every 25 ns, pedestals, noise and counts; thresholds, zero suppression and selective readout |
+| Standalone scripts | [`standalone_DIGI.py`](../example/DIGI/Standalone/standalone_DIGI.py) (the digitisers of CMSSW in NumPy: pixels, strips, ECAL with preshower, HB, HE, HF), [`release_DIGI.py`](../example/DIGI/Standalone/release_DIGI.py) (every parameter and pulse shape, with its source), [`tables_DIGI.py`](../example/DIGI/Standalone/tables_DIGI.py) (the tables and the record) |
+| Input | `example/SIM/simhits_signal.npz`, `simhits_intime.npz`, `simhits_oot.npz` (chapter 10; the last one is not in git, `make sim-oot`) |
+| Digis | `example/DIGI/digis_signal.npz` (1.6 MB), `digis_intime.npz` (4 MB), `digis_mixed.npz` (7 MB); not in git, remade in seconds |
+| Event record | [`example/DIGI/event_DIGI.lhe`](../example/DIGI/event_DIGI.lhe): the chapter-10 record plus two tables |
+| Logs | [`standalone_DIGI.log`](../example/DIGI/Standalone/standalone_DIGI.log) (`-vv`, the family with its crowd), [`standalone_DIGI_signal.log`](../example/DIGI/Standalone/standalone_DIGI_signal.log) (`-vv`, the family alone), `standalone_DIGI_<sample>.json`, [`plot_theory_DIGI.json`](../example/DIGI/Standalone/plot_theory_DIGI.json), [`digi_ledger.txt`](../example/DIGI/Standalone/digi_ledger.txt) |
+| Validation with official packages | [`validate_DIGI.py`](../example/DIGI/Standalone/validate_DIGI.py): the pulse shapes and formulas of the release without an event; log [`validate_DIGI.log`](../example/DIGI/Standalone/validate_DIGI.log). The shapes are read from the release by [`port_release_DIGI.py`](../example/DIGI/Standalone/port_release_DIGI.py) into `release_shapes_DIGI.npz` |
+| Displays | [`plot_digis_DIGI.py`](../example/DIGI/Standalone/plot_digis_DIGI.py) -> `Standalone/pages/digis_<sample>_11_DIGI_etaphi.png` |
+| CMSSW figure | `example/DIGI/CMSSW/digiAnalyzer_signal_11_DIGI_etaphi_run1_event1.png`, the lower panel of the chapter's display |
+| CMSSW write-up (JitJetSW) | physics: [`chapter_11_DIGI.tex`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.tex); technical: [`chapter_11_DIGI.md`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.md) |
+| Film | [`animate_standalone_DIGI.py`](../example/DIGI/Standalone/animate_standalone_DIGI.py): six scenes, narrated, no music, 4 min 34 s; key frames in `animate_standalone_DIGI_stills.pdf` |
 
 Contents: [1. Running the standalone script](#1-running-the-standalone-script) ·
 [2. Reading the record](#2-reading-the-record) ·
@@ -37,57 +38,264 @@ Contents: [1. Running the standalone script](#1-running-the-standalone-script) �
 
 ## 1. Running the standalone script
 
-TODO (D1): what the script does, its command and options, and what `-v` and `-vv`
-print.
+Needs numpy only (`/usr/bin/python3` on the author's Mac) and the hit files of chapter 10.
 
 ```bash
-python3 example/DIGI/Standalone/standalone_DIGI.py -i <input> -o example/DIGI/event_DIGI.<ext> -v
+cd example/DIGI/Standalone
+python3 standalone_DIGI.py --mix all    -vv --log standalone_DIGI.log        --quiet   # the family with sixteen crossings, 12 s
+python3 standalone_DIGI.py --mix none   -vv --log standalone_DIGI_signal.log --quiet   # the family alone, 1 s
+python3 standalone_DIGI.py --mix intime --quiet                                        # the family with its own crossing, 3 s
+python3 validate_DIGI.py > validate_DIGI.log                                           # the release without an event, 10 s
+python3 tables_DIGI.py -v                                                              # the tables and ../event_DIGI.lhe
 ```
+
+or `make example/DIGI/event_DIGI.lhe`.
+
+| option | what it does |
+|---|---|
+| `--mix none / intime / all` | the family alone; with the 63 collisions of bx 0; with all 960 collisions (default) |
+| `--bx LO HI` | which bunch crossings are mixed (default `-12 3`); `--bx -3 3` is the Phase-2 window of the release |
+| `--no-noise` | no electronic noise, no dark counts, no smearing of the pixel threshold, no constant term |
+| `--no-ageing` | crystals with all their light |
+| `--seed N` | the random numbers of the digitisers (default 1; each digitiser has its own stream, so a switch in one does not move the others) |
+| `--no-save`, `--tag T` | do not write the digi file; a suffix for the output names |
+| `-v`, `-vv`, `--log F`, `--quiet` | the learning modes, below |
+
+A run with `--bx`, `--no-noise`, `--no-ageing` or another seed writes `standalone_DIGI_<sample>_<suffix>.json` and
+`../digis_<sample>_<suffix>.npz`, so it never overwrites the files of the record.
+
+### What the script does
+
+One function per digitiser, each a port of the algorithm of the release (file names under
+`$CMSSW_RELEASE_BASE/src`):
+
+| function | port of | steps |
+|---|---|---|
+| `load` | `SimGeneral/MixingModule` (`Adjuster.cc`) | hits of bx shifted by 25 ns x bx; origin 0 family, 1 early, 2 in time, 3 late |
+| `digitise_pixels` | `SimTracker/SiPixelDigitizer/plugins/SiPixelDigitizerAlgorithm.cc` | window +-12.5 ns; charge = dE / 3.61 eV in 10 pieces; Lorentz drift and diffusion; pixels of 100 x 150 um; noise 175 e; threshold 1600 e (L1: 2000) smeared by 245 / 210 e; `missCalibrate` to 8 bits |
+| `digitise_strips` | `SimTracker/SiStripDigitizer` (`SiStripDigitizerAlgorithm.cc`, `SiLinearChargeDivider.cc`, `SiTrivialInduceChargeOnStrips.cc`), `SiStripFedZeroSuppression.cc` | window +-50 ns, weight = APV deconvolution pulse at the arrival time; 10 pieces; cross-talk to +-1 and +-2 strips; 247 e per count; noise per strip; FED rule 5 sigma / 2 sigma with a neighbour; the strips nobody crossed in blocks of 128 |
+| `digitise_ecal` | `SimCalorimetry/EcalSimAlgos` (`EcalHitResponse.cc`, `EcalCoder.cc`), `EcalTrigPrimAlgos`, `EcalSelectiveReadoutAlgos` | Poisson photoelectrons; light left; pulse at the arrival time in 10 samples; constant term; correlated noise; pedestal 200, three gains, 12 bits; primitive per tower with peak finder; flags at 2 and 4 GeV; zero suppression on the readout filter |
+| `digitise_es` | `ESElectronicsSimFast.cc`, `ESZeroSuppressionProducer.cc` | 3 samples of the pulse of `ESShape.cc`, 9 counts per MIP, threshold of 6 counts on sample 2 |
+| `digitise_hbhe` | `SimCalorimetry/HcalSimAlgos` (`HcalSimParameters.cc`, `HcalSiPMHitResponse.cc`, `HcalSiPM.cc`), `HcalZSAlgoRealistic.cc` | sampling factor per ring; 40 p.e. per GeV; shares of shape 206 in 10 slices at the arrival time; Poisson, cross-talk (Borel), dark counts, saturation of the 27 370 cells; pedestal; QIE11 code; level on the slice of interest |
+| `digitise_hf` | `HFSimParameters.cc`, `CaloHitResponse.cc` | 6 x the photoelectrons of chapter 10, shares 0.012 / 0.848 / 0.140 in 3 slices, QIE10 code, no suppression |
+| `jet_circle`, `jet_by_bx` | (ours) | the cells in Delta R < 0.4 of our jet: received and read back by origin and by bunch crossing |
+
+Three things are not in the hits of chapter 10 and are modelled (`tracker_local`, `cap_path`, `channel_key`):
+
+- **the direction of the track in the sensor.** A particle from the beam line has turned its azimuth by
+  asin(r / 2R) at radius r and has the polar angle of its position; a particle whose momentum does not let it
+  come from the beam line (r > 1.9 R: 69 % of the family's tracker hits: loopers, delta rays, conversion electrons)
+  gets a direction from an isotropic flux. A path is never longer than its energy loss divided by 194 eV per um.
+- **the channel.** Pixels and strips are cut on ideal cylinders (u = r phi, v = z) and disks (u = r phi, v = r);
+  the key also holds the radius (or |z|) of the hit in steps of 1.5 mm, which keeps the overlapping sensors of
+  one layer apart.
+- **the noise strips** have no position; they are drawn at random places in the display.
 
 ### The learning modes
 
-TODO: what `-v` prints, block by block, and what `-vv` adds; the `-v` log of seed 1 is
-the source of every number in the chapter's theory section.
+`-v` prints five blocks, each with the numbers the chapter quotes; `-vv` adds a sixth:
+
+1. **THE PIXELS**, per subdetector: hits offered, inside the window, digis by link; pixels per hit, the median
+   count, the charge per um; early digis by bunch crossing.
+2. **THE STRIPS**: the same, with the noise of a strip, the cluster width and the counts of the noise strips;
+   the early strips by bunch crossing.
+3. **THE ECAL**: energy received and read back by origin; light left, noise, threshold; trigger primitives and
+   flagged towers; frames written; how many crystals of the family are written above 0.1, 0.3325 and 1 GeV.
+4. **THE HCAL**: the same for HB and HE, with the dark counts, the pedestal and the level; the HF.
+5. **OUR JET**: the circle, received and read back by origin, with noise, written; the crowd by bunch crossing.
+6. **FRAMES** (`-vv`): the ten samples of the hottest crystal and the hottest tile of our jet, by origin.
 
 ## 2. Reading the record
 
-TODO (D2): the rows the record adds to the chapter-10 record (the digis of our jet: samples, pedestals, gains and the channels kept), with the
-excerpts the chapter quotes numbers from.
+`example/DIGI/event_DIGI.lhe` is `example/SIM/event_SIM.lhe` followed by:
+
+- `Standalone Digi Summary`: the text tables of section 5 (also `Standalone/digi_ledger.txt`);
+- `Standalone Digi Jet Listing`: one row per calorimeter channel written in the circle of our jet (399 rows):
+  detector, eta, phi; GeV received from family / in time / early / late; the ten samples (ECAL: counts on a
+  pedestal of 200; HB, HE: QIE11 codes); GeV read back.
+
+The digis themselves are in `digis_<sample>.npz` (numpy):
+
+| arrays | content |
+|---|---|
+| `pix_*`, `str_*` | one row per pixel / strip written: `det`, `lay`, `x`, `y`, `z` of the first hit that gave it charge, `adc`, `link` (0 family, 1 early, 2 in time, 3 late), `bx` of that hit |
+| `noise_TIB` ... `noise_TEC` | the counts of the strips nobody crossed |
+| `EB_*`, `EE_*` | every crystal: `code` (cell code of chapter 10), `adc` (10 samples), `gid` (gain id 1, 2, 3 = x12, x6, x1), `written`, `a_zs` (readout-filter amplitude), `e_read`, `e_org` (read back by origin, before noise), `e_in`, `light`; per tower `tp` (primitive, GeV), `full`; `tt` (tower of each crystal) |
+| `ES_*` | preshower strips with a deposit: `code`, `adc` (3 samples), `keep` |
+| `HB_*`, `HE_*` | every channel: `code`, `qie` (10 codes), `kept`, `e_read`, `e_org`, `e_in` |
+| `HF_*` | every channel: `code`, `qie` (3 codes), `pe_read`, `pe_org`, `pe_in` |
+
+The excerpts the chapter quotes. The pixels and strips, family with crowd (`standalone_DIGI.log`, blocks 1, 2):
+
+```
+  PXB: 231,578 hits offered, 19,292 inside the window -> 66,454 digis (family 4,234, in time 60,566, early 1,654, late 0); 902 pixels below threshold
+  PXF: 158,860 hits offered, 13,320 inside the window -> 29,310 digis (family 1,838, in time 26,926, early 546, late 0); 224 pixels below threshold
+  tracker: 610,747 digis = family 34,371 + in time 445,336 + early 116,706 + late 7,450 + noise 6,884
+  strip digis of early crossings by bunch crossing: -12: 116, -11: 93, -10: 229, -9: 281, -8: 153, -7: 316, -6: 156, -5: 234, -4: 203, -3: 1,212, -2: 8,208, -1: 103,305
+```
+
+The family alone (`standalone_DIGI_signal.log`): PXB 1,307 hits in the window -> 4,204 digis (3.22 per hit, median
+count 92, 303 at 255, 78 electrons per um); PXF 811 -> 1,887 (2.33, median 82, 102 at 255); strips 10,284 hits ->
+28,919 digis and 9,242 noise strips (TIB 1,782, TID 577, TOB 2,997, TEC 3,886; medians 10 to 14 counts, largest 31).
+
+The barrel crystals (`standalone_DIGI.log`, block 3):
+
+```
+  EB: 61,200 of 61,200 crystals with a deposit; received 11178.3 GeV (family 181.0, in time 980.1, early 7831.0, late 2186.2)
+       the readout filter gives back: family 177.1, in time 946.7, early -1158.6, late +722.7 GeV
+       light left: 0.652 .. 0.652; noise of one sample 112 MeV, of the filter 2.87 counts; zero suppression at 9.5 counts = 0.323 GeV
+       trigger primitives: 247 above zero, sum 197.0 GeV, largest 7.0; towers flagged mid 10, high 2, read in full 27 of 2448
+       frames written: 1,096 (675 in full-readout towers, 421 through the zero suppression, 0 with no deposit); they hold 421.0 GeV
+       crystals of the family written / all, by deposit: > 0.1 GeV: 118 / 336, > 0.3325 GeV: 63 / 88, > 1 GeV: 23 / 23
+```
+
+Our jet (block 5) and its hottest channels (block 6):
+
+```
+  crystals: 1404 in the circle, 1354 with a deposit, 269 written
+       transverse energy received: signal 36.9, early 115.5, intime 13.3, late 33.5 GeV
+       read back by the electronics: signal +36.6, early -18.2, intime +12.9, late +10.9 GeV
+       with noise, all frames 45.8 GeV; written frames 34.9 GeV; of the family, 8.2 GeV sit in frames not written
+  HB/HE channels: 286 in the circle, 270 with a deposit, 130 written
+       transverse energy received: signal 33.2, early 104.0, intime 11.5, late 28.4 GeV
+       read back by the electronics: signal +30.2, early +7.6, intime +9.4, late +2.0 GeV
+       with noise, all frames 49.0 GeV; written frames 48.2 GeV; of the family, 0.8 GeV sit in frames not written
+  vector pT of the circle, cumulative (family, + in time, + early, + late): received 69.35 / 93.58 / 308.52 / 369.31; read back 66.15 / 87.96 / 77.54 / 90.14
+  with noise and quantisation 93.53 GeV; in the frames that are written 82.12 GeV
+
+  EB crystal at (eta, phi) = (-1.383, -2.766): received signal 4.749, early 0.039, intime 0.092, late 0.006 GeV
+     ten samples: 201 198 200 200 271 294 282 257 238 222   gain ids 1 1 1 1 1 1 1 1 1 1
+     filter amplitude 94.5 counts -> 4.915 GeV (light left 0.652); written: True
+  HE channel at (eta, phi) = (-1.435, -2.836): received signal 6.59, early 0.85, intime 0.00, late 0.02 GeV of shower energy
+     ten QIE11 codes: 11 5 34 20 17 81 57 28 11 7
+     photoelectrons by origin: signal: 0 0 0 0 0 148 63 17 4 2; early: 0 0 23 11 7 0 0 0 0 0; ...
+     two slices -> 5.96 GeV; kept: True
+```
+
+"Received" in block 5 uses the sampling factors of the release ring by ring (125.4 ... 143.5 in HB, 186 ... 211
+in HE); chapter 10 quoted the same circle with 125 and 190: 68.28 / 92.21 / 304.09 / 364.35 GeV.
 
 ## 3. Drawing the event and rendering the film
 
-TODO (D3): the commands for the (eta, phi) display `example/DIGI/journey_DIGI.pdf`,
-the theory plots and the film with its stills.
-
 ### The (eta, phi) displays
 
-TODO.
+```bash
+python3 plot_digis_DIGI.py                 # pages/digis_signal_11_DIGI_etaphi.png and digis_mixed_11_DIGI_etaphi.png, 5 s
+python3 plot_digis_DIGI.py --sample intime
+../../compress_png.sh pages/digis_*.png    # 256 colours: 0.4 MB -> 0.2 MB
+```
+
+The layout is that of the `DigiAnalyzer` page of JitJetSW: tracker digis coloured by their link, ECAL frames as
+green squares and HCAL frames as red triangles sized by log(1 + amplitude), the generator jets above 30 GeV as
+magenta circles, the exact counts in the right-hand panel. The chapter shows the family alone above the CMSSW
+signal alone; the mixed page is the last frame of the film. The script also writes `jets_DIGI.json`.
 
 ### The theory plots
 
-TODO: one plot per equation of the theory section.
+```bash
+python3 plot_theory_DIGI.py -o theory_DIGI.pdf > plot_theory_DIGI.log      # 30 s; digitises the event again with seed 1
+```
+
+| page | equation of the chapter | content |
+|---|---|---|
+| 1 | pixel count | the response of `missCalibrate`; the counts of the family's pixels |
+| 2 | APV pulse, deconvolution | peak mode, the release's deconvolution pulse, the three-weight formula; strips written by bunch crossing |
+| 3 | crystal pulse, samples | `EBShape.cc` and the alpha-beta form; the frame of the hottest crystal of our jet by origin |
+| 4 | photostatistics and the other terms | the resolution of one barrel crystal and one HB channel, term by term |
+| 5 | filter, steady crowd | the answer of the two ECAL filters by bunch crossing; the family's energy in the circle against the threshold |
+| 6 | slices | shape 206 with its ingredients and slice shares; the QIE11 code and its relative step |
+| 7 | dark counts | codes of the pre-samples in HB and HE with the levels; the frame of the hottest HE channel by origin |
+| 8 | one clock | the circle of our jet by bunch crossing, received and multiplied by the weights |
+
+It writes `plot_theory_DIGI.json`, the source of the inline numbers of those sections (the median charge of a
+perpendicular hit, the frames, the resolution terms, the kept share at the 2025 thresholds).
+
+### The sketches
+
+`chapter/tikz/digi_chain.tex` (the chain and the time windows; it takes the two counts of its end boxes from
+`digi_ledger.tex`), `digi_pixel.tex`, `digi_strip.tex`, `digi_ecal.tex`, `digi_hcal.tex`, `digi_flow.tex`.
 
 ### The film
 
-TODO.
+```bash
+python3 animate_standalone_DIGI.py --print-script                                   # the narration, 19 lines
+python3 animate_standalone_DIGI.py --stills animate_standalone_DIGI_stills.pdf --no-video
+python3 animate_standalone_DIGI.py --fast -o /tmp/preview.mp4                       # every fourth frame at 60 dpi
+python3 animate_standalone_DIGI.py --jobs 8                                         # 1920x1080, 274 s of film, about 8 min
+```
+
+Six scenes: a pixel, a strip, a crystal, the filter and the selective readout, a tile, the clock and the event.
+Voice `en-GB-RyanNeural` through `example/soundtrack.py`, no music; clips cached in `build/narration/DIGI/`; the
+subtitles are `animate_standalone_DIGI.srt`.
 
 ## 4. Validation from official packages
 
-### 4.1 The standalone script against the digitiser models
+### 4.1 The release without an event
 
-TODO (D4).
+There is no installable package for this stop: the digitisers exist only inside CMSSW. The official material
+that is public is the source of the release, and `validate_DIGI.py` evaluates it directly:
 
-### 4.2 The same event on identical input
+```bash
+python3 port_release_DIGI.py --src /path/to/cmssw      # once: EBShape.cc, EEShape.cc, APVShapeDeco_320.txt -> release_shapes_DIGI.npz
+python3 release_DIGI.py                                # prints the shapes at the sampling times and the filter responses
+python3 validate_DIGI.py > validate_DIGI.log
+```
 
-TODO.
+The three files `port_release_DIGI.py` reads are in <https://github.com/cms-sw/cmssw> at tag `CMSSW_15_0_5`:
+`SimCalorimetry/EcalSimAlgos/src/EBShape.cc` and `EEShape.cc` (the hard-coded pulse, 500 values 1 ns apart) and
+`SimTracker/SiStripDigitizer/data/APVShapeDeco_320.txt` (2001 values 0.1 ns apart). The HCAL shapes are formulas
+and are ported in `release_DIGI.py` (`sipm_pulse`, `y11_time`, `hf_shape`, from
+`CalibCalorimetry/HcalAlgos/src/HcalPulseShapes.cc`), as is the code table of the QIE
+(`CondFormats/HcalObjects/src/HcalQIEShape.cc`).
+
+`validate_DIGI.log`:
+
+```
+[1] ECAL filters, response to a unit pulse of bunch crossing bx relative to bx 0
+  EB trigger primitive: early -1.997, late +1.056; a crowd equal in all sixteen crossings counts as 0.060 of one; with bx -1..+1 only 2.25, with bx -3..+3 1.76
+  EB zero suppression : early -1.953, late +1.036; a crowd equal in all sixteen crossings counts as 0.083 of one; with bx -1..+1 only 2.38, with bx -3..+3 2.29
+  CMSSW companion, payload EcalSimPulseShapePhaseI: early -1.997, late 1.056, steady 0.059 (primitive), 0.084 (zero suppression)
+[2] APV25 deconvolution pulse: a hit of bx -1 is read 25 ns after its peak at 0.121, one of bx +1 before its peak at 0.065, one of bx -2 at -0.108
+[3] HB/HE pulse, share per slice from the slice of interest on: 0.642 0.250 0.058 0.020 0.011; two slices hold 0.892 (CMSSW, one frame of the b jet: (0.63, 0.27, 0.06))
+[4] strips of an empty tracker written by the FED: 9,316,352 strips x 1.016e-03 = 9,463 (formula), 9,498 (toy); CMSSW 12,184
+[5] HB: 9.31 dark counts per slice -> 466 +- 161 fC, code 20; level 25.4 keeps 12.7 % = 1155 of 9072 empty channels
+[5] HE: 1.68 dark counts per slice -> 98 +- 68 fC, code 5; level 9.0 keeps 17.4 % = 1179 of 6768 empty channels
+[6] an empty barrel tower (25 crystals, sin(theta) = 0.75): filter noise 0.37 GeV; it sends a primitive of at least one count in 5.4 % of the crossings (CMSSW: 13.4 %)
+[7] pixel: 23940 electrons in one pixel -> count 180; shared by 2.5 pixels -> 77; 255 from 35592 electrons on
+```
+
+The hard-coded pulse of `EBShape.cc` at the ten sampling times is 0, 0, 0, 0.015, 0.774, 1, 0.882, 0.668, 0.470,
+0.316: the values the JitJetSW companion printed for the database payload `EcalSimPulseShapePhaseI`.
+
+### 4.2 Where each parameter comes from
+
+`release_DIGI.py` marks every constant:
+
+- **[python]**, a parameter of the release: `SimGeneral/MixingModule/python/SiPixelSimParameters_cfi.py`,
+  `SiStripSimParameters_cfi.py`, `SimCalorimetry/EcalSimProducers/python/ecalDigiParameters_cff.py`,
+  `SimCalorimetry/EcalSimAlgos/src/EcalCoder.cc`, `SimCalorimetry/HcalSimProducers/python/hcalSimParameters_cfi.py`,
+  `CalibCalorimetry/HcalPlugins/python/Hcal_Conditions_forGlobalTag_cff.py` (`hbUpgrade`: 40 fC per
+  photoelectron, gain 0.0006252 GeV/fC, pedestal 17.3 fC, shunt 6, cross-talk 0.17, 27 370 cells).
+- **[payload]**, a database value of 2025 as printed by the JitJetSW companion (its sections 4.3, 4.5, 4.9,
+  4.11): Lorentz angles 0.0358 / 0.0542 / 0.0709 per tesla (BPix L1, L2, L3-4) and 0.0639 (FPix); strip
+  thresholds 5 and 2 sigma; ECAL pedestal widths 3.31 (EB) and 1.98 (EE) counts; APD/PN ratios 0.755 (EB), 0.544,
+  0.218, 0.013 (EE in three ranges of eta); trigger-primitive weights (-36, -35, 16, 31, 24) / 64; readout
+  weights (-0.374, -0.374, -0.3629, 0.2721, 0.4681, 0.3707) and thresholds 9.5 / 6.0 counts; flags at 2 and
+  4 GeV; preshower threshold 6 counts; SiPM dark currents 14.9 (HB) and 2.69 uA (HE); zero-suppression levels
+  25.4 (HB) and 9.0 (HE); HF pedestal 14.9 fC, width 2.97 fC.
+- **[ours]** (`release_DIGI.OURS`): the noise of a strip, 630 e + 51 e/cm x length; the preshower noise, 2
+  counts (it gives the 190 noise strips per event of the companion); the shares 0.012 / 0.848 / 0.140 of an HF
+  pulse in its three slices (the frame 2 / 122 / 20 of the companion); the exponents 1.52 (EB) and 1.16 (EE)
+  that turn the APD/PN ratio into light, light = ratio^alpha (0.755^1.52 = 0.65, which reproduces the 0.62 of the
+  companion's worked crystal).
 
 ### 4.3 CMSSW
 
-The CMSSW side of this stop is one job of
-[JitJetSW](https://github.com/ravindkv/JitJetSW), `test/11_DIGI/run_11_DIGI.sh`
-(CMSSW_15_0_5, 13.6 TeV, run 1, event 1 with the default seeds): the DIGI step of the mixed event.
-Its commands, configurations, logs and tables are documented there, and this page does
-not repeat them:
+The CMSSW side of this stop is one job of [JitJetSW](https://github.com/ravindkv/JitJetSW),
+`test/11_DIGI/run_11_DIGI.sh` (CMSSW_15_0_5, 13.6 TeV, run 1, event 1, 2025 conditions): the DIGI step of the
+signal alone (11a), of library event 747 alone (11b) and of the signal with its 995 collisions in bx -12..+3
+(11a+11b). Its commands, configurations, logs and tables are documented there, and this page does not repeat
+them:
 
 - physics details: [`chapter_11_DIGI.tex`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.tex);
 - technical companion: [`chapter_11_DIGI.md`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.md).
@@ -98,16 +306,161 @@ What the chapter reads from the output (`test/11_DIGI/out/`):
 
 | number in the chapter | value | file |
 |---|---|---|
-| TODO | | |
+| pixel digis / hits, signal alone | 4800 / 1902 = 2.52 | `ledger_11_DIGI.txt`, `simHits_signal_10_SIM.log` |
+| strip digis linked / hits; noise strips | 19 418 / 8370 = 2.32; 12 184 | `digiAnalyzer_signal_11_DIGI.log` |
+| tracker hits offered, mixed; out of time | 2 106 681; 94 % | `step3_MIX_10_SIM.log` |
+| pixel / strip digis per hit offered, mixed | 66 773 / 416 362 = 0.16; 373 891 / 1 690 319 = 0.22 | `ledger_11_DIGI.txt` |
+| strip digis early / late; of bx -1 | 98 795 (26 %) / 6757; 90 157 | `digiAnalyzer_mixed_11_DIGI.log`, FWLite `linksByBx.py` |
+| signal share of the tracker digis | 23 650 / 440 664 = 5.4 % | `ledger_11_DIGI.txt` |
+| primitive weights: early, late, steady | -1.997, +1.056, 0.059 | FWLite `ootResponse.py` on the payloads |
+| EB / EE frames, signal alone and mixed | 156 / 766; 384 / 623 | `ledger_11_DIGI.txt` |
+| EB towers read in full | 4 / 18 | `counts_11_DIGI.txt` (SR flags) |
+| empty EB towers with a primitive | 327 of 2448 (library event 747) | `trigprim_11_DIGI.txt` |
+| HB + HE frames kept | 4459 / 7075 of 15 840 | `counts_11_DIGI.txt` |
+| slices of an HE pulse | 63 % / 27 % / 6 % | codes 118, 93, 51 of the frame of HE (-18, 50), depth 3, decoded with the QIE11 table |
+| all digis | 44 172 / 475 110 | `ledger_11_DIGI.txt` |
+| b jet: primitives in 9 x 9 towers | 29.0 (ECAL) + 22.5 (HCAL) = 51.5 GeV; 60.0 with pileup | `trigprim_11_DIGI.txt` |
+
+The CMSSW event is another event of the same process (571 primaries against our 672; its b jet points at the
+endcap, eta = -1.6, ours at the corner of barrel and endcap, eta = -1.44), so counts compare per hit or per
+channel, not one to one.
 
 ## 5. The full tables
 
-TODO (D5): every number the chapter quotes, with the command that produced it.
-
 ### 5.1 The agreement table
 
-TODO.
+`python3 tables_DIGI.py` writes it as the macro `\digiNumbersRows` of `digi_ledger.tex`. First column from
+`standalone_DIGI_signal.json` and `standalone_DIGI_mixed.json`; second from `validate_DIGI.json`; third from
+`validate_DIGI.py` (`CMSSW`, the numbers of section 4.3).
 
-### 5.2 The energy ledger
+| quantity | standalone | release, no event | CMSSW 2025 |
+|---|---|---|---|
+| pixels written per hit of the family | 2.88 | | 2.52 |
+| strips written per hit of the family | 2.81 | | 2.32 |
+| noise strips written, family alone | 9 242 | 9 463 | 12 184 |
+| weight of a strip hit of bx -1 / +1 | | 0.121 / 0.065 | the same file |
+| tracker hits offered, family and crowd | 2 052 945 | | 2 106 681 |
+| out of time | 91 % | | 94 % |
+| pixel digis per pixel hit offered | 0.25 | | 0.16 |
+| strip digis per strip hit offered | 0.31 | | 0.22 |
+| strip digis of early crossings | 22 % | | 26 % |
+| strip digis of late crossings | 7 450 | | 6 757 |
+| family's share of the tracker digis | 5.6 % | | 5.4 % |
+| ECAL primitive, weight of twelve early crossings | | -1.997 | -1.997 |
+| of three late crossings | | +1.056 | +1.056 |
+| a crowd equal in all sixteen | | 0.060 | 0.059 |
+| EB frames written, family alone / with crowd | 516 / 1 096 | | 156 / 766 |
+| EE frames written | 89 / 331 | | 384 / 623 |
+| EB towers read in full | 19 / 27 | | 4 / 18 |
+| empty EB towers that send a primitive | | 5 % | 13 % |
+| HB, HE pulse in the slice of interest / the next | | 0.64 / 0.25 | 0.63 / 0.27 |
+| HB, HE frames kept, family alone / with crowd | 2 778 / 5 737 | 2 333 (empty) | 4 459 / 7 075 |
+| all digis, family alone / with crowd | 51 267 / 644 319 | | 44 172 / 475 110 |
 
-TODO.
+Where the columns differ, and why:
+
+- **digis per hit, +15 to 20 %**: the direction of the track in the sensor is modelled (section 1), and CMSSW
+  reweights the pixel charge for radiation damage and drops pixels in busy readout chips.
+- **digis per hit offered, mixed**: the 63 collisions drawn for our crossing are busy ones (172 primaries each
+  against 144 in the other crossings, chapter 10), so the in-time share of what is offered is larger than in CMSSW.
+- **noise strips, 9 242 against 12 184**: the FED algorithm 4 of CMSSW keeps a few more patterns of neighbours than
+  the two of our rule, and adds common-mode noise before subtracting it.
+- **EB frames, more of them**: our event leaves 181 GeV in the barrel against 68 GeV for the CMSSW signal, and
+  two of its towers pass 4 GeV (19 towers read in full against 4). **EE frames, fewer**: the CMSSW signal has its
+  b jet in the endcap (294 GeV, 16 supercrystals read in full), ours has one supercrystal flagged.
+- **primitives of empty towers, 5 % against 13 %**: the linearisation and the strip-level processing of the real
+  primitive are not ported; ours is the weights on the tower sum.
+- **HB, HE noise frames, 2 333 against 3 600 or more**: the levels and dark currents are per channel in CMSSW, and
+  a level one code lower doubles the rate.
+
+### 5.2 The tracker, the calorimeters, the three samples
+
+`digi_ledger.txt`, in full (`\digiTrackerRows`, `\digiEcalRows`, `\digiHcalRows`, `\digiLedgerRows`):
+
+```
+== the tracker, family and crowd: hits offered, inside the time window, digis by link ==
+            offered  in window   family   in time    early    late   noise     digis  per hit
+PXB         231,578     19,292    4,234    60,566    1,654       0       0    66,454     3.22
+PXF         158,860     13,320    1,838    26,926      546       0       0    29,310     2.33
+TIB         336,792     91,826    6,576    77,258   26,788   2,174   1,235   114,031     3.02
+TID         176,185     47,703    2,392    31,980    8,116     871     311    43,670     2.41
+TOB         341,176     93,706    6,195    76,120   34,539   1,919   2,579   121,352     3.01
+TEC         808,354    224,202   13,136   172,486   45,063   2,486   2,759   235,930     2.72
+pixels      390,438     32,612    6,072    87,492    2,200       0       0    95,764     2.88
+strips    1,662,507    457,437   28,299   357,844  114,506   7,450   6,884   514,983     2.81
+total     2,052,945    490,049   34,371   445,336  116,706   7,450   6,884   610,747     2.82
+
+== the calorimeters, family and crowd: energy received and read back by origin [GeV; HF: GeV at 0.37 p.e. per GeV] ==
+       cells     hit | received:   family   in time     early      late | read back:   family   in time     early      late |  frames
+EB    61,200  61,200 |               181.0     980.1   7,831.0   2,186.2 |               +177.1    +946.7   -1158.6    +722.7 |   1,096
+EE    17,376  16,497 |               457.0   3,163.8  28,327.7   7,766.3 |               +450.3   +3094.3   -4491.3   +2984.9 |     331
+HB     9,072   8,632 |               107.1     493.2   3,801.2   1,040.8 |                +92.7    +385.6    +333.6    +128.0 |   1,932
+HE     6,768   6,147 |               502.7   3,314.3  34,456.3   9,387.7 |               +463.8   +3031.6   +2127.3   +1948.5 |   3,805
+HF     1,728   1,671 |               4,462    63,751   570,968   157,638 |                +4494    +63646     +6742      +765 |   1,728
+
+== the ledger of the digis: the family alone, with its own bunch crossing, with all sixteen ==
+collisions                  0           63          960
+trk_hits               12,623      175,766    2,052,945
+cal_hits               58,651      491,234    5,424,418
+tracker                44,252      491,089      610,747
+tracker_family         35,010       34,776       34,371
+tracker_noise           9,242        8,633        6,884
+EB_tp                     144          353          247
+EB_full                    19           24           27
+EB                        516          845        1,096
+EE                         89          253          331
+ES                      1,904       13,446       24,680
+HB                      1,193        1,492        1,932
+HE                      1,585        2,825        3,805
+HF                      1,728        1,728        1,728
+all                    51,267      511,678      644,319
+```
+
+The EE of the script has 17 376 crystals and the HF 1 728 channels (the cells of chapter 10); CMS has 14 648 and
+3 456 (two anodes per HF channel).
+
+### 5.3 The energy ledger and the circle of our jet
+
+`\digiJetRows` and `\digiCircleRows`, from the `jet` block of `standalone_DIGI_mixed.json` and the
+`circle_ledger` of `example/SIM/Standalone/add_hits_SIM.json`:
+
+| row | pT [GeV] | cells | Delta |
+|---|---|---|---|
+| the photograph, ak4 jet [0] (chapter 7) | 99.83 (m 14.83) | 31 | |
+| what the cells of its circle received from the family (chapter 10) | 68.28 | 1 316 | |
+| from the family and all sixteen crossings (chapter 10) | 364.35 | 1 579 | +296.07 |
+| read back by the electronics: the family | 66.15 | | |
+| with the in-time crowd | 87.96 | | +21.81 |
+| with the early crowd | 77.54 | | -10.42 |
+| with the late crowd | 90.14 | | +12.60 |
+| with noise, pedestals and rounding to counts | 93.53 | 1 690 | +3.39 |
+| the frames that are written | 82.12 | 399 | -11.41 |
+
+Transverse energy in the circle, received / read back [GeV]:
+
+| origin | crystals | HB, HE | sum |
+|---|---|---|---|
+| the family | 36.9 / +36.6 | 33.2 / +30.2 | 70.1 / +66.8 |
+| in-time crowd | 13.3 / +12.9 | 11.5 / +9.4 | 24.8 / +22.3 |
+| early crowd | 115.5 / -18.2 | 104.0 / +7.6 | 219.5 / -10.6 |
+| late crowd | 33.5 / +10.9 | 28.4 / +2.0 | 61.8 / +12.9 |
+| sum | 199.2 / +42.2 | 177.1 / +49.2 | 376.3 / +91.4 |
+
+The family digitised alone (`standalone_DIGI_signal.json`): read back 66.16 GeV, with noise 62.95, written 57.65;
+crystals written 255 of 1 404, HB and HE 95 of 286.
+
+The exercises' variants, for checking (each `-v --no-save`):
+
+| command | result |
+|---|---|
+| `--bx -3 3` | crystals read back +2.1 of the 29.4 GeV of the early crossings (instead of -18.2 of 115.5); the circle reads 109.6 GeV before noise instead of 90.1 |
+| `--no-ageing` | 2 510 EB and 3 071 EE frames written; 6.8 GeV of the family's crystal energy in the circle in frames not written (instead of 8.2) |
+| `--no-noise --mix none` | 33 HB and 420 HE frames kept (instead of 1 193 and 1 585); 491 EB frames; no noise strips |
+
+### 5.4 Known limits
+
+Listed in the chapter (section "What this stop is, and what it is not") and in the docstrings: conditions as
+averages; ideal tracker channels and modelled track directions; one time per (cell, collision) from chapter 10,
+which moves 15 % of the HB energy by more than 25 ns; no muon chambers, no HO; no pixel inefficiency or
+radiation-damage reweighting; no TDC of the QIE11; the trigger primitive without its linearisation tables; the
+endcap towers are the 5 x 5 supercrystals.

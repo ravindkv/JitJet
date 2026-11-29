@@ -1,0 +1,17 @@
+validate_DIGI: the digitisers of CMSSW_15_0_5 without an event
+
+[1] ECAL filters, response to a unit pulse of bunch crossing bx relative to bx 0
+  EB trigger primitive: early -1.997, late +1.056; a crowd equal in all sixteen crossings counts as 0.060 of one; with bx -1..+1 only 2.25, with bx -3..+3 1.76
+  EB zero suppression : early -1.953, late +1.036; a crowd equal in all sixteen crossings counts as 0.083 of one; with bx -1..+1 only 2.38, with bx -3..+3 2.29
+  EE trigger primitive: early -2.133, late +1.222; a crowd equal in all sixteen crossings counts as 0.088 of one; with bx -1..+1 only 2.30, with bx -3..+3 1.92
+  EE zero suppression : early -2.060, late +1.178; a crowd equal in all sixteen crossings counts as 0.119 of one; with bx -1..+1 only 2.44, with bx -3..+3 2.43
+  CMSSW companion, payload EcalSimPulseShapePhaseI: early -1.997, late 1.056, steady 0.059 (primitive), 0.084 (zero suppression)
+
+[2] APV25 deconvolution pulse: a hit of bx -1 is read 25 ns after its peak at 0.121, one of bx +1 before its peak at 0.065, one of bx -2 at -0.108
+[3] HB/HE pulse, share per slice from the slice of interest on: 0.642 0.250 0.058 0.020 0.011; two slices hold 0.892 (CMSSW, one frame of the b jet: (0.63, 0.27, 0.06))
+[4] strips of an empty tracker written by the FED: 9,316,352 strips x 1.016e-03 = 9,463 (formula), 9,498 (toy); CMSSW 12,184
+[5] HB: 9.31 dark counts per slice -> 466 +- 161 fC, code 20; level 25.4 keeps 12.7 % = 1155 of 9072 empty channels
+[5] HE: 1.68 dark counts per slice -> 98 +- 68 fC, code 5; level 9.0 keeps 17.4 % = 1179 of 6768 empty channels
+    HB + HE: 2333 noise frames expected; CMSSW keeps 4459 for its signal, of which at least 3600 are noise
+[6] an empty barrel tower (25 crystals, sin(theta) = 0.75): filter noise 0.37 GeV; it sends a primitive of at least one count in 5.4 % of the crossings (CMSSW, a collision that left 0.2 GeV in the barrel: 13.4 %)
+[7] pixel: 23940 electrons in one pixel -> count 180; shared by 2.5 pixels -> 77; 255 from 35592 electrons on

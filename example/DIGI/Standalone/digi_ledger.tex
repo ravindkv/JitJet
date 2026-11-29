@@ -1,0 +1,85 @@
+% written by example/DIGI/Standalone/tables_DIGI.py: do not edit
+\newcommand{\digiTrackerRows}{%
+PXB & 4 layers & 231\,578 & 19\,292 & 4\,234 & 60\,566 & 1\,654 & 0 & 0 & 66\,454 & 3.22 \\
+PXF & $2\times3$ disks & 158\,860 & 13\,320 & 1\,838 & 26\,926 & 546 & 0 & 0 & 29\,310 & 2.33 \\
+TIB & 4 layers & 336\,792 & 91\,826 & 6\,576 & 77\,258 & 26\,788 & 2\,174 & 1\,235 & 114\,031 & 3.02 \\
+TID & $2\times3$ disks & 176\,185 & 47\,703 & 2\,392 & 31\,980 & 8\,116 & 871 & 311 & 43\,670 & 2.41 \\
+TOB & 6 layers & 341\,176 & 93\,706 & 6\,195 & 76\,120 & 34\,539 & 1\,919 & 2\,579 & 121\,352 & 3.01 \\
+TEC & $2\times9$ disks & 808\,354 & 224\,202 & 13\,136 & 172\,486 & 45\,063 & 2\,486 & 2\,759 & 235\,930 & 2.72 \\
+\midrule
+pixels &  & 390\,438 & 32\,612 & 6\,072 & 87\,492 & 2\,200 & 0 & 0 & 95\,764 & 2.88 \\
+strips &  & 1\,662\,507 & 457\,437 & 28\,299 & 357\,844 & 114\,506 & 7\,450 & 6\,884 & 514\,983 & 2.81 \\
+tracker &  & 2\,052\,945 & 490\,049 & 34\,371 & 445\,336 & 116\,706 & 7\,450 & 6\,884 & 610\,747 & 2.82 \\}
+\newcommand{\digiEcalRows}{%
+EB & 61\,200 & 61\,200 & 181.0 & 980.1 & 7\,831.0 & 2\,186.2 & $+177.1$ & $+946.7$ & $-1\,158.6$ & $+722.7$ & 1\,096 \\
+EE & 17\,376 & 16\,497 & 457.0 & 3\,163.8 & 28\,327.7 & 7\,766.3 & $+450.3$ & $+3\,094.3$ & $-4\,491.3$ & $+2\,984.9$ & 331 \\}
+\newcommand{\digiHcalRows}{%
+HB & 9\,072 & 8\,632 & 107.1 & 493.2 & 3\,801.2 & 1\,040.8 & $+92.7$ & $+385.6$ & $+333.6$ & $+128.0$ & 1\,932 \\
+HE & 6\,768 & 6\,147 & 502.7 & 3\,314.3 & 34\,456.3 & 9\,387.7 & $+463.8$ & $+3\,031.6$ & $+2\,127.3$ & $+1\,948.5$ & 3\,805 \\
+HF & 1\,728 & 1\,671 & 4\,462 & 63\,751 & 570\,968 & 157\,638 & $+4\,494$ & $+63\,646$ & $+6\,742$ & $+765$ & 1\,728 \\}
+\newcommand{\digiLedgerRows}{%
+pileup collisions & 0 & 63 & 960 \\
+tracker hits offered & 12\,623 & 175\,766 & 2\,052\,945 \\
+deposits in calorimeter cells offered & 58\,651 & 491\,234 & 5\,424\,418 \\\midrule
+PXB pixels & 4\,204 & 64\,847 & 66\,454 \\
+PXF pixels & 1\,887 & 29\,055 & 29\,310 \\
+TIB strips & 8\,423 & 85\,953 & 114\,031 \\
+TID strips & 2\,983 & 34\,942 & 43\,670 \\
+TOB strips & 9\,323 & 85\,885 & 121\,352 \\
+TEC strips & 17\,432 & 190\,407 & 235\,930 \\
+\quad tracker digis & 44\,252 & 491\,089 & 610\,747 \\
+\quad of them linked to the family & 35\,010 & 34\,776 & 34\,371 \\
+\quad of them noise & 9\,242 & 8\,633 & 6\,884 \\\midrule
+EB trigger towers above zero / read in full & 144 / 19 & 353 / 24 & 247 / 27 \\
+EB frames written, of $61\,200$ & 516 & 845 & 1\,096 \\
+EE frames written, of $17\,376$ & 89 & 253 & 331 \\
+ES strips written, of $135\,271$ & 1\,904 & 13\,446 & 24\,680 \\
+HB frames kept, of $9\,072$ & 1\,193 & 1\,492 & 1\,932 \\
+HE frames kept, of $6\,768$ & 1\,585 & 2\,825 & 3\,805 \\
+HF frames (all are written) & 1\,728 & 1\,728 & 1\,728 \\
+\midrule all digis & 51\,267 & 511\,678 & 644\,319 \\
+energy in the written ECAL frames [GeV] & 465 & 990 & 1\,190 \\
+energy in the kept HB, HE frames [GeV] & 843 & 4\,097 & 8\,348 \\}
+\newcommand{\digiCircleRows}{%
+the family & 36.9 & $+36.6$ & 33.2 & $+30.2$ & 70.1 & $+66.8$ \\
+in-time crowd, \bx 0 & 13.3 & $+12.9$ & 11.5 & $+9.4$ & 24.8 & $+22.3$ \\
+early crowd, \bx $-12\ldots-1$ & 115.5 & $-18.2$ & 104.0 & $+7.6$ & 219.6 & $-10.6$ \\
+late crowd, \bx $+1\ldots+3$ & 33.5 & $+10.9$ & 28.4 & $+2.0$ & 61.9 & $+12.9$ \\
+\midrule sum & 199.2 & $+42.2$ & 177.1 & $+49.2$ & 376.4 & $+91.4$ \\
+with noise and rounding, every channel & & 45.8 & & 49.0 & & 94.8 \\
+in the frames that are written & & 34.9 & & 48.2 & & 83.1 \\
+channels in the circle / written & \multicolumn{2}{r}{1\,404 / 269} & \multicolumn{2}{r}{286 / 130} & & \\}
+\newcommand{\digiJetRows}{%
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
+\ledgerrow{what the cells of its circle received from the family (chapter 10)}{68.28}{--}{1\,316}{--}
+\ledgerrow{\quad from the family and all sixteen crossings (chapter 10)}{364.35}{--}{1\,579}{$+296.07$}
+\ledgerrow{read back by the electronics: the family}{66.15}{--}{--}{--}
+\ledgerrow{\quad with the in-time crowd}{87.96}{--}{--}{$+21.81$}
+\ledgerrow{\quad with the early crowd, $\bx=-12\ldots-1$}{77.54}{--}{--}{$-10.42$}
+\ledgerrow{\quad with the late crowd, $\bx=+1\ldots+3$}{90.14}{--}{--}{$+12.60$}
+\ledgerrow{\quad with noise, pedestals and rounding to counts}{93.53}{--}{1\,690}{$+3.39$}
+\ledgerrow{the frames that are written}{82.12}{--}{399}{$-11.41$}}
+\newcommand{\digiNumbersRows}{%
+pixels written per hit of the family & $2.88$ & -- & $2.52$ \\
+strips written per hit of the family & $2.81$ & -- & $2.32$ \\
+noise strips written, family alone & $9\,242$ & $9\,463$ & $12\,184$ \\
+weight of a strip hit of $\bx=-1$ / $+1$ & -- & $0.121$ / $0.065$ & the same file \\ \midrule
+tracker hits offered, family and crowd & $2\,052\,945$ & -- & $2\,106\,681$ \\
+\quad out of time & $91\,\%$ & -- & $94\,\%$ \\
+pixel digis per pixel hit offered & $0.25$ & -- & $0.16$ \\
+strip digis per strip hit offered & $0.31$ & -- & $0.22$ \\
+strip digis of early crossings & $22\,\%$ & -- & $26\,\%$ \\
+strip digis of late crossings & $7\,450$ & -- & $6\,757$ \\
+family's share of the tracker digis & $5.6\,\%$ & -- & $5.4\,\%$ \\ \midrule
+ECAL primitive, weight of twelve early crossings & -- & $-1.997$ & $-1.997$ \\
+\quad of three late crossings & -- & $+1.056$ & $+1.056$ \\
+\quad a crowd equal in all sixteen & -- & $0.060$ & $0.059$ \\
+EB frames written, family alone / with crowd & $516$ / $1\,096$ & -- & $156$ / $766$ \\
+EE frames written & $89$ / $331$ & -- & $384$ / $623$ \\
+EB towers read in full & $19$ / $27$ & -- & $4$ / $18$ \\
+empty EB towers that send a primitive & -- & $5\,\%$ & $13\,\%$ \\ \midrule
+HB, HE pulse in the slice of interest / the next & -- & $0.64$ / $0.25$ & $0.63$ / $0.27$ \\
+HB, HE frames kept, family alone / with crowd & $2\,778$ / $5\,737$ & $2\,333$ (empty) & $4\,459$ / $7\,075$ \\
+all digis, family alone / with crowd & $51\,267$ / $644\,319$ & -- & $44\,172$ / $475\,110$ \\}
+\newcommand{\digiChainHits}{2\,052\,945 tracker hits\\5\,424\,418 cell deposits}
+\newcommand{\digiChainDigis}{610\,747 pixels and strips\\1\,427 crystals, 5\,737 tiles}

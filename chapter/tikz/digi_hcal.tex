@@ -1,0 +1,34 @@
+% chapter 11: a tile of the hadron calorimeter from light to a code.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,minimum height=10mm,text width=2.3cm,align=center,inner sep=2pt}]
+% absorber and tiles
+\foreach \i in {0,1,2} { \fill[brown!45] (1.1*\i,-1.1) rectangle ++(0.7,2.2); \fill[yellow!55] (1.1*\i+0.75,-1.1) rectangle ++(0.3,2.2); \draw (1.1*\i+0.75,-1.1) rectangle ++(0.3,2.2); }
+\node[font=\scriptsize] at (1.55,-1.4) {brass and scintillator tiles};
+\draw[->,thick] (-0.9,0) -- (0,0);
+\draw[green!45!black,thick] (0.9,0.9) .. controls (1.6,1.9) and (3.3,1.5) .. (3.9,0.5);
+\draw[green!45!black,thick] (2.0,0.9) .. controls (2.5,1.6) and (3.4,1.3) .. (3.9,0.4);
+\draw[green!45!black,thick] (3.1,0.9) .. controls (3.4,1.2) and (3.7,0.9) .. (3.9,0.3);
+\node[font=\scriptsize,green!35!black] at (2.7,1.85) {wavelength-shifting fibres};
+% the SiPM
+\draw (3.9,-0.6) rectangle (5.1,0.6);
+\foreach \i in {0,...,5} \foreach \j in {0,...,5} \draw[black!35,line width=0.2pt] (3.9+0.2*\i,-0.6+0.2*\j) rectangle ++(0.2,0.2);
+\foreach \i/\j in {0/1,1/4,2/2,3/5,4/0,4/3,5/2,2/4,1/1,3/1} \fill[yellow!80!orange] (3.9+0.2*\i,-0.6+0.2*\j) rectangle ++(0.2,0.2);
+\foreach \i/\j in {5/5,0/3} \fill[red!70] (3.9+0.2*\i,-0.6+0.2*\j) rectangle ++(0.2,0.2);
+\node[font=\scriptsize,align=center] at (4.9,-1.3) {SiPM, 27\,370 cells\\{\color{red!70!black}dark counts}};
+\node[b] (q) at (7.6,0) {QIE11\\integrates $25\ns$};
+\node[b,fill=red!8,text width=3.6cm] (f) at (11.7,0) {frame: ten codes\\{\scriptsize\ttfamily 11 5 34 20 17 81 57 28 11 7}};
+\draw[->] (5.1,0) -- (q); \draw[->] (q) -- (f);
+\node[font=\scriptsize,text=black!65,align=center] at (7.6,-1.05) {$40$\,fC per cell,\\pedestal $17$\,fC};
+\node[font=\scriptsize,text=black!65,align=center] at (11.7,-1.05) {kept if the code of the\\slice of interest passes a level};
+% the code
+\begin{scope}[shift={(1.2,-6.3)}]
+\draw[->] (0,0) -- (11.2,0); \node[font=\scriptsize,anchor=east] at (11.2,0.3) {charge of a slice (logarithmic)};
+\draw[->] (0,0) -- (0,3.5) node[above,font=\scriptsize] {code, 0 to 255};
+\foreach \r/\l in {0/{$19$ to $149$\,fC},1/{$149$\,fC to $1.2$\,pC},2/{$1.2$ to $9.5$\,pC},3/{$9.5$ to $76$\,pC}} {
+  \draw[thick,red!65!black] (0.3+2.65*\r,0.8*\r+0.05) -- (2.95+2.65*\r,0.8*\r+0.82);
+  \node[font=\scriptsize,rotate=16] at (1.35+2.65*\r,0.8*\r+0.72) {range \r};
+  \node[font=\scriptsize,text=black!65] at (1.6+2.65*\r,-0.35) {steps of};
+  \node[font=\scriptsize,text=black!65] at (1.6+2.65*\r,-0.7) {\l}; }
+\node[font=\scriptsize,align=left] at (2.2,3.1) {two bits: the range\\six bits: the step in it};
+\end{scope}
+\end{tikzpicture}

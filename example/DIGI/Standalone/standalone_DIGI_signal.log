@@ -1,0 +1,82 @@
+====================================================================================================
+standalone_DIGI: mix = none, bunch crossings -12 .. +3, 0 pileup collisions, seed 1
+  the digitisers receive 12,623 tracker hits and 58,651 deposits in calorimeter cells (chapter 10)
+
+[1] THE PIXELS: charge = energy loss / 3.61 eV; accepted within +-12.5 ns of the time of light; threshold 1600 e (layer 1: 2000 e)
+  PXB: 1,327 hits offered, 1,307 inside the window -> 4,204 digis (family 4,204, in time 0, early 0, late 0); 67 pixels below threshold
+       family: 3.22 pixels per accepted hit, median count 92 (quartiles 63, 131), 303 at 255; 78 electrons per um of path (median)
+  PXF: 835 hits offered, 811 inside the window -> 1,887 digis (family 1,887, in time 0, early 0, late 0); 13 pixels below threshold
+       family: 2.33 pixels per accepted hit, median count 82 (quartiles 56, 140), 102 at 255; 82 electrons per um of path (median)
+
+[2] THE STRIPS: charge x APV pulse (deconvolution) at the arrival time, accepted within +-50 ns; noise on every strip;
+    the FED writes a strip above 5 sigma, or above 2 sigma next to another above 2 sigma
+  TIB: 2,225 hits offered, 2,199 inside the window -> 8,423 digis (family 6,641, in time 0, early 0, late 0, noise 1,782)
+       noise of a strip 4.97 ADC; family: 3.02 strips per accepted hit, clusters of 3.50 strips, median count 39; noise strips: median 11, largest 20
+  TID: 1,023 hits offered, 1,000 inside the window -> 2,983 digis (family 2,406, in time 0, early 0, late 0, noise 577)
+       noise of a strip 4.62 ADC; family: 2.41 strips per accepted hit, clusters of 2.76 strips, median count 39; noise strips: median 10, largest 18
+  TOB: 2,159 hits offered, 2,103 inside the window -> 9,323 digis (family 6,326, in time 0, early 0, late 0, noise 2,997)
+       noise of a strip 6.33 ADC; family: 3.01 strips per accepted hit, clusters of 4.25 strips, median count 52; noise strips: median 14, largest 29
+  TEC: 5,054 hits offered, 4,982 inside the window -> 17,432 digis (family 13,546, in time 0, early 0, late 0, noise 3,886)
+       noise of a strip 5.65 ADC; family: 2.72 strips per accepted hit, clusters of 3.26 strips, median count 44; noise strips: median 13, largest 31
+  tracker: 44,252 digis = family 35,010 + in time 0 + early 0 + late 0 + noise 9,242
+
+[3] THE ECAL: Poisson(E x 2250 [1800]) photoelectrons, times the light the crystal still gives; pulse sampled 10 times; pedestal 200;
+    one count = 34 [58] MeV at gain 12; selective readout driven by the trigger primitives
+  EB: 18,128 of 61,200 crystals with a deposit; received 181.0 GeV (family 181.0, in time 0.0, early 0.0, late 0.0)
+       the readout filter gives back: family 177.1, in time 0.0, early +0.0, late +0.0 GeV
+       light left: 0.652 .. 0.652; noise of one sample 112 MeV, of the filter 2.87 counts; zero suppression at 9.5 counts = 0.323 GeV
+       trigger primitives: 144 above zero, sum 99.0 GeV, largest 5.5; towers flagged mid 2, high 2, read in full 19 of 2448
+       frames written: 516 (475 in full-readout towers, 41 through the zero suppression, 16 with no deposit); they hold 100.6 GeV
+       crystals of the family written / all, by deposit: > 0.1 GeV: 119 / 336, > 0.3325 GeV: 63 / 88, > 1 GeV: 23 / 23
+  EE: 10,198 of 17,376 crystals with a deposit; received 457.0 GeV (family 457.0, in time 0.0, early 0.0, late 0.0)
+       the readout filter gives back: family 451.0, in time 0.0, early +0.0, late +0.0 GeV
+       light left: 0.006 .. 0.494; noise of one sample 115 MeV, of the filter 2.05 counts; zero suppression at 6.0 counts = 0.349 GeV
+       trigger primitives: 8 above zero, sum 6.0 GeV, largest 2.5; towers flagged mid 1, high 0, read in full 1 of 760
+       frames written: 89 (25 in full-readout towers, 64 through the zero suppression, 19 with no deposit); they hold 364.4 GeV
+       crystals of the family written / all, by deposit: > 0.1 GeV: 48 / 674, > 0.3325 GeV: 41 / 218, > 1 GeV: 26 / 65
+  ES: 1,611 strips with a deposit of 135,271; 1,904 written (433 of them noise); a pulse of bx -1 is read at 0.67 of its height, of bx -2 at 0.24
+
+[4] THE HCAL: light of the scintillator x sampling factor = shower energy; 40 photoelectrons per GeV; SiPM with dark counts and cross-talk;
+    ten slices of 25 ns (64 % / 25 % / 6 % of a pulse in the first three); QIE11 code; zero suppression on the slice of interest
+  HB: 1,281 of 9,072 channels with a deposit; received 107.1 GeV of shower energy (family 107.1, in time 0.0, early 0.0, late 0.0)
+       two slices give back: family 92.7, in time 0.0, early 0.0, late 0.0 GeV
+       dark counts 9.31 per slice, width 161 fC = 113 MeV per slice; pedestal 466 fC, code 20; level 25.4 = 0.13 GeV above it
+       frames kept: 1,193 of 9,072 (956 with no deposit); they hold 303.1 GeV; largest code 84
+  HE: 1,858 of 6,768 channels with a deposit; received 502.7 GeV of shower energy (family 502.7, in time 0.0, early 0.0, late 0.0)
+       two slices give back: family 459.9, in time 0.0, early 0.0, late 0.0 GeV
+       dark counts 1.68 per slice, width 69 fC = 48 MeV per slice; pedestal 98 fC, code 5; level 9.0 = 0.04 GeV above it
+       frames kept: 1,585 of 6,768 (865 with no deposit); they hold 539.5 GeV; largest code 101
+  HF: 521 of 1,728 channels with light; received 1651 photoelectrons (family 1651, in time 0, early 0, late 0); the slice of interest gives back family 1670, in time 0, early 0, late 0
+
+[5] OUR JET, the circle Delta R < 0.4 around (eta, phi) = (-1.44, -2.71)
+  crystals: 1404 in the circle, 1120 with a deposit, 255 written
+       transverse energy received: signal 36.9, early 0.0, intime 0.0, late 0.0 GeV
+       read back by the electronics: signal +36.6, early +0.0, intime +0.0, late +0.0 GeV
+       with noise, all frames 33.9 GeV; written frames 26.8 GeV; of the family, 9.4 GeV sit in frames not written
+  HB/HE channels: 286 in the circle, 195 with a deposit, 95 written
+       transverse energy received: signal 33.2, early 0.0, intime 0.0, late 0.0 GeV
+       read back by the electronics: signal +30.2, early +0.0, intime +0.0, late +0.0 GeV
+       with noise, all frames 29.7 GeV; written frames 31.3 GeV; of the family, 1.5 GeV sit in frames not written
+  vector pT of the circle, cumulative (family, + in time, + early, + late): received 69.35 / 69.35 / 69.35 / 69.35; read back 66.16 / 66.16 / 66.16 / 66.16
+  with noise and quantisation 62.95 GeV; in the frames that are written 57.65 GeV
+
+[6] FRAMES of the hottest channels of our jet
+  EB crystal at (eta, phi) = (-1.383, -2.766): received signal 4.749, early 0.000, intime 0.000, late 0.000 GeV
+     ten samples: 199 200 201 203 266 288 278 262 244 229   gain ids 1 1 1 1 1 1 1 1 1 1
+     filter amplitude 86.6 counts -> 4.506 GeV (light left 0.652); written: True
+     samples by origin above pedestal [counts]: signal: -0.0 0.0 -0.0 1.6 70.6 90.2 79.4 60.0 42.2 28.4; early: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; intime: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; late: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  EE crystal at (eta, phi) = (-1.683, -2.632): received signal 2.008, early 0.000, intime 0.000, late 0.000 GeV
+     ten samples: 198 199 202 202 211 215 217 215 211 207   gain ids 1 1 1 1 1 1 1 1 1 1
+     filter amplitude 15.2 counts -> 1.887 GeV (light left 0.494); written: True
+     samples by origin above pedestal [counts]: signal: 0.0 0.0 -0.0 1.9 12.3 16.3 14.6 11.2 8.0 5.6; early: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; intime: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; late: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  HB channel at (eta, phi) = (-1.175, -2.749): received signal 5.91, early 0.00, intime 0.00, late 0.00 GeV of shower energy
+     ten QIE11 codes: 26 19 21 17 18 84 56 34 19 22
+     charge [fC]: 688 428 502 353 391 6919 2567 986 428 539
+     photoelectrons by origin: signal: 0 0 0 0 0 161 51 14 5 3; early: 0 0 0 0 0 0 0 0 0 0; intime: 0 0 0 0 0 0 0 0 0 0; late: 0 0 0 0 0 0 0 0 0 0
+     two slices -> 5.99 GeV; kept: True
+  HE channel at (eta, phi) = (-1.435, -2.836): received signal 6.59, early 0.00, intime 0.00, late 0.00 GeV of shower energy
+     ten QIE11 codes: 5 2 7 7 0 85 45 17 5 13
+     charge [fC]: 102 46 140 140 9 7217 1748 353 102 251
+     photoelectrons by origin: signal: 0 0 0 0 0 177 42 7 1 3; early: 0 0 0 0 0 0 0 0 0 0; intime: 0 0 0 0 0 0 0 0 0 0; late: 0 0 0 0 0 0 0 0 0 0
+     two slices -> 6.14 GeV; kept: True
+====================================================================================================

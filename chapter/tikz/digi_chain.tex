@@ -1,0 +1,44 @@
+% chapter 11: the picture to carry. Top: what every digitiser does to the hits of one channel. Bottom: the stretch
+% of time each subdetector listens to, on the clock of the sixteen bunch crossings of chapter 10.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  st/.style={draw,rounded corners=2pt,fill=blue!8,minimum height=13mm,text width=2.15cm,align=center,inner sep=2pt},
+  io/.style={draw,rounded corners=2pt,fill=orange!20,minimum height=13mm,text width=2.75cm,align=center,inner sep=2pt},
+  note/.style={font=\scriptsize,text=black!65,align=center}]
+% ---------------- the chain
+\node[io] (h) at (0.1,0)   {\textbf{hits} (chapter 10)\\\digiChainHits};
+\node[st] (c) at (3.15,0)  {charge or light\\{\scriptsize pairs, photo\-electrons}};
+\node[st] (p) at (5.85,0)  {pulse\\{\scriptsize longer than $25\ns$}};
+\node[st] (s) at (8.55,0)  {samples\\{\scriptsize one per $25\ns$}};
+\node[st] (n) at (11.25,0) {counts\\{\scriptsize pedestal, noise, rounding}};
+\node[st,fill=red!10] (z) at (13.95,0) {written?\\{\scriptsize threshold, zero suppression}};
+\node[io,fill=green!15] (d) at (17.0,0) {\textbf{digis}\\\digiChainDigis};
+\foreach \a/\b in {h/c,c/p,p/s,s/n,n/z,z/d} \draw[->] (\a)--(\b);
+\node[note] at (3.15,-1.05) {fluctuates:\\$\sqrt{N}$};
+\node[note] at (5.85,-1.05) {the crossings\\before ours are\\still in it};
+\node[note] at (8.55,-1.05) {the window:\\which crossings\\are heard};
+\node[note] at (11.25,-1.05) {energy is added:\\noise};
+\node[note] at (13.95,-1.05) {energy is removed:\\what is small\\is not written};
+% ---------------- the windows
+\begin{scope}[shift={(4.35,-7.15)},x=0.0245cm,y=0.62cm]
+\fill[orange!13] (-312.5,0.4) rectangle (87.5,6.6);
+\foreach \t in {-300,-200,-100,0,100} { \node[below,font=\scriptsize] at (\t,0.4) {$\t$}; }
+\foreach \t in {-300,-275,...,75} \draw[red!55!black,line width=0.3pt] (\t,0.4) -- (\t,6.6);
+\draw[red!75!black,very thick] (0,0.4) -- (0,6.8);
+\node[above,red!70!black,font=\scriptsize] at (0,6.8) {our crossing};
+\node[above,orange!60!black,font=\scriptsize] at (-200,6.6) {the sixteen crossings of the crowd, $\bx=-12\ldots+3$};
+\node[below,font=\scriptsize] at (-112,-0.35) {time of a hit relative to our crossing [ns]};
+\foreach \y/\lab/\a/\b/\c in {6/pixels/-12.5/12.5/blue!65, 5/strips/-28/30/blue!65, 4/crystals/-125/100/green!45!black,
+   3/{HB, HE tiles}/-125/100/red!65!black, 2/HF/-25/50/red!45!black, 1/preshower/-5/45/green!70!black}
+   { \node[left,font=\scriptsize] at (-322,\y) {\lab}; \fill[\c] (\a,\y-0.27) rectangle (\b,\y+0.27); }
+\draw[blue!65] (-50,4.75) rectangle (50,5.25);
+\begin{scope}[every node/.style={right,font=\scriptsize,inner sep=1pt}]
+\node at (105,6) {one crossing};
+\node at (105,5) {$\pm50\ns$ accepted, weighted by the pulse};
+\node at (105,4) {ten samples; a pulse lasts $300\ns$};
+\node at (105,3) {ten slices; a pulse lasts $60\ns$};
+\node at (105,2) {three slices};
+\node at (105,1) {three samples};
+\end{scope}
+\end{scope}
+\draw[->,black!60] (8.55,-1.75) -- (8.55,-2.55);
+\end{tikzpicture}

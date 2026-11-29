@@ -1,232 +1,1154 @@
 % ---------------------------------------------------------------------------
-% Chapter 11: The Customs Form: Digitisation
-% SKELETON (2026-11-15), laid out after Constitution.md rules B-E. Every
-% \todo marks text, numbers or figures still to come.
-% The scripts, records, logs and films of this stop will live in example/DIGI/,
-% the technical companion is chapter/chapter_11_DIGI.md, and the CMSSW side
-% (the DIGI step of the mixed event) is chapter 11 of JitJetSW, linked from
-% example/DIGI/CMSSW/README.md.
-% What this stop is: the SimHits of the family and the crowd become what
-% the electronics write: charge, pulses sampled every 25 ns, pedestals and
-% noise, ADC counts, zero suppression. Energy is added (noise, out-of-time
-% pulses) and removed (thresholds). The checkpoints read the result.
+% Chapter 11: The Digital Avatar of the Hits: The RAW to DIGI step
+% Laid out after Constitution.md rules B-E. The scripts, records, logs and
+% displays of this stop are in example/DIGI/, the technical companion is
+% chapter/chapter_11_DIGI.md, and the CMSSW side (the DIGI step of the signal
+% alone, of one pileup collision alone and of the mixed event) is chapter 11
+% of JitJetSW, linked from example/DIGI/CMSSW/README.md.
+% Every number of this chapter is the output of standalone_DIGI.py on the three
+% Geant4 hit files of chapter 10 (standalone_DIGI.log for the family with its
+% crowd, standalone_DIGI_signal.log for the family alone, the summaries
+% standalone_DIGI_<sample>.json), of plot_theory_DIGI.py (plot_theory_DIGI.json)
+% and of validate_DIGI.py (validate_DIGI.log: the release without an event).
+% The tables are the macros of example/DIGI/Standalone/digi_ledger.tex.
+% What this stop is: the hits of the family and of the crowd become what the
+% electronics write: charge, pulses sampled every 25 ns, pedestals and noise,
+% counts, zero suppression. Energy is added (noise) and removed (windows,
+% thresholds). The checkpoints of chapters 12 and 13 read the result.
 % ---------------------------------------------------------------------------
 %% chapter-local shorthands
-\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
-\providecommand{\bx}{\ensuremath{\mathrm{bx}}\xspace}
+\providecommand{\akfour}{\code{ak4GenJets}\xspace}
+\providecommand{\MeV}{\ensuremath{\,\mathrm{MeV}}\xspace}
+\providecommand{\keV}{\ensuremath{\,\mathrm{keV}}\xspace}
+\providecommand{\cm}{\ensuremath{\,\mathrm{cm}}\xspace}
+\providecommand{\um}{\ensuremath{\,\mu\mathrm{m}}\xspace}
 \providecommand{\ns}{\ensuremath{\,\mathrm{ns}}\xspace}
+\providecommand{\fC}{\ensuremath{\,\mathrm{fC}}\xspace}
+\providecommand{\bx}{\ensuremath{\mathrm{bx}}\xspace}
 \providecommand{\Npe}{\ensuremath{N_{\mathrm{pe}}}\xspace}
-\chapter{The Crossing of the Border: The Digital Avatar of Simulated Hits}
-\chaptermark{The Digital Avatar of Hits}
+\input{example/DIGI/Standalone/digi_ledger}
+\chapter{The Digital Avatar of the Hits: The RAW to DIGI step}
+\chaptermark{The Digital Avatar of the Hits}
 \label{ch:customs_form}
 
 \begin{journeybox}
-The weighing is over, and now it has to be written down. The customs form
-has boxes of fixed size, its own units and its own rounding; a small item
-is not worth a line and is left off, the clerk's hand trembles a little on
-every entry, and the ink of the previous traveller has not dried on the
-page. What travels on is not the luggage but the form. \todo{Polish the
-metaphor paragraph (B1).}
+The country has no memory of footprints. What it keeps of a traveller is a
+record on a form, a digital avatar, and the form has its own rules. Its
+boxes have a fixed size and its own units, and every entry is rounded to a
+whole number. An item too small is not worth a line and is left off. The
+clerk's hand trembles a little on every entry. And the clerk is slow: the
+ink of the travellers of the hour before has not dried when ours step up,
+so their entries show through on our page. From here on, nobody on the road
+will look at the family again. They will look at the form.
 \end{journeybox}
 
-\physicsline{from deposited energy to charge: light yield, photostatistics,
-gains and saturation; the pulse and the $25\ns$ clock, and the out-of-time
-crowd inside a pulse; pedestals, electronic noise and quantisation into ADC
-counts; zero suppression and selective readout; the tracker's charge
-sharing and thresholds. The one number to take away: \todo{the energy of
-our jet in digitised cells above threshold, against the SimHits of
-\cref{ch:crowd_at_the_border}}.}
+\physicsline{from deposited energy to charge: electron--hole pairs in
+silicon, photoelectrons in a photodiode and in a silicon photomultiplier,
+and their statistics; the drift of the charge in the magnetic field, the
+Lorentz angle; the pulse of an amplifier, longer than the $25\ns$ between
+two bunch crossings, and the time window of each subdetector; pedestal,
+electronic noise, dark counts and the rounding to counts; thresholds, the
+zero suppression and the selective readout; the filter with weights that
+sum to zero. The one number to take away: the cells in the circle of our
+jet received $369\GeV$, $69$ from the family and the rest from sixteen
+bunch crossings of crowd; the electronics read back $90\GeV$ and write
+$82$. Of the $306\GeV$ of the crowd they keep $25$.}
 
 \section{What we will see at this stop}
 \label{sec:customs_form:what_we_compute}
 
-% (C1-1) motivation, connected to the previous chapter
-\todo{Motivation (C1-1). \Cref{ch:crowd_at_the_border} ended with energy in
-the active volumes, the family's and the crowd's added together. No
-detector reads energy: it reads light or charge, shaped into a pulse,
-sampled by the clock and written in counts. This stop is the conversion,
-and the first place where the event is what the real detector writes.
-Give the four numbers to take away.}
+\Cref{ch:crowd_at_the_border} ended with three sheets of footprints laid on
+top of each other: $2.05$ million hits in the silicon of the tracker and
+$5.4$ million deposits of energy in the cells of the calorimeters, from the
+family, from the $63$ collisions of its own bunch crossing and from the
+$897$ collisions of the fifteen crossings around it. That is what the
+detector \emph{received}. No detector reads energy. A silicon sensor
+collects the charge a particle freed in it; a crystal and a tile make
+light, and a photodetector turns the light into charge; an amplifier turns
+the charge into a pulse of voltage some tens of nanoseconds long; an
+analogue-to-digital converter (ADC) measures the pulse every $25\ns$ and
+rounds it to a whole number of \emph{counts}; noise is added on the way;
+and since no experiment can write a hundred million channels forty million
+times a second, only the channels above a threshold are kept. What is
+written for one channel is a \emph{digi}: an address and a few integers.
+This stop is that conversion, the DIGI step of \CMSSW, and it is the first
+place of the journey where the event is what the real detector writes.
+Every later stop, the trigger as much as the reconstruction, sees only
+digis.
+
+For a jet the stop matters twice. First, energy is \emph{removed}: what
+falls below a threshold is not written, and a jet leaves much of its
+energy in cells that hold very little each. Second, the crowd is
+\emph{filtered}: three quarters of what \cref{ch:crowd_at_the_border}
+laid in the circle of our jet came from other bunch crossings, and the
+electronics decide how much of it stays. They decide with time. Each
+subdetector listens to a stretch of time around our crossing, short for
+the pixels, long for the crystals, and what it does with the pulses that
+began before is the main subject of this chapter.
+
+There is no toolkit to install for this stop, as \GEANT was for the last
+one. The digitisers of CMS exist only inside \CMSSW. So the standalone
+script, \file{standalone_DIGI.py}, is a \emph{port}: each digitiser of the
+release rewritten in NumPy, short enough to read, and run on the \GEANT
+hits of \cref{ch:crowd_at_the_border}. The numbers it is configured with
+are collected in one file, \file{release_DIGI.py}, and are of three kinds.
+Most are parameters of the release, public on GitHub: the $3.61$~eV per
+electron--hole pair, the thresholds of the pixels, the $2250$
+photoelectrons per \GeV of a barrel crystal, and the pulse shapes
+themselves, which the script reads from the files of the release. Some
+are \emph{conditions}: the noise of a channel, the light a crystal has lost
+to radiation, the dark current of a photodetector. \CMSSW reads them from a
+database, one value per channel, and that database is not public; we take
+the averages that the \CMSSW companion of this stop printed for the
+conditions of 2025. A few are our own choices, and
+\cref{sec:customs_form:caveats} lists them.
+
+The script digitises three samples: the family alone, the family with its
+own bunch crossing, and the family with all sixteen. It takes twelve
+seconds for the last. And because it is a simulation, it does one thing no
+detector can do: it keeps the samples of every channel apart \emph{by
+origin}, family, in-time crowd, early crossings and late crossings, until
+the noise is added. So it can say, channel by channel, what the electronics
+read back of each.
 
 \paragraph{The film.}
 \label{sec:customs_form:animation}
-% (C1-2) one paragraph, at most one figure of key frames
-\todo{One paragraph on the eleventh film of the playlist of \jitjetworld.}
+The eleventh film of the playlist of \jitjetworld follows one channel of
+each kind (\cref{fig:customs_form:stills}): a particle of the family
+crossing a pixel sensor, the pulse of a strip against the clock of the
+collider, the hottest crystal of our jet turned into its ten samples, the
+weights that make a crystal forget the crossings before, a tile of the
+hadron calorimeter with its photodetector. It ends on the clock of the
+sixteen bunch crossings in the circle of our jet, and on the event as the
+detector writes it, first the family alone and then with its crowd.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{Key frames of the film, from
-\file{example/DIGI/Standalone/animate_standalone_DIGI_stills.pdf}.}
-\caption[Key frames of the animated digitisation stage]{Key frames of the
-animated digitisation stage. \todo{Caption.}}
+\includegraphics[width=\textwidth]{DIGI/Standalone/animate_standalone_DIGI_stills.pdf}
+\caption[Key frames of the animated digitisation]{Key frames of the animated
+digitisation (\file{animate_standalone_DIGI.py}). From the top: the charge
+of one particle shared by two pixels, and the pulse of a strip with the
+strips written per bunch crossing; the ten samples of the hottest crystal of
+our jet, and the weights that cancel a steady crowd; the barrel crystals
+that are written, and a tile with its photodetector and its ten codes; what
+the circle of our jet gives back from each bunch crossing, and the event
+with its crowd.}
 \label{fig:customs_form:stills}
 \end{figure}
 
-\paragraph{The picture to carry: one cell, from energy to counts.}
-% (C1-3) a sketch or diagram
-\todo{The picture to carry: one ECAL crystal and one HCAL tower of our jet,
-the energy turned into photoelectrons, the pulse with the out-of-time
-pulses under it, the ten samples, the pedestal and the counts written.
-TikZ in \file{chapter/tikz/digi_*.tex}.}
+\paragraph{The picture to carry: five steps and one clock.}
+\Cref{fig:customs_form:pulse_sketch} is the stop on one page. Every
+digitiser does the same five things to the hits of one channel, and three
+of them change the energy of a jet: the pulse lets earlier crossings in,
+the noise adds, the threshold removes. Below the chain is the clock. The
+pixels listen for one crossing and the strips for little more; the crystals
+write ten samples of a pulse that lasts three hundred nanoseconds, and the
+tiles ten slices of a pulse that lasts sixty. Which of the sixteen
+crossings of \cref{ch:crowd_on_the_road} a detector still hears is read off
+this picture.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{TikZ: one cell from energy to ADC counts
-(\file{chapter/tikz/digi_pulse.tex}).}
-\caption[The customs form]{The customs form. \todo{Caption.}}
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_chain}}
+\caption[The stop on one page: five steps and one clock]{The stop on one
+page. Top: what every digitiser does to the hits of one channel, with the
+numbers of our event at both ends. Bottom: the stretch of time each
+subdetector listens to, on the clock of the sixteen bunch crossings of the
+crowd (thin lines; thick: ours).}
 \label{fig:customs_form:pulse_sketch}
+\label{fig:customs_form:chain}
 \end{figure}
 
 \paragraph{The number, three ways.}
 \label{sec:customs_form:validation}
-% (C1-4) the agreement table, one or two paragraphs
-\todo{One or two paragraphs on the agreement table: the standalone script
-(the digitisers ported to NumPy), the official package (the digitiser
-models with the 2025 conditions), and \CMSSW (the DIGI step of JitJetSW).
-How each column is produced is in the companion,}
+\Cref{tab:customs_form:numbers} compares the stop three ways. The first
+column is our event through \file{standalone_DIGI.py}. The second is the
+release \emph{without an event}: what its pulse shapes and formulas give by
+themselves (\file{validate_DIGI.py}). The third is \CMSSW with the
+conditions of 2025 on the companion's own event of the same process. The
+shapes hold to the third digit: the pulse of a crystal read from the
+release gives the weights $-1.997$ and $+1.056$ that the companion computed
+from the database, and the pulse of a tile puts $64\,\%$ and $25\,\%$ of its
+charge in the first two slices where a frame of the companion shows $63$
+and $27$. Where the three columns are events they are two different
+events, and they agree within a fifth on what does not depend on the
+event: pixels and strips per hit, the share of the early crossings, the
+late strips. They differ where conditions that we know only as averages
+decide: we write more barrel crystals and keep fewer tiles of noise than
+\CMSSW does. How each number is produced is in the companion,
 \begin{center}
   \companion{chapter_11_DIGI}
 \end{center}
 
-\begin{table}[htbp]\centering\small
-\caption[The customs form obtained three ways]{The customs form obtained
-three ways. \todo{Caption: what each column is.}}
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption[The digitisation obtained three ways]{The digitisation obtained
+three ways: \file{standalone_DIGI.py} on the \GEANT hits of our event
+(seed~1); the pulse shapes and formulas of \code{CMSSW\_15\_0\_5} evaluated
+without an event (\file{validate_DIGI.log}); and \CMSSW with the 2025
+conditions on run~1, event~1 of JitJetSW, another event of the same process
+with $995$ pileup collisions. ``Family alone / with crowd'' are the two
+samples of each event.}
 \label{tab:customs_form:numbers}
-\begin{tabular}{lrrr}\toprule
- & standalone & official & \CMSSW 2025 \\ \midrule
-photoelectrons per GeV: ECAL / HCAL & \todo{} & \todo{} & \todo{} \\
-noise per channel [MeV] & \todo{} & \todo{} & \todo{} \\
-out-of-time energy in our jet's pulses [GeV] & \todo{} & \todo{} & \todo{} \\
-channels read out after zero suppression & \todo{} & \todo{} & \todo{} \\
-energy lost below threshold in our jet [GeV] & \todo{} & \todo{} & \todo{} \\
-tracker clusters in our jet & \todo{} & \todo{} & \todo{} \\
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & standalone & release, no event & \CMSSW 2025 \\ \midrule
+\digiNumbersRows
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Let us dive into the details: the theory}
 \label{sec:customs_form:theory}
-% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
-% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
 
-\subsection{From energy to charge: light, photoelectrons and gains}
-\label{sec:customs_form:charge}
-\todo{(C2-1) The crystal makes light, the scintillator makes light, the
-silicon makes charge; each conversion counts quanta and fluctuates.
-(C2-2) TikZ: crystal, photodetector and preamplifier.
-(C2-3) $\Npe=E\cdot Y$ and the photostatistics term $\sigma/E=1/\sqrt{\Npe}$;
-the saturation of a SiPM.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the photostatistics term against energy.}
+Each subsection starts with the piece of electronics and a table of what
+it wrote for our event. Then comes the physics: the formula the digitiser
+evaluates, with every symbol named, and the number it gives. The tracker
+comes first because its windows are the simplest, then the crystals, where
+the past weighs most, then the tiles. The last subsection puts all of them
+on one clock.
 
-\subsection{The pulse and the clock}
-\label{sec:customs_form:pulse}
-\todo{(C2-1) A hit is a pulse that lasts longer than $25\ns$, and the pulses
-of the crossings before ours sit under it.
-(C2-2) TikZ: the pulse and its samples, with the out-of-time pulses.
-(C2-3) The pulse shape $f(t)$ and the sampled amplitude
-$S_i=\sum_{\bx}A_{\bx}\,f(t_i-25\ns\cdot\bx)$.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the ten samples of the hottest crystal of our jet.}
-
-\subsection{Pedestals, noise and ADC counts}
-\label{sec:customs_form:noise}
-\todo{(C2-1) The form has boxes of fixed size and the clerk's hand trembles.
-(C2-2) TikZ: the pedestal, the noise band and the ADC steps.
-(C2-3) The quantisation noise $q/\sqrt{12}$, the electronic noise and the
-gain switching.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the noise of our jet's channels.}
-
-\subsection{What is not written: zero suppression and selective readout}
-\label{sec:customs_form:zero_suppression}
-\todo{(C2-1) Most channels hold noise, and writing them all is impossible.
-(C2-2) TikZ: the selective readout regions around our jet.
-(C2-3) The threshold $n\sigma_{\mathrm{noise}}$ and the energy lost below it.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the energy lost against the threshold.}
-
-\subsection{The tracker: charge sharing and clusters}
+\subsection{The pixels: charge, drift and a threshold}
 \label{sec:customs_form:tracker}
-\todo{(C2-1) A charged member crossing silicon leaves charge on several
-pixels or strips.
-(C2-2) TikZ: drift, Lorentz angle and charge sharing.
-(C2-3) The Lorentz drift $\tan\theta_L=\mu_H B$ and the cluster position.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the cluster sizes of our jet's tracks.}
+\label{sec:customs_form:charge}
+The pixel detector has $124$ million channels, each a square of silicon
+$100\um\times150\um$ on a sensor $285\um$ thick, bonded to its own
+amplifier~\cite{CMSTrackerGroup:2020edz}. \Cref{tab:customs_form:trk} is
+what the tracker made of the hits it was offered: of $390\,438$ pixel hits,
+family and crowd, only $32\,612$ fall inside the time window of the
+pixels, and they become $95\,764$ digis. The strips of the same table are
+the next subsection.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption[The tracker: hits offered and digis written]{The tracker, family
+with crowd (\file{standalone_DIGI.log}): hits offered by
+\cref{ch:crowd_at_the_border}, hits inside the time window of the
+digitiser ($\pm12.5\ns$ for the pixels, $\pm50\ns$ for the strips), and the
+digis written, by the origin of most of their charge. Noise: strips that
+nobody crossed. Last column: pixels or strips written per hit of the
+family, from the family digitised alone.}
+\label{tab:customs_form:trk}
+\begin{tabular}{@{}llrrrrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{hits} & \multicolumn{5}{c}{digis written, by origin} & all & per \\
+ & & offered & in window & family & in time & early & late & noise & digis & hit \\ \midrule
+\digiTrackerRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+How does an energy become a number of electrons? A charged particle
+crossing silicon lifts electrons out of the crystal lattice, and each
+leaves a hole behind. The average energy per pair is a property of the
+material, $w=3.61$~eV for silicon, three times its band gap, so an energy
+loss $\Delta E$ frees
+\begin{equation}
+  N_{eh}=\frac{\Delta E}{w},\qquad w=3.61~\mathrm{eV},
+  \label{eq:customs_form:pairs}
+\end{equation}
+pairs. The energy loss is the one \GEANT computed in
+\cref{ch:crowd_at_the_border}, with its Landau fluctuation. A hit of our
+family at right angles to a pixel sensor loses $80\keV$ in the median and
+frees $22\,200$ pairs, $78$ per micrometre of path. A voltage across the
+sensor pulls the electrons to the pixels and the holes to the back side
+(\cref{fig:customs_form:pixel_sketch}). The current this motion induces on
+a pixel, by the theorem of Ramo~\cite{Ramo:1939vr}, adds up to the charge
+that arrives there, and the amplifier integrates it.
+
+On the way the charge is spread in two ways. It diffuses, by $3.7\um$ after
+$300\um$ of drift, which is little. And it drifts in a magnetic field of
+$B=3.8$~T at right angles to the electric field of the sensor: the Lorentz
+force turns the path of an electron away from the field line by the
+\emph{Lorentz angle} $\theta_L$,
+\begin{equation}
+  \tan\theta_L=\mu_H B,\qquad \Delta x=d\,\tan\theta_L ,
+  \label{eq:customs_form:lorentz}
+\end{equation}
+where $\mu_H$ is the Hall mobility of the electrons in the field of the
+sensor and $d$ is the distance an electron still has to drift, so that it
+arrives $\Delta x$ to the side of where it was freed~\cite{Swartz:2003cms}.
+The conditions of 2025 give $\tan\theta_L=0.14$ in the first barrel layer
+and $0.27$ in the third and fourth (sensors damaged by radiation are run at
+a higher voltage, the field is stronger, the mobility and the angle
+smaller). A charge freed at the far side of an outer layer lands $77\um$
+sideways, three quarters of a pixel. So the charge of one particle is
+shared by neighbouring pixels, and the detector was built for this: from
+the sharing the reconstruction finds the position ten times better than the
+size of a pixel.
+
+\begin{figure}[htbp]\centering
+\resizebox{0.78\textwidth}{!}{\input{chapter/tikz/digi_pixel}}
+\caption[A particle in a pixel sensor]{A particle crosses a pixel sensor,
+drawn to scale. The electrons freed along its path drift to the pixels at
+the Lorentz angle to the electric field, \cref{eq:customs_form:lorentz},
+and the charge is shared by two pixels; both are above threshold and are
+written.}
+\label{fig:customs_form:pixel_sketch}
+\end{figure}
+
+A pixel is written if its charge passes a threshold, $1600$ electrons
+($2000$ in the first layer), which the digitiser smears by $245$ from
+pixel to pixel; the noise of a pixel is $175$ electrons. The charge of a
+particle is fourteen times the threshold and $127$ times the noise. That
+margin is why the pixels are clean: not one pixel of noise is written in
+our event, where the strips will write thousands. The charge is then
+turned into an 8-bit count by the response of the readout chip, which is
+not a straight line,
+\begin{equation}
+  \mathrm{count}=148+203\,\tanh\!\big(0.00171\,v-0.711\big),\qquad v=\frac{q+60}{47},
+  \label{eq:customs_form:pixel_adc}
+\end{equation}
+with $q$ the charge in electrons and $v$ the same charge in the
+calibration unit of the chip; it saturates at $255$ from $35\,600$
+electrons on (\cref{fig:customs_form:pixel}). The $2\,118$ pixel hits of
+the family inside the window become $6\,091$ digis, $2.9$ per hit, with a
+median count of $92$ in the barrel and $82$ in the disks; $405$ are at
+full scale, slow or grazing particles. The digitiser of \CMSSW also drops
+pixels at random where the readout is too busy and reweights the charge
+for the radiation damage of 2025; ours does neither.
+
+The window is the other half. A pixel accepts a hit only if it arrives
+within $\pm12.5\ns$ of the time light would need from the collision point.
+That is one bunch crossing and nothing else. A hit of a later crossing is
+at least $25\ns$ late and is never accepted. A hit of the crossing before
+arrives $25\ns$ early and gets in only if its particle took $12.5$ to
+$37.5\ns$ longer than light: a looper on its way back, a slow proton, a
+secondary made late in a shower. The asymmetry is that a particle can be
+late but never early. Of the $95\,764$ pixel digis, $87\,492$ belong to the
+$63$ collisions of our crossing, $6\,072$ to the family, $2\,200$ to early
+crossings ($1\,011$ of them to the one before ours) and none to a late one.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=1,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The count of a pixel]{\Cref{eq:customs_form:pixel_adc}. Left: the
+count of a pixel against its charge; the marks are the median charge of a
+particle of our family at right angles, in one pixel and shared by $2.5$.
+Right: the counts of the pixels written for the family alone.}
+\label{fig:customs_form:pixel}
+\end{figure}
+
+\subsection{The strips: a pulse longer than the clock}
+\label{sec:customs_form:pulse}
+The strip tracker is the same silicon cut into $9.3$ million long strips,
+$80$ to $183\um$ apart and $10$ to $20\cm$ long. A long strip has a large
+capacitance, and its amplifier, the APV25
+chip~\cite{French:2001xb}, is built for low noise rather than speed: it
+answers a charge with a pulse that takes $\tau=50\ns$ to reach its peak,
+\begin{equation}
+  p(t)=\frac{t}{\tau}\,e^{\,1-t/\tau},\qquad \tau=50\ns ,
+  \label{eq:customs_form:crrc}
+\end{equation}
+where $t$ is the time since the charge arrived. Two crossings later the
+pulse is still at $74\,\%$ of its height. At $25\ns$ between crossings a
+detector with this pulse would see three crossings at once.
+
+The chip therefore stores a sample of the pulse every $25\ns$ and, in the
+\emph{deconvolution mode} used for collisions~\cite{Gadomski:1992xs}, adds
+three consecutive samples with fixed weights,
+\begin{equation}
+  d(t)=w_1\,p(t+\Delta)+w_2\,p(t)+w_3\,p(t-\Delta),\qquad
+  w_1=\frac{e^{x-1}}{x},\ \ w_2=-\frac{2e^{-1}}{x},\ \ w_3=\frac{e^{-x-1}}{x},
+  \label{eq:customs_form:deco}
+\end{equation}
+with $\Delta=25\ns$ the spacing of the samples and $x=\Delta/\tau$. For the
+ideal pulse of \cref{eq:customs_form:crrc} the three terms cancel
+everywhere except within $\Delta$ of the peak: a pulse $50\ns$ long has been
+made $25\ns$ short, at the price of more noise. The real chip is not ideal,
+and the release carries its measured pulse in a file
+(\cref{fig:customs_form:apv}, left): a hit of the crossing before ours is
+read $25\ns$ after its peak, at $0.121$ of its height; a hit of the crossing
+after ours is read before its peak, at $0.065$; and a hit two crossings
+early is read where the pulse has swung below zero, at $-0.108$: it takes
+charge away. The digitiser multiplies the charge of every hit within
+$\pm50\ns$ by this pulse at its arrival time. A strip also shares its
+charge with its neighbours through the capacitance between them
+(\cref{fig:customs_form:strip_sketch}, left): in the inner barrel $84\,\%$
+stays, $7\,\%$ goes to each neighbour and $1.2\,\%$ to the next.
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_strip}}
+\caption[The strips: cross-talk and zero suppression]{Left: the charge
+induced on the strips by one particle, with the cross-talk of the inner
+barrel. Right: the rule by which the front-end driver (FED) writes a strip:
+above five times its noise, or above twice its noise next to a strip that
+is too. Grey strips are not written.}
+\label{fig:customs_form:strip_sketch}
+\end{figure}
+
+Then the noise. A particle at right angles frees $22\,600$ electrons in an
+inner sensor, $92$ counts at $247$ electrons per count, shared by three
+strips. The noise of a strip grows with its length, from $5.0$ counts in
+the inner barrel to $6.3$ in the outer one. The signal stands eight to
+twenty times above it, where a pixel stood $127$ times above. All strips
+are read by the front-end drivers, and these apply the \emph{zero
+suppression}: a strip is written if it is above five times its noise, or
+above twice its noise with a neighbour that is too
+(\cref{fig:customs_form:strip_sketch}, right). The second condition keeps
+the tails of a cluster, and it lets noise through. A Gaussian passes two
+standard deviations $2.3\,\%$ of the time, so of $N$ strips with nothing on
+them
+\begin{equation}
+  N_{\mathrm{noise}}\simeq N\,P_2\big[1-(1-P_2)^2\big]=9.3\times10^{6}\times1.0\times10^{-3}\approx9\,500,
+  \qquad P_2=0.0228,
+  \label{eq:customs_form:noise_strips}
+\end{equation}
+are written in every event, whatever the collision. The family digitised
+alone has $28\,919$ strips of its own, $2.8$ per hit, and $9\,242$ strips of
+noise, with a median of $12$ counts and none above $31$. A quarter of the
+strip digis of the family alone belong to nobody.
+
+With the crowd, the strips write $514\,983$ digis
+(\cref{fig:customs_form:apv}, right): $28\,299$ of the family, $357\,844$
+of its own crossing, $114\,506$ early and $7\,450$ late. Why so many early
+and so few late? Half of the answer is the pulse, $0.121$ against $0.065$.
+The other half is the asymmetry of the pixels: a particle arrives later
+than light, never earlier, and any delay moves an early hit up the falling
+edge of its pulse ($0.30$ at $20\ns$) and a late hit down the rising edge
+($0.004$ at $-30\ns$). Of the twelve early crossings only the last one
+counts: $103\,305$ of the early strips belong to $\bx=-1$, $8\,208$ to
+$\bx=-2$ and $2\,993$ to the ten others. The tracker was offered two
+million hits, $91\,\%$ of them out of time, and its windows let a quarter
+through. In the end the family owns $5.6\,\%$ of the $610\,747$ tracker
+digis; in \cref{ch:crowd_at_the_border} it owned $0.6\,\%$ of the hits.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=2,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The pulse of a strip and its time window]{\Cref{eq:customs_form:crrc,eq:customs_form:deco}.
+Left: the pulse of the APV25 in peak mode, in deconvolution mode as the
+release has it, and the three weights applied to the ideal pulse; the dots
+are the heights at which a hit of each bunch crossing is read. Right: the
+strips written for our event, by the bunch crossing that gave most of
+their charge.}
+\label{fig:customs_form:apv}
+\end{figure}
+
+\subsection{The crystals: light, ten samples and a pedestal}
+\label{sec:customs_form:noise}
+A crystal of lead tungstate turns the energy of a shower into light, and a
+photodiode glued to its end (an avalanche photodiode in the barrel, a
+vacuum phototriode in the endcaps) turns the light into
+photoelectrons~\cite{CMS:1997ecal}. The amplifier behind it has three
+gains, and a 12-bit ADC samples its output every $25\ns$
+(\cref{fig:customs_form:ecal_sketch}). The digi of a crystal is a
+\emph{frame}: ten samples and the gain of each.
+\Cref{tab:customs_form:calo} is what the calorimeters received and what
+their frames give back, origin by origin; this subsection and the next
+read its first two rows.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3.0pt}
+\caption[The calorimeters: energy received and energy read back]{The
+calorimeters, family with crowd (\file{standalone_DIGI.log}): channels,
+channels with a deposit, the energy [GeV] they received from each origin
+(\cref{ch:crowd_at_the_border}; HB and HE: the light of the scintillator
+times the sampling factor of the ring; HF: photoelectrons divided by
+$0.37$ per \GeV), and the energy the electronics read back of each origin
+before noise: the readout filter of the ECAL, two slices of HB and HE, the
+slice of interest of the HF. Last column: frames written.}
+\label{tab:customs_form:calo}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{channels} & \multicolumn{4}{c}{energy received} & \multicolumn{4}{c}{energy read back} & frames \\
+ & all & hit & family & in time & early & late & family & in time & early & late & written \\ \midrule
+\digiEcalRows
+\digiHcalRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\resizebox{0.95\textwidth}{!}{\input{chapter/tikz/digi_ecal}}
+\caption[A crystal from light to a frame]{One crystal from light to a
+frame, and the decision whether the frame is written
+(\cref{sec:customs_form:zero_suppression}): it is taken tower by tower,
+from the trigger primitives that the same electronics send to the first
+checkpoint.}
+\label{fig:customs_form:ecal_sketch}
+\end{figure}
+
+The light is counted in photoelectrons, and counting fluctuates. A deposit
+$E$ gives on average $\Npe=E\,Y$ of them, with a yield $Y$ of $2250$ per
+\GeV in the barrel and $1800$ in the endcaps, and the number that is
+actually collected follows a Poisson distribution, so that
+\begin{equation}
+  \frac{\sigma_E}{E}\Big|_{\mathrm{photo}}=\frac{1}{\sqrt{\Npe}}=\frac{1}{\sqrt{E\,Y}}
+  =\frac{2.1\,\%}{\sqrt{E\,[\mathrm{GeV}]}}\quad\text{in the barrel.}
+  \label{eq:customs_form:photostat}
+\end{equation}
+The digitiser then multiplies by the light the crystal still gives.
+Radiation darkens lead tungstate, and a laser measures the loss in every
+crystal throughout data taking. With the conditions of 2025 a barrel
+crystal gives $65\,\%$ of the light it once gave, an endcap crystal $49\,\%$
+at $|\eta|<2$, $17\,\%$ up to $2.5$ and less than $1\,\%$ beyond. The
+reconstruction multiplies the loss back, and with it the noise.
+
+The pulse rises in $50\ns$ and falls slowly. Its shape is close to
+\begin{equation}
+  f(t)=\Big(1+\frac{t}{\alpha\beta}\Big)^{\alpha}e^{-t/\beta},\qquad \alpha=1.14,\ \ \beta=41\ns ,
+  \label{eq:customs_form:pulse}
+\end{equation}
+with $t$ the time after the peak; the release has the measured shape as a
+table (\cref{fig:customs_form:ecal_pulse}, left). One sample after the peak
+it is at $0.88$, four samples after at $0.32$, and twelve crossings later
+still at $0.015$. The $i$-th of the ten samples of a crystal is the sum of
+the pulses of all its deposits,
+\begin{equation}
+  S_i=P+\frac{1}{c}\sum_{h}E_h\,f\big(t_i-t_h\big)+n_i ,\qquad t_i=(i-6)\times25\ns ,
+  \label{eq:customs_form:samples}
+\end{equation}
+where $E_h$ is the energy of deposit $h$ after the photostatistics and the
+loss of light, $t_h$ its arrival time relative to that of an in-time
+particle (so a deposit of bunch crossing \bx has
+$t_h\approx25\ns\times\bx$), $c$ the energy of one count, $34\MeV$ in the
+barrel and $58\MeV$ in the endcaps at the highest gain, $P=200$ counts the
+pedestal, a constant offset that lets the noise go below zero, and $n_i$
+the noise, $3.3$ counts in the barrel and $2.0$ in the endcaps, correlated
+from one sample to the next. The peak of an in-time pulse is in sample~6.
+If a sample would pass $4095$ counts the amplifier switches to the next
+gain; no crystal of our event needs it, one count being $34\MeV$ up to
+$130\GeV$.
+
+The hottest crystal of our jet shows all of it
+(\cref{fig:customs_form:ecal_pulse}, right). The family left $4.75\GeV$ in
+it: $10\,700$ photoelectrons, fluctuating by $1\,\%$. With $65\,\%$ of the
+light and $34\MeV$ per count the peak stands $90$ counts above the
+pedestal. The frame is $201$, $198$, $200$, $200$, $271$, $294$, $282$,
+$257$, $238$, $222$. Under the family's pulse lie $0.09\GeV$ of its own
+crossing and $0.05\GeV$ of the fifteen others, and the frame, read back,
+says $4.91\GeV$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=3,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The pulse of a crystal and its ten samples]{\Cref{eq:customs_form:pulse,eq:customs_form:samples}.
+Left: the pulse of a barrel crystal in the release, the formula, the ten
+sampling times, and pulses half as high from the crossings around ours.
+Right: the frame of the hottest crystal of our jet, the samples of each
+origin (bars) and what is written (dots).}
+\label{fig:customs_form:ecal_pulse}
+\end{figure}
+
+How well does one channel measure? Four terms add in quadrature
+(\cref{fig:customs_form:resolution}, left). The photostatistics of
+\cref{eq:customs_form:photostat} falls as $1/\sqrt{E}$. The noise is a
+fixed energy, so it falls as $1/E$: $2.9$ counts on the amplitude of a
+barrel crystal, which is $0.15\GeV$ once the lost light is multiplied
+back. The rounding to counts adds $c/\sqrt{12}$, the standard deviation of
+a uniform error one count wide, $15\MeV$ with the lost light. And a
+constant term of $0.3\,\%$ stands for everything that scales with the
+energy. At $1\GeV$ the channel measures to $15\,\%$, all of it noise; at
+$50\GeV$ to $0.5\,\%$. The resolution of the ECAL for the photons and
+electrons it was built for is the business of~\cite{CMS:2013lxn,CMS:2024ecalperf};
+what matters for a jet is the first number. A jet is made of many small
+deposits, and for these the crystal of 2025 is a noisy instrument.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=4,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The resolution of one channel]{What the electronics add to the
+resolution of one channel, term by term. Left: a barrel crystal,
+\cref{eq:customs_form:photostat} and the terms of the text. Right: a
+channel of the barrel HCAL (\cref{sec:customs_form:hcal}); the dashed line
+is the fluctuation of the shower itself, which no electronics can improve.}
+\label{fig:customs_form:resolution}
+\end{figure}
+
+\subsection{What is not written: the filter that forgets the past}
+\label{sec:customs_form:zero_suppression}
+The barrel received $11\,178\GeV$ in our event, and $181$ of them from the
+family (\cref{tab:customs_form:calo}): every one of its $61\,200$ crystals
+holds a deposit from some crossing, and a pulse of three hundred
+nanoseconds keeps twelve crossings alive. How can a crystal measure
+anything? The electronics do not use a sample. They use a weighted sum of
+samples,
+\begin{equation}
+  A=\sum_{i}w_i\,S_i,\qquad \sum_i w_i=0 ,
+  \label{eq:customs_form:filter}
+\end{equation}
+with weights that add up to zero, negative on the samples before the peak
+and positive on it and after. The pedestal $P$ drops out, whatever its
+value. So does anything else that is the same in all samples. A pulse of an
+earlier crossing arrives in our frame as a falling tail, larger in the
+early samples, which carry the negative weights: it gives a
+\emph{negative} amplitude. Two filters of this kind act in the detector.
+The trigger primitive, the coarse message a calorimeter sends to the first
+checkpoint, uses the weights $(-0.56,-0.55,+0.25,+0.48,+0.38)$ on samples
+$3$ to $7$; the readout uses six weights on samples $2$ to $7$.
+\Cref{fig:customs_form:filter} (left) is their answer to one pulse from
+each bunch crossing. For the primitive it is $+0.50$ for $\bx=-1$, $-0.26$
+for $-2$, about $-0.5$ for $-3$, $-4$ and $-5$, and still $-0.03$ for
+$-12$; for the late crossings $+0.75$, $+0.30$ and $+0.01$. Summed over the
+twelve early crossings it is $-2.00$, over the three late ones $+1.06$. A
+crowd that is the same in every crossing, as it is on average, therefore
+adds
+\begin{equation}
+  1-2.00+1.06=0.06
+  \label{eq:customs_form:steady}
+\end{equation}
+of one crossing's energy to the amplitude of ours. The filter takes the
+steady flow of the crowd for a raised pedestal and subtracts it. Only the
+fluctuations from crossing to crossing survive.
+
+The third row of numbers in \cref{tab:customs_form:calo} is this
+arithmetic at work on real hits. Of the $7\,831\GeV$ the early crossings
+left in the barrel the readout filter returns $-1\,159$; of the $2\,186$ of
+the late ones $+723$; the $980$ of our own crossing come back as $947$,
+and the $181$ of the family as $177$. The window of the mixing matters as
+much as the number of collisions: with the crossings $-1$ to $+1$ alone
+the same sum would be $0.50+1+0.75=2.25$, and with $-3$ to $+3$, which the
+release uses for its Phase-2 samples, $1.76$.
+
+Then the decision what to write (\cref{fig:customs_form:ecal_sketch}). The
+ECAL cannot write $75\,848$ frames for every event; it writes about one in
+fifty. The \emph{selective readout}~\cite{Almeida:2005srp} takes its
+orders from the trigger primitives. The barrel is divided into $2448$
+towers of $5\times5$ crystals, each with a primitive, a transverse energy
+in steps of $0.5\GeV$. A tower with a primitive of $4\GeV$ or more is read
+in full with its eight neighbours, one of $2\GeV$ or more is read in full
+alone, and everywhere else a crystal is written only if its amplitude
+passes $9.5$ counts in the barrel and $6$ in the endcaps. That is
+$0.32\GeV$ of signal in the barrel, and $0.49\GeV$ of deposited energy when
+the crystal gives $65\,\%$ of its light: three times the noise of the
+filter. In our event $247$ barrel towers send a primitive above zero, $12$
+are flagged, $27$ are read in full, and $1\,096$ frames are written, $675$
+in those towers and $421$ through the threshold. The crowd leaves a mark
+here that only the filter explains: with the collisions of our own
+crossing alone, $353$ towers send a primitive; with all sixteen crossings,
+$247$. The past subtracts.
+
+What does this cost a jet? Every crystal of the family above $1\GeV$ is
+written, $63$ of the $88$ above $0.33\GeV$, and $118$ of the $336$ above
+$0.1\GeV$. \Cref{fig:customs_form:filter} (right) follows the family's
+energy in the circle of our jet as the threshold rises: at the thresholds
+of 2025 the barrel crystals above threshold hold $68\,\%$ of it and the
+endcap crystals, darker and so higher in threshold, $32\,\%$; the towers
+read in full save some of the rest. The endcaps also show what the loss of
+light does. Beyond $|\eta|=2.5$ a crystal gives less than a hundredth of
+its light, a deposit of $10\GeV$ is one count, and of the $65$ endcap
+crystals in which the family left more than $1\GeV$ only $27$ are written.
+The preshower, two planes of silicon strips in front of the endcaps, has no
+such filter: it reads three samples and writes a strip whose second sample
+is six counts above the pedestal, and a pulse of the crossing before is
+still at $0.67$ of its height in that sample. It writes $1\,904$ strips for
+the family alone and $24\,680$ with the crowd.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=5,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The filter and the threshold]{\Cref{eq:customs_form:filter,eq:customs_form:steady}.
+Left: what the two filters of the ECAL return for a unit pulse of each bunch
+crossing. Right: the share of the family's transverse energy in the circle
+of our jet that sits in crystals above a threshold on the filter amplitude
+(solid), and the number of crystals of the whole detector above it
+(dashed).}
+\label{fig:customs_form:filter}
+\end{figure}
+
+\subsection{The tiles: a photomultiplier of silicon and a code}
+\label{sec:customs_form:hcal}
+The barrel and endcap hadron calorimeters, HB and HE, are brass with tiles
+of plastic scintillator. Fibres carry the light of the tiles of one tower
+and one depth to a \emph{silicon photomultiplier}, a
+SiPM~\cite{Renker:2009zz,CMS:2012tda}: a chip of $27\,370$ small diodes,
+each of which gives the same pulse of charge when a photon fires it
+(\cref{fig:customs_form:hcal_sketch}). The energy a \GEANT hit carries is
+the light of the scintillator after Birks' law
+(\cref{ch:crowd_at_the_border}). The digitiser multiplies it by the
+\emph{sampling factor} of the ring, $125$ in most of the barrel and $186$
+to $211$ in the endcap, to get the energy of the shower that light stands
+for, and counts
+\begin{equation}
+  \Npe=E_{\mathrm{shower}}\times40~\mathrm{GeV}^{-1},\qquad
+  Q=\Npe\times40\fC ,
+  \label{eq:customs_form:sipm}
+\end{equation}
+photoelectrons, drawn from a Poisson distribution, and a charge $Q$ of
+$40\fC$ for each. Forty per \GeV is fifty times less than a crystal has:
+the photostatistics of a tile is $18\,\%/\sqrt{E}$, small only next to the
+fluctuation of a hadronic shower, $100\,\%/\sqrt{E}$
+(\cref{fig:customs_form:resolution}, right).
+
+\begin{figure}[htbp]\centering
+\resizebox{0.92\textwidth}{!}{\input{chapter/tikz/digi_hcal}}
+\caption[A tile from light to a code]{A tower of the HCAL from light to a
+frame, and the code of the QIE11: four ranges of $64$ steps, each range
+with steps eight times wider than the one before.}
+\label{fig:customs_form:hcal_sketch}
+\end{figure}
+
+A SiPM has two habits a jet should know. A diode can fire without a
+photon, from heat, and radiation makes it worse: these \emph{dark counts}
+are the noise of the HCAL. The dark current of 2025 is $14.9~\mu$A in the
+barrel and $2.7~\mu$A in the endcap, and a current $I$ over a time
+$\Delta t$ in units of the charge of one diode is a number of counts,
+\begin{equation}
+  N_{\mathrm{dark}}=\frac{I\,\Delta t}{40\fC}=9.3\ \text{per}\ 25\ns\ \text{in HB},\quad 1.7\ \text{in HE}.
+  \label{eq:customs_form:dark}
+\end{equation}
+And a diode that fires can fire a neighbour, with a probability of
+$17\,\%$, which fires another: this cross-talk makes the mean larger by
+$1/(1-0.17)$ and the fluctuations larger still. A barrel channel with
+nothing in it therefore holds $466\pm161\fC$ in every slice of $25\ns$, the
+charge of $0.29\GeV$, fluctuating by $0.10\GeV$
+(\cref{fig:customs_form:hcal_noise}, left). The chip that measures it, the
+QIE11~\cite{Zimmerman:2004qie,Baumbaugh:2014qie}, integrates the charge of
+every $25\ns$ and writes an 8-bit code that is not linear: two bits choose
+one of four ranges, six bits a step within it, and the steps grow from
+$19\fC$ in the first range to $76\,000\fC$ at the end of the last. So
+$256$ codes cover a factor $10^5$ in charge, from a single dark count to
+$2\TeV$, and above the pedestal a code is never coarser than $3.6\,\%$
+of the charge it stands for (\cref{fig:customs_form:hcal_pulse}, right).
+
+The light of a tile is slow. It takes time to be made, to be shifted in
+wavelength and to travel down the fibre, and the pulse of the SiPM is the
+convolution of that with the pulse of one diode
+(\cref{fig:customs_form:hcal_pulse}, left). Integrated in slices,
+\begin{equation}
+  Q_k=Q\int_{k\Delta t}^{(k+1)\Delta t}s(t)\,dt:\qquad 64\,\%,\ 25\,\%,\ 5.8\,\%,\ 2.0\,\%,\ 1.1\,\%
+  \label{eq:customs_form:slices}
+\end{equation}
+for the slice of our crossing (the \emph{slice of interest}, the sixth of
+ten) and the four after it, where $s(t)$ is the pulse shape normalised to
+one and $\Delta t=25\ns$. The digi of a channel is ten codes. It is kept if
+the code of the slice of interest reaches a level, $25.4$ on average in
+the barrel and $9$ in the endcap, just above the pedestal: $0.13\GeV$ and
+$0.04\GeV$. With levels this low, noise passes. For the family alone
+$1\,193$ barrel and $1\,585$ endcap frames are kept, and $956$ and $865$ of
+them have no deposit at all.
+
+The hottest tile of our jet (\cref{fig:customs_form:hcal_noise}, right)
+received $6.6\GeV$ of shower energy from the family, $264$ photoelectrons,
+of which $148$ fell in the slice of interest and $63$ in the next. Its ten
+codes are $11$, $5$, $34$, $20$, $17$, $81$, $57$, $28$, $11$, $7$. The
+codes $34$, $20$, $17$ before the pulse are not noise: an early crossing
+left $0.85\GeV$ in this tile. Read back from two slices, the frame says
+$6.0\GeV$.
+
+The HCAL has no filter with weights that sum to zero at this stop. What we
+read back is the charge of two slices, minus the known pedestal, divided
+by the $89\,\%$ of a pulse that two slices hold. A deposit of $\bx=-1$
+leaves in those two slices what its own second and third slices hold,
+$34\,\%$ of itself; one of $\bx=-2$, $9\,\%$; one of $\bx=+1$, whose first
+slice is our second, $72\,\%$. In the endcap this returns $2\,127$ of the
+$34\,456\GeV$ of the early crossings and $1\,949$ of the $9\,388$ of the
+late ones, where the $3\,314$ of our own crossing come back as $3\,032$.
+A short pulse forgets by itself. Fitting the pulses of the neighbouring
+crossings out of a frame is the local reconstruction of
+\cref{ch:footprints}~\cite{CMS:2023hcalreco}.
+
+The forward calorimeter, HF, is steel with quartz fibres, and the light is
+Cherenkov light, read by photomultiplier tubes: fast. It writes three
+slices and suppresses nothing, $1\,728$ channels in every event. Of the
+$211\,258$ photoelectrons the early crossings left there, the slice of
+interest holds $2\,494$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=6,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The pulse of a tile and the code of the QIE11]{\Cref{eq:customs_form:slices}.
+Left: the pulse of an HB or HE channel in the release, the convolution of
+the arrival time of the light with the pulse of one diode, and the share of
+each slice. Right: the code of the QIE11 against the charge of a slice,
+with the charge of $1$ to $1000\GeV$ in the slice of interest, and the
+relative width of a step.}
+\label{fig:customs_form:hcal_pulse}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=7,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[Dark counts, and the hottest tile of our jet]{\Cref{eq:customs_form:dark}.
+Left: the codes of the slices before the slice of interest, in every HB and
+HE channel of our event, and the levels of the zero suppression. Right: the
+frame of the hottest HE channel of our jet: the fired diodes of each origin
+(bars), what is written (dots) and the ten codes.}
+\label{fig:customs_form:hcal_noise}
+\end{figure}
+
+\subsection{One clock: what the electronics keep of the crowd}
+\label{sec:customs_form:clock}
+\label{sec:customs_form:premixing}
+Now all of it together, in the circle of our jet, $\Delta R<0.4$ around its
+axis. \Cref{ch:crowd_at_the_border} found that its cells receive about
+$19\GeV$ of transverse energy from every one of the sixteen crossings
+(\cref{fig:customs_form:clock}, left), $306\GeV$ in all, next to $70$ from
+the family. The digitisers have now told us with which weight $W_d(\bx)$
+detector $d$ reads a deposit of bunch crossing \bx:
+\begin{equation}
+  E_T^{\mathrm{read}}=\sum_{d}\ \sum_{\bx=-12}^{+3}W_d(\bx)\,E_T^{d}(\bx),
+  \label{eq:customs_form:clock}
+\end{equation}
+where $E_T^{d}(\bx)$ is the transverse energy the cells of detector $d$ in
+the circle received from crossing \bx, and $W_d$ is the answer of the
+filter of \cref{eq:customs_form:filter} for the crystals and the share of
+two slices of \cref{eq:customs_form:slices} for the tiles; $W_d(0)=1$. The
+right panel of \cref{fig:customs_form:clock} is the product. In the
+crystals the crossings from $-12$ to $-3$ count negative, and the crossings
+next to ours positive. In the tiles only $\bx=-1$ and $+1$ are left.
+Digitised hit by hit, the crystals return $+12.9\GeV$ of the $13.3$ of our
+own crossing, $-18.2$ of the $115.5$ of the early ones and $+10.9$ of the
+$33.5$ of the late ones; the tiles $+9.4$ of $11.5$, $+7.6$ of $104.0$ and
+$+2.0$ of $28.4$. Of the $306\GeV$ of the crowd, $25$ remain, and $22$ of
+them are the crowd of our own crossing, which no clock can remove. That is
+the work of \cref{ch:the_police}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=8,width=\textwidth]{DIGI/Standalone/theory_DIGI.pdf}
+\caption[The circle of our jet on one clock]{\Cref{eq:customs_form:clock}.
+Left: the transverse energy the crystals and the tiles in the circle of our
+jet received from the crowd of each bunch crossing; dashed: from the
+family. Right: the same, multiplied by the weight with which the
+electronics read each crossing; the box gives the sums as digitised hit by
+hit.}
+\label{fig:customs_form:clock}
+\end{figure}
+
+Two more things belong on this clock. The muon chambers are slow in their
+own way, a drift tube collects electrons for hundreds of nanoseconds, but
+our family leaves $82$ hits there and nothing a jet needs, and the script
+does not digitise them, nor the outer calorimeter HO. And the production
+does not mix as we did. Since Run~2 it uses
+\emph{premixing}~\cite{Hildreth:2017caz}: a first job mixes and digitises
+the crowd of one bunch crossing alone, with all its neighbours, into a
+library of premixed events; a second job digitises the signal alone and
+adds one premixed event to it, digi by digi. The physics is that of this
+chapter, the samples of \cref{eq:customs_form:samples} being a sum; the
+order is different, and the noise must be added only once.
 
 \paragraph{The recipe.}
-\todo{The recipe, step by step, that the standalone script runs.}
+\file{standalone_DIGI.py} runs these steps (\cref{fig:customs_form:flow}).
+(1)~Add the three samples of \cref{ch:crowd_at_the_border}: every hit of
+bunch crossing \bx is shifted by $25\ns\times\bx$. (2)~For a tracker hit,
+compare its time with the time of light from the collision point: inside
+$\pm12.5\ns$ for a pixel, $\pm50\ns$ for a strip, where its charge is also
+multiplied by the pulse of \cref{eq:customs_form:deco} at that time.
+(3)~Turn its energy loss into charge by \cref{eq:customs_form:pairs}, cut
+the path into ten pieces, drift each to the readout side with the shift of
+\cref{eq:customs_form:lorentz} and a little diffusion, and add it to the
+pixel or strip it lands on; share the charge of a strip with its
+neighbours. (4)~Add the noise, compare with the threshold of the pixel or
+with the rule of the FED, and write the count,
+\cref{eq:customs_form:pixel_adc}. (5)~For a deposit in a calorimeter cell,
+draw the photoelectrons from a Poisson distribution,
+\cref{eq:customs_form:photostat,eq:customs_form:sipm}. (6)~Place the pulse
+at the arrival time and add it to the ten samples of the channel,
+\cref{eq:customs_form:samples,eq:customs_form:slices}, keeping the four
+origins apart. (7)~Add pedestal, noise and dark counts,
+\cref{eq:customs_form:dark}, and round to counts or to the code of the QIE.
+(8)~Compute the trigger primitive of every tower with
+\cref{eq:customs_form:filter}, flag the towers, and apply the selective
+readout and the zero suppression. (9)~Read back the circle of our jet,
+origin by origin.
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_flow}}
+\caption[The recipe of the standalone digitisation]{The steps of
+\file{standalone_DIGI.py}: the tracker on top, the calorimeters below.}
+\label{fig:customs_form:flow}
+\end{figure}
 
 \section{The energy ledger: our jet at this stage}
 \label{sec:customs_form:ledger}
-% (C3-1) the ledger table, "The same event in CMSSW", one figure page
-\todo{What the record \file{example/DIGI/event_DIGI.*} holds, and what the
-ledger says.}
 
-\begin{ledgerboth}{The Customs Form}{tab:customs_form:ledger}{%
-\todo{What the two blocks are.}}
-\ledgerblock{Standalone (seed 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
-\ledgerrow{with the crowd's SimHits (chapter 10)}{\todo{}}{--}{\todo{}}{\todo{}}
-\ledgerrow{digitised, above threshold}{\todo{}}{--}{\todo{}}{\todo{}}
+The record \file{example/DIGI/event_DIGI.lhe} is the record of
+\cref{ch:crowd_at_the_border} followed by two tables: the summary of the
+digis, and one row for every calorimeter channel written in the circle of
+our jet, with the energy it received from each origin, its ten samples and
+the energy they give back. The digis themselves, $644\,319$ for the family
+with its crowd, are in three binary files, one per sample.
+\Cref{tab:customs_form:digis} is their ledger. The family alone gives
+$51\,267$ digis, and $9\,242$ strips and $1\,821$ tiles of them belong to
+nobody. Its own bunch crossing multiplies the tracker digis by eleven. The
+fifteen other crossings, with fourteen times as many collisions, add one
+quarter more: the windows of the tracker. In the calorimeters they add
+frames, since the crossings next to ours do get in.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption[The ledger of the digis: three samples]{The ledger of the digis
+(\file{standalone_DIGI_<sample>.json}): the family digitised alone, with the
+$63$ collisions of its own bunch crossing, and with all sixteen crossings.
+The last rows are the energy the written frames give back, noise included;
+in HB and HE most of it is noise that passed the zero suppression and
+crowd.}
+\label{tab:customs_form:digis}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & the family alone & with \bx $=0$ & with \bx $-12\ldots+3$ \\ \midrule
+\digiLedgerRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Our jet.}
+\Cref{tab:customs_form:ledger} follows the photograph of
+\cref{ch:family_photograph} through the electronics, and
+\cref{tab:customs_form:circle} splits the circle by origin. The cells of
+the circle received $369\GeV$ of vector \pt (with the sampling factors of
+the release ring by ring; \cref{ch:crowd_at_the_border} quoted $364$ with
+$125$ and $190$). The electronics read back the family almost whole,
+$66.2$ of $69.4\GeV$: the crystals give back $36.6$ of $36.9\GeV$, the
+tiles $30.2$ of $33.2$, the rest arriving later than two slices wait. The
+in-time crowd adds $21.8\GeV$. The early crowd \emph{lowers} the jet by
+$10.4\GeV$, the negative answer of the crystals outweighing what the tiles
+still hold of $\bx=-1$; the late crowd adds $12.6$. The sum is $90.1\GeV$.
+Noise and rounding move it to $93.5$: there are $1\,690$ channels in the
+circle, and the noise of $1\,404$ crystals alone is worth $2.5\GeV$. Then
+the selective readout and the zero suppression write $399$ of the $1\,690$,
+and these hold $82.1\GeV$. The family pays for that: $9.0\GeV$ of its
+transverse energy, $8.2$ of them in the crystals, sit in frames that are
+not written. Digitised alone, the family's circle reads $66.2\GeV$ before
+noise, $63.0$ with it, and $57.7$ in the frames that are written.
+
+\begin{ledgerboth}{The Digital Avatar of the Hits}{tab:customs_form:ledger}{From
+the second row on, \pt is the vector sum of the calorimeter cells in the
+circle $\Delta R<0.4$ seen from the collision point, and
+$n_{\mathrm{const}}$ counts cells. ``Read back'' is the readout filter of the
+ECAL and two slices of HB and HE, origin by origin and before noise. The
+\CMSSW rows are its $b$ system; its last two rows are scalar sums of trigger
+primitives.}
+\ledgerblock{Standalone (seed 1, \file{event_DIGI.lhe})}
+\digiJetRows
 \ledgerblock{\CMSSW (run 1, event 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
-\ledgerrow{digitised, above threshold}{\todo{}}{--}{\todo{}}{\todo{}}
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
+\ledgerrow{its members reaching the calorimeters as primaries (chapter 10)}{24.4}{--}{3}{--}
+\ledgerrow{trigger primitives in the $9\times9$ towers around its axis, signal alone}{51.5}{--}{--}{--}
+\ledgerrow{\quad with the $995$ collisions of sixteen crossings}{60.0}{--}{--}{$+8.5$}
 \end{ledgerboth}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption[The circle of our jet: received and read back]{The circle of our
+jet, $\Delta R<0.4$ around $(\eta,\phi)=(-1.44,-2.71)$: the transverse
+energy [GeV] its crystals and its HB and HE channels received from each
+origin, and what the electronics read back of it.}
+\label{tab:customs_form:circle}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{crystals} & \multicolumn{2}{c}{HB, HE} & \multicolumn{2}{c}{sum} \\
+ & received & read & received & read & received & read \\ \midrule
+\digiCircleRows
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{The same event in \CMSSW.}
 \label{sec:customs_form:cmssw_event}
-\todo{The DIGI step of JitJetSW: the digis of our jet, read from the log of
-the analyser.}
+The companion digitises three samples with one configuration: its signal
+alone, one collision of its library alone, and the signal with its $995$
+collisions in the sixteen crossings. Its signal alone gives $44\,172$
+digis: $4\,800$ pixels for $1\,902$ hits, none of them noise; $19\,418$
+strips for $8\,370$ hits and $12\,184$ strips of noise; $156$ barrel and
+$384$ endcap frames; $4\,459$ of the $15\,840$ HB and HE frames, at least
+$3\,600$ of them noise. Its single collision, which left $0.2\GeV$ in the
+barrel, still writes $12\,158$ strips of noise and $4\,186$ tiles: the
+floor on which every event is laid. The mixed event has $475\,110$ digis,
+and the links of its tracker digis read like ours: $5.4\,\%$ signal,
+$68\,\%$ in time, $23\,\%$ early, $1.5\,\%$ late. Around its $b$ jet the
+trigger primitives hold $29.0\GeV$ of the $41.6\GeV$ deposited in the
+crystals and $22.5\GeV$ in the HCAL; the crowd of sixteen crossings adds
+$8.5\GeV$ to these $51.5$. In the forward calorimeter, where its
+$\bar b$ jet fell and no filter subtracts, the crowd adds $55\GeV$ to
+$124$. \Cref{fig:customs_form:displays} shows the two events at this
+stage, each digitised alone.
 
 \begin{figure}[p]\centering
-\placeholderfig{Standalone display: \file{DIGI/journey_DIGI.pdf}.}\\[2mm]
-\placeholderfig{\CMSSW display: \file{DIGI/CMSSW/digiAnalyzer_11_DIGI.pdf}.}
-% when the files exist:
-% \ledgerdisplays
-%   {DIGI/journey_DIGI.pdf}{Standalone: ...}{fig:customs_form:journey}
-%   {DIGI/CMSSW/digiAnalyzer_11_DIGI.pdf}{\CMSSW: ...}{fig:customs_form:cmssw}
-\caption[The digitised event, standalone and \CMSSW]{The digitised event,
-standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\ledgerdisplays
+  {DIGI/Standalone/pages/digis_signal_11_DIGI_etaphi.png}{Standalone: the
+  family digitised alone, $51\,267$ digis (\file{plot_digis_DIGI.py}). Black
+  dots: pixels and strips linked to the family; grey: strips of noise,
+  drawn at random places. Green squares: ECAL frames written, light green
+  the preshower. Red triangles: HB and HE frames kept; dark red: the HF.
+  Our jet is the circle at $(-1.4,-2.7)$.}{fig:customs_form:journey}
+  {DIGI/CMSSW/digiAnalyzer_signal_11_DIGI_etaphi_run1_event1.png}{\CMSSW:
+  the signal of the companion digitised alone, $44\,172$ digis (the
+  \code{DigiAnalyzer} page of JitJetSW), in the same colours. Its $b$ jet is
+  the circle at $(-1.6,-2.1)$, its $\bar b$ jet the one in the
+  HF.}{fig:customs_form:cmssw}
+\caption[The digitised event, standalone and \CMSSW]{The event as the
+detector writes it, in the $(\eta,\phi)$ plane seen from the collision
+point: standalone (top) and \CMSSW (bottom), each without its crowd. In
+both, the grey strips and the red triangles spread evenly over the
+detector are noise; the jets are where the green squares are large.}
 \label{fig:customs_form:displays}
 \end{figure}
 
 \subsection{What this stop is, and what it is not}
 \label{sec:customs_form:caveats}
 \begin{itemize}
-  \item \todo{Digis are counts, not energies: turning them back into
-    energy is the local reconstruction of \cref{ch:footprints}.}
-  \item \todo{The conditions are the 2025 ones, one set for the whole year.}
-  \item \todo{One event is one sample.}
+  \item \textbf{A port, not the release.} Each digitiser is the algorithm
+    of \CMSSW in a hundred lines. Left out: the inefficiency of the pixel
+    readout and the reweighting of its charge for radiation damage; the
+    common-mode noise of the strips, which the FED removes; dead and noisy
+    channels; the time measurement of the QIE11; the linearisation tables
+    of the trigger primitives. The muon chambers and the HO are not
+    digitised.
+  \item \textbf{The conditions are averages.} The database of \CMSSW has
+    one pedestal, one noise, one gain and one transparency per channel. We
+    use the averages the companion printed for 2025: the light of the
+    crystals in four ranges of $|\eta|$, one noise per part of the ECAL,
+    one dark current and one zero-suppression level for HB and for HE.
+    Five numbers are our own (\file{release_DIGI.py}, \code{OURS}): the
+    noise of a strip from its length, the noise of the preshower, the time
+    profile of an HF pulse, and the exponents $1.52$ and $1.16$ that turn
+    the laser measurement into light. This is why we write $1\,096$ barrel
+    frames where \CMSSW writes $766$ for a busier event, and keep $2\,778$
+    HB and HE frames for the family alone where it keeps $4\,459$.
+  \item \textbf{The channels of the tracker are ideal.} Pixels and strips
+    are cut on cylinders and disks at the positions of the hits, not on the
+    $1\,856$ pixel modules and $15\,148$ strip modules. The angle at which
+    a particle crosses a sensor is not in the hits of
+    \cref{ch:crowd_at_the_border}; it is computed for a particle from the
+    beam line and drawn at random for the loopers and soft secondaries, two
+    thirds of the hits. We write $2.9$ pixels and $2.8$ strips per hit where \CMSSW
+    writes $2.5$ and $2.3$.
+  \item \textbf{One time per deposit.} A cell keeps, for each collision,
+    its energy and one time, the mean. In the barrel HCAL $15\,\%$ of the
+    family's energy sits in deposits whose mean time is more than $25\ns$
+    late: the slow neutrons of a hadronic shower pull it, and our mean
+    moves a whole deposit where \CMSSW would move a part. It is why two
+    slices return $87\,\%$ of the family's energy in the barrel HCAL.
+  \item \textbf{Read back is not reconstructed.} The amplitude of a
+    crystal is the readout filter, that of a tile two slices minus a known
+    pedestal. The reconstruction of \cref{ch:footprints} fits the pulses of
+    the neighbouring crossings instead and does better. And the sampling
+    factors are those of the release, not a calibration of a jet: that is
+    \cref{ch:fair_price}.
+  \item \textbf{Origins exist only in a simulation.} In the tracker a
+    digi keeps a link to the particle that made it; in the calorimeters
+    not even \CMSSW keeps one, since one frame holds everybody.
+    \Cref{tab:customs_form:circle} cannot be made from data.
+  \item \textbf{One event is one sample}, and the two events of the stop
+    are different events.
 \end{itemize}
 
 \section{Further reading}
 \label{sec:customs_form:further_reading}
-The signal amplitudes of the ECAL and their reconstruction are in
-\cite{CMS:2020uim}, its calibration and resolution in \cite{CMS:2013lxn};
-the Run-3 electronics of the calorimeters, including the SiPM readout of the
-HCAL, are in \cite{CMS:2024aqx}, and calorimetry in general in
-\cite{Wigmans:2000vf}. \todo{Literature survey: the HCAL and tracker
-digitisers, selective readout.}
+The detector and its electronics are described
+in~\cite{CMS:2008xjf,CMS:2024aqx}: the pixel detector of this chapter
+in~\cite{CMSTrackerGroup:2020edz}, the strip tracker and its deconvolution
+mode in~\cite{CMS:2010strip,CMS:2014pgm}, the APV25
+in~\cite{French:2001xb} and the method in~\cite{Gadomski:1992xs}. The
+simulation of charge sharing in irradiated pixel sensors
+is~\cite{Swartz:2003cms,Chiochia:2004qh}. For the ECAL, the
+design is~\cite{CMS:1997ecal}, the amplitudes and the pulses of
+neighbouring crossings~\cite{CMS:2020uim}, the calibration and
+resolution~\cite{CMS:2013lxn,CMS:2024ecalperf}, the darkening of the
+crystals~\cite{CMS:2010ecalrad} and the selective
+readout~\cite{Almeida:2005srp}. For the HCAL, the SiPM and QIE upgrade
+is~\cite{CMS:2012tda}, the chips~\cite{Zimmerman:2004qie,Baumbaugh:2014qie},
+the calibration~\cite{CMS:2019hcalcal} and the reconstruction of its
+pulses~\cite{CMS:2023hcalreco}; SiPMs in
+general~\cite{Renker:2009zz}; calorimetry in
+general~\cite{Wigmans:2000vf}. The mixing and premixing of the crowd are
+in~\cite{Hildreth:2017caz}.
 
 \begin{pitfalls}
 \begin{itemize}[nosep]
-  \item \todo{Pitfall 1.}
-  \item \todo{Pitfall 2.}
+  \item \emph{``A digi is an energy.''} It is integers: a count on a
+    pedestal, a code, a time bin. Turning it back into energy needs the
+    pedestal, the gain, the pulse shape and the transparency of that
+    channel on that day.
+  \item \emph{``Out-of-time pileup adds energy.''} In the crystals of
+    CMS the crossings before ours \emph{subtract}: $-18\GeV$ in the circle
+    of our jet. It adds in the tiles and in the preshower.
+  \item \emph{``Sixteen crossings are sixteen times the pileup.''} For
+    the pixels one crossing exists; for the strips one and an eighth; for
+    the trigger primitive of a crystal sixteen equal crossings are worth
+    $1.06$.
+  \item \emph{``The noise is what is under the threshold.''} The noise
+    that matters is what passed it: a quarter of the strips of the family
+    alone, and two thirds of its HB and HE frames, have nobody behind
+    them.
+  \item \emph{``Zero suppression removes noise, not signal.''} A jet
+    spreads its energy over hundreds of crystals with little in each. In
+    our circle $8\GeV$ of the family's $37$ in the crystals are not
+    written.
+  \item \emph{``The pedestal is zero.''} It is $200$ counts in a crystal,
+    so that noise can go below it, and $466\fC$ in a barrel tile of 2025,
+    because the dark counts never stop.
+  \item \emph{``The trigger primitive is the business of the trigger.''}
+    It is made here, by the electronics of the calorimeter, from frames
+    that are thrown away afterwards, and it decides what the ECAL writes.
 \end{itemize}
 \end{pitfalls}
 
 \begin{exercises}
-\item \todo{Exercise 1.}
-\item \todo{Exercise 2.}
+\item A pion crosses a pixel sensor of the fourth barrel layer at right
+  angles and loses $80\keV$. With
+  \cref{eq:customs_form:pairs,eq:customs_form:lorentz}, how is its charge
+  shared between two pixels if it enters $20\um$ from their border? Which
+  counts does \cref{eq:customs_form:pixel_adc} give?
+\item Evaluate \cref{eq:customs_form:deco} for the ideal pulse at
+  $t=0,\pm25$ and $50\ns$, and compare with the release's pulse printed by
+  \code{python3 release\_DIGI.py}. Where does the real chip differ most,
+  and which bunch crossing profits?
+\item Run \code{standalone\_DIGI.py --mix intime -v} and compare the strip
+  digis with the full run. Which subdetector gains most from the fifteen
+  other crossings, and why not the pixels?
+\item Run \code{standalone\_DIGI.py --bx -3 3 -v}, the window the release
+  mixes for Phase-2. What do the early crossings now return in the
+  crystals of our circle? Predict it first from
+  \cref{fig:customs_form:filter}.
+\item Run \code{standalone\_DIGI.py --no-ageing -v}: crystals with all
+  their light. How many barrel frames are written, and how much of the
+  family's energy in our circle is in frames not written? Which term of
+  \cref{fig:customs_form:resolution} moved?
+\item With \cref{eq:customs_form:dark}, what dark current makes the noise
+  of one slice of a barrel tile equal to the signal of a muon, about
+  $2\GeV$ in a tower? Run \code{standalone\_DIGI.py --no-noise --mix none}
+  and count the HB and HE frames that are kept.
+\item From the listing of \file{event_DIGI.lhe}, take the ten samples of
+  three crystals of our jet and apply the weights of the trigger primitive
+  by hand. Then shift the samples by one and by two places: at which
+  position is the amplitude largest, and what would a peak finder
+  conclude?
+\item For the HL-LHC: $200$ collisions per crossing instead of $60$, the
+  same electronics. By what factor do the fluctuations of the crowd in a
+  crystal grow, and by what factor the number of strips written for our
+  crossing?
 \end{exercises}
 
 \subsection*{Open problems in the context of Phase-2 LHC}
 \label{sec:customs_form:open_problems}
-\todo{Literature survey: the Phase-2 front ends, the high-granularity
-calorimeter~\cite{CMS:2017jpq}, the Phase-2 tracker~\cite{CMS:2017lum}
-and timing~\cite{Butler:2019rpu}.}
 \begin{enumerate}
-  \item \todo{Open problem 1.}
-  \item \todo{Open problem 2.}
+  \item \textbf{A tracker without its radiation damage.} The Phase-2
+    tracker~\cite{CMS:2017lum} has a new pixel detector and an outer
+    tracker of modules that select stubs for the trigger. In the release
+    of this book its pixel digitiser is ideal: a threshold of $1000$
+    electrons without smearing, no noise, no inefficiency, and the
+    reweighting of the charge for radiation damage, which decides the
+    cluster sizes of this chapter, is switched off with the comment that it
+    will be on for realistic simulations. The thresholds and the charge
+    sharing of the outer tracker are marked as to be confirmed.
+  \item \textbf{New electronics for an old calorimeter.} The barrel
+    crystals stay; their electronics are replaced, to sample at
+    $160$~MHz with two gains and to measure time to $30$~ps for high-energy
+    deposits~\cite{CMS:2017barrel}. The ten samples and the filter of this
+    chapter go. The release still digitises the Phase-2 barrel with the
+    electronics of Run~3 by default; the new digitiser exists behind a
+    switch, with noise correlations that its own file calls fake numbers.
+  \item \textbf{The noise of an aged detector.} The noise of a crystal in
+    energy is the noise in counts divided by the light it still gives,
+    and the dark current of a photodiode and of a SiPM grows with the
+    dose~\cite{CMS:2010ecalrad,CMS:2017barrel}. What thresholds a barrel
+    read at $3000$ to $4000$~fb$^{-1}$ can afford, and what they do to the
+    soft part of a jet (the $8\GeV$ of this chapter), must be simulated
+    with conditions that do not yet exist; in the release the ageing is a
+    set of scenarios switched on by hand.
+  \item \textbf{Six million channels with three measurements each.} The
+    endcap calorimeter HGCAL~\cite{CMS:2017jpq} is digitised by a chip
+    that measures the charge with an ADC up to a hundred fC, with a time
+    over threshold above, and the arrival time~\cite{Thienpont:2020wau}.
+    Its noise grows with the dose sensor by sensor, and the zero
+    suppression at half the signal of a minimum-ionising particle is set
+    against that noise. The release digitises it at the start of life by
+    default.
+  \item \textbf{Time as a measurement.} The timing
+    layer~\cite{Butler:2019rpu} must digitise a time of $30$ to $40$~ps in
+    front of a dark-count rate of its SiPMs that reaches gigahertz by the
+    end of life. The time windows of this chapter are $25\ns$ wide; how the
+    crowd inside one crossing is sorted by time, and what the digitisation
+    of that time does to the pileup in a jet, is open.
+  \item \textbf{The window of the crowd at 200.} The release mixes the
+    crossings $-3$ to $+3$ for Phase-2, where this chapter and the Run-3
+    production mix $-12$ to $+3$. For a filter with weights that sum to
+    zero the difference is not small: a steady crowd counts as $0.06$ of
+    one crossing with the long window and as $1.76$ with the short one.
+    Whether the Phase-2 barrel will have such a filter, and which window
+    its simulation needs, is not written down in a publication we could
+    find.
+  \item \textbf{Skipping the form.} End-to-end
+    simulations~\cite{Vaselli:2024vrx,Vaselli:2025fov} go from the
+    generator to analysis objects and never make a digi. Noise that passes
+    a threshold, crossings that count negative and frames that are not
+    written are then inside the model; how to validate them there is
+    unsolved.
 \end{enumerate}
-The next stop is the first checkpoint, where the form is read in a hurry.
+The family is now a form: $644\,319$ entries, and nothing on them says
+whose they are. The next stop is the first checkpoint, where the form is
+read in a hurry.

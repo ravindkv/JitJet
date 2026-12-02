@@ -1,5 +1,29 @@
 
 --------------------------------------------
+2026-12-02| P43_GeneralCommentsOnCh11DIGI
+--------------------------------------------
+A few comments below for DIGI chapter:
+
+(1) If possible, try to show one componenet of "real" pixel, crystal, brass, etc where the
+hit is located and then an "illustrative" FED that takes the hit and converts to digi. We
+already have nice schematic figures. Try to have more wherever applicable.
+
+(2) Since we have named this chapter as "Avatar" of the hits, I am thinking of showing
+side by side the RAW hits and digi avatar. The idea is to visualise the avatar. 
+
+(3) Since the book is going to be read mostly by "physicist" some at MSc level, some PhD,
+PostDoc, Prof levels, the DIGI chapter could assume minimal acquaintance from physicist
+and elaborate each section accordingly (off course by staying within the page budget). I 
+have seen physicist getting petrified when they hear electronics jargons and vice versa.
+
+(4) In the film, I think we can start by showing the hits from 3D CMS detector as recap
+from the previous chapter, then show where "DIGI" go from the detector ( where it goes in
+ the actual CMS at P5 at CERN). Then we can show DIGI's from different sub-detectors which
+we mostly already have. We can also incorporate some of the aspects from (1), (2), (3) in
+the video.
+
+
+--------------------------------------------
 2026-11-29| P42_AddedCh11DIGI
 --------------------------------------------
 

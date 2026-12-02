@@ -28,7 +28,8 @@ release without an event, `validate_DIGI.py`) and its right-hand column (CMSSW, 
 | Displays | [`plot_digis_DIGI.py`](../example/DIGI/Standalone/plot_digis_DIGI.py) -> `Standalone/pages/digis_<sample>_11_DIGI_etaphi.png` |
 | CMSSW figure | `example/DIGI/CMSSW/digiAnalyzer_signal_11_DIGI_etaphi_run1_event1.png`, the lower panel of the chapter's display |
 | CMSSW write-up (JitJetSW) | physics: [`chapter_11_DIGI.tex`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.tex); technical: [`chapter_11_DIGI.md`](https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_11_DIGI.md) |
-| Film | [`animate_standalone_DIGI.py`](../example/DIGI/Standalone/animate_standalone_DIGI.py): six scenes, narrated, no music, 4 min 34 s; key frames in `animate_standalone_DIGI_stills.pdf` |
+| Film | [`animate_standalone_DIGI.py`](../example/DIGI/Standalone/animate_standalone_DIGI.py): nine scenes, narrated, no music, 8 min 38 s; key frames in `animate_standalone_DIGI_stills.pdf` |
+| Hits next to digis | [`plot_avatar_DIGI.py`](../example/DIGI/Standalone/plot_avatar_DIGI.py) -> `Standalone/avatar_DIGI.pdf` and [`plot_avatar_DIGI.json`](../example/DIGI/Standalone/plot_avatar_DIGI.json) |
 
 Contents: [1. Running the standalone script](#1-running-the-standalone-script) ·
 [2. Reading the record](#2-reading-the-record) ·
@@ -210,21 +211,55 @@ python3 plot_theory_DIGI.py -o theory_DIGI.pdf > plot_theory_DIGI.log      # 30 
 It writes `plot_theory_DIGI.json`, the source of the inline numbers of those sections (the median charge of a
 perpendicular hit, the frames, the resolution terms, the kept share at the 2025 thresholds).
 
+### The hits next to their avatar
+
+```bash
+python3 plot_avatar_DIGI.py                # avatar_DIGI.pdf and plot_avatar_DIGI.json, 6 s
+```
+
+Three windows inside the circle of our jet, each drawn three times: the hits of the family (chapter 10), the
+digis of the family digitised alone, the digis with the sixteen bunch crossings of the crowd.
+
+| row | window | left column | middle and right columns |
+|---|---|---|---|
+| pixels | 13 x 9 pixels (1.3 mm x 1.35 mm) of barrel layer 1, the window of the circle with most family hits above 50 keV | hit positions with the energy loss in keV | the pixels written with their 8-bit count (red edge: linked to the crowd) |
+| crystals | 9 x 9 barrel crystals: the window of the circle in which the family leaves most energy in crystals that are not written, with at least 20 written | energy received from the family in GeV | sample 6 of 10 of every frame written, pedestal included |
+| tiles | the HB and HE channels of one azimuth through the hottest tile of our jet, towers 14 to 21 against depth | shower energy from the family in GeV | the QIE11 code of slice 6 of 10 of every frame kept |
+
+The calorimeter panels read `../digis_signal.npz` and `../digis_mixed.npz`. The digi files keep the position of the
+hit behind each pixel digi but not the address of the pixel, so the script runs `digitise_pixels` again with the
+random stream of the record (`SeedSequence(1).spawn(6)[0]`); the digis are the same ones. The printout gives the
+numbers the chapter quotes: 4 hits and 626 keV -> 12 pixels (13 with the crowd); 80 of 81 crystals with a deposit,
+9.44 GeV -> 20 frames holding 6.65 GeV (21 and 6.79 with the crowd); 37 channels, 25 with light, 24.5 GeV -> 16
+frames, 2 of them without any light.
+
 ### The sketches
 
 `chapter/tikz/digi_chain.tex` (the chain and the time windows; it takes the two counts of its end boxes from
 `digi_ledger.tex`), `digi_pixel.tex`, `digi_strip.tex`, `digi_ecal.tex`, `digi_hcal.tex`, `digi_flow.tex`.
+Added with the review of 2026-12-02: `digi_p5.tex` (where a digi is made and where it goes at Point 5: cavern,
+front end, wall, FEDs, level-1 trigger, shaft, surface) and one strip per subdetector,
+`digi_where_{pixel,strip,ecal,hcal}.tex`: a real sensor with its dimensions, its front end, the fibre through the
+wall, its FED and the digi, with a mark where the threshold is applied (pixels: in the readout chip; strips: in the
+FED; crystals: selective readout at the DCC; tiles: in the back end). The hardware numbers in them are those of the
+detector papers the chapter cites (1856 pixel modules of 66 560 pixels on 16 chips; 15 148 strip modules, 768
+strips on six APV25 of 128 channels with a 192-cell pipeline, 440 FEDs; 61 200 barrel crystals of 2.2 cm x 2.2 cm
+x 23 cm with two 5 mm x 5 mm photodiodes, 54 DCCs); the addresses printed in the digi boxes are illustrations.
 
 ### The film
 
 ```bash
-python3 animate_standalone_DIGI.py --print-script                                   # the narration, 19 lines
+python3 animate_standalone_DIGI.py --print-script                                   # the narration, 30 lines
 python3 animate_standalone_DIGI.py --stills animate_standalone_DIGI_stills.pdf --no-video
 python3 animate_standalone_DIGI.py --fast -o /tmp/preview.mp4                       # every fourth frame at 60 dpi
-python3 animate_standalone_DIGI.py --jobs 8                                         # 1920x1080, 274 s of film, about 8 min
+python3 animate_standalone_DIGI.py --jobs 8                                         # 1920x1080, 518 s of film, about 12 min
 ```
 
-Six scenes: a pixel, a strip, a crystal, the filter and the selective readout, a tile, the clock and the event.
+Nine scenes: the recap (the hits of chapter 10 in the 3D detector of `../../SIM/Standalone/g4view_SIM.py`), Point 5
+(where a digi is made and where it goes), a pixel, a strip, a crystal, the filter and the selective readout, a tile,
+the hits next to their avatar (the panels of `plot_avatar_DIGI.py`), the clock and the event. The pixel, strip and
+tile scenes open on the real component with its front end and its FED. A word of electronics is explained on the
+screen when the voice first uses it (`WORDS` in the script).
 Voice `en-GB-RyanNeural` through `example/soundtrack.py`, no music; clips cached in `build/narration/DIGI/`; the
 subtitles are `animate_standalone_DIGI.srt`.
 

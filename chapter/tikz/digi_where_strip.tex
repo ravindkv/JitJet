@@ -1,0 +1,32 @@
+% chapter 11: where a strip digi is made. One inner-barrel module with its six APV25 chips, the analogue fibre, the FED.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,text width=3.25cm,align=center,inner sep=3pt,font=\scriptsize,minimum height=21mm},
+  zs/.style={font=\scriptsize\itshape,red!70!black,align=center},
+  hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% the three places: in the detector, on the detector, behind the wall
+\fill[blue!4] (-0.3,-2.05) rectangle (10.55,2.65);
+\fill[black!4] (11.35,-2.05) rectangle (18.3,2.65);
+\fill[pattern=north east lines,pattern color=black!50] (10.55,-2.05) rectangle (11.35,2.65);
+\node[hd,anchor=west] at (-0.2,2.4) {in the experimental cavern: the sensor};
+\node[hd] at (8.6,2.4) {the front end};
+\node[hd] at (14.9,2.4) {in the service cavern};
+% an inner-barrel module: 768 strips of 11.7 cm on a sensor 6.2 cm wide, read at one end
+\fill[blue!18] (0.2,-0.6) rectangle (4.9,0.9); \draw (0.2,-0.6) rectangle (4.9,0.9);
+\foreach \i in {1,...,23} \draw[black!55,line width=0.2pt] (0.2,-0.6+0.0625*\i) -- (4.9,-0.6+0.0625*\i);
+\draw[red!80!black,line width=0.9pt] (0.2,0.275) -- (4.9,0.275); \draw[red!80!black,line width=0.5pt] (0.2,0.3375) -- (4.9,0.3375); \draw[red!80!black,line width=0.5pt] (0.2,0.2125) -- (4.9,0.2125);
+\fill[black!25] (4.9,-0.6) -- (5.35,-0.45) -- (5.35,0.75) -- (4.9,0.9) -- cycle;
+\fill[green!30!black!40] (5.35,-0.55) rectangle (6.25,0.85); \draw (5.35,-0.55) rectangle (6.25,0.85);
+\foreach \i in {0,...,5} \fill[black!80] (5.5,-0.47+0.22*\i) rectangle ++(0.3,0.16);
+\draw[very thick,->] (1.9,1.6) -- (2.35,0.3); \node[font=\scriptsize,anchor=east] at (1.95,1.65) {particle};
+\draw[<->] (0.2,1.12) -- (4.9,1.12); \node[font=\scriptsize,fill=blue!4,inner sep=1pt] at (3.6,1.12) {$12\cm$};
+\node[font=\scriptsize,anchor=south] at (5.8,0.9) {six chips};
+\node[font=\scriptsize,align=left,anchor=north west,text width=6.3cm] at (0.1,-0.75) {one of $15\,148$ modules: $768$ strips, $80\um$ apart, each wired to one channel of an APV25 chip ($128$ channels)};
+\node[b] (fe) at (8.6,0.25) {\textbf{APV25}, on the module\\[1pt]per strip: an amplifier and a memory of $192$ cells, one per $25\ns$. On a yes, three cells are weighted, added, and sent as an \emph{analogue} flash of laser light};
+\node[b,text width=2.75cm] (fed) at (12.95,0.25) {\textbf{FED} ($440$ boards)\\[1pt]a 10-bit ADC measures the flash; the pedestal is subtracted; strips at noise level are dropped};
+\node[b,fill=green!12,text width=2.55cm] (dg) at (16.75,0.25) {\textbf{digi}\\[1pt]a strip and a count:\\{\ttfamily strip 301}\\{\ttfamily count 92}};
+\draw[->,thick,blue!70!black] (fe) -- (fed);
+\node[font=\scriptsize,fill=white,inner sep=1.5pt,align=center,text=blue!70!black] at (10.95,1.45) {on a yes};
+\draw[->,thick] (fed) -- (dg);
+\node[zs,anchor=west] at (11.5,-1.6) {the threshold is applied here};
+\draw[red!70!black,->] (12.95,-1.38) -- (12.95,-0.85);
+\end{tikzpicture}

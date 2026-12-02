@@ -1,0 +1,31 @@
+% chapter 11: where the frame of a crystal is made. One barrel crystal with its two photodiodes, the front-end cards, the DCC.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,text width=3.25cm,align=center,inner sep=3pt,font=\scriptsize,minimum height=21mm},
+  zs/.style={font=\scriptsize\itshape,red!70!black,align=center},
+  hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% the three places: in the detector, on the detector, behind the wall
+\fill[blue!4] (-0.3,-2.05) rectangle (10.55,2.65);
+\fill[black!4] (11.35,-2.05) rectangle (18.3,2.65);
+\fill[pattern=north east lines,pattern color=black!50] (10.55,-2.05) rectangle (11.35,2.65);
+\node[hd,anchor=west] at (-0.2,2.4) {in the experimental cavern: the sensor};
+\node[hd] at (8.6,2.4) {the front end};
+\node[hd] at (14.9,2.4) {in the service cavern};
+% a barrel crystal: 2.2 cm x 2.2 cm in front, 2.6 cm x 2.6 cm at the back, 23 cm long
+\fill[green!20] (0.5,0.42) -- (5.7,0.66) -- (5.7,-0.36) -- (0.5,-0.12) -- cycle; \draw (0.5,0.42) -- (5.7,0.66) -- (5.7,-0.36) -- (0.5,-0.12) -- cycle;
+\fill[orange!80] (5.7,0.22) rectangle (5.86,0.5); \fill[orange!80] (5.7,-0.2) rectangle (5.86,0.08);
+\draw[very thick,->] (-0.2,0.15) -- (0.5,0.15);
+\foreach \x/\y/\r in {0.8/0.15/1.0,1.1/0.22/1.6,1.4/0.1/2.2,1.7/0.2/2.6,2.0/0.12/2.4,2.4/0.2/1.9,2.8/0.1/1.5,3.3/0.18/1.1,3.9/0.12/0.8,4.6/0.16/0.6} \fill[green!40!black] (\x,\y) circle (\r pt);
+\draw[<->] (0.5,1.0) -- (5.7,1.0); \node[font=\scriptsize,fill=blue!4,inner sep=1pt] at (3.4,1.0) {$23\cm$ of lead tungstate};
+\draw[<->] (0.42,-0.12) -- (0.42,0.42); \node[font=\scriptsize,anchor=south west] at (-0.2,0.5) {$2.2\cm$};
+\node[font=\scriptsize,anchor=west] at (5.9,0.15) {two};
+\node[font=\scriptsize,anchor=west] at (5.9,-0.15) {diodes};
+\node[font=\scriptsize,align=left,anchor=north west,text width=6.3cm] at (0.1,-0.75) {one of $61\,200$ barrel crystals: the shower makes blue light in it, and two photodiodes of $5\times5$ mm$^2$ glued to its end turn the light into charge};
+\node[b] (fe) at (8.6,0.25) {\textbf{front-end cards}, behind the crystals\\[1pt]amplifier with three gains, 12-bit ADC every $25\ns$. The samples wait in a memory; a sum over $5\times5$ crystals leaves at once for the trigger};
+\node[b,text width=2.75cm] (fed) at (12.95,0.25) {\textbf{DCC}, the FED of the ECAL ($54$ boards)\\[1pt]receives ten samples per crystal; the selective readout tells it which frames to write};
+\node[b,fill=green!12,text width=2.55cm] (dg) at (16.75,0.25) {\textbf{digi}\\[1pt]a frame:\\ten samples,\\each with its gain};
+\draw[->,thick,blue!70!black] (fe) -- (fed);
+\node[font=\scriptsize,fill=white,inner sep=1.5pt,align=center,text=blue!70!black] at (10.95,1.45) {on a yes:\\ten samples};
+\draw[->,thick] (fed) -- (dg);
+\node[zs,anchor=west] at (11.5,-1.6) {the threshold is applied here};
+\draw[red!70!black,->] (12.95,-1.38) -- (12.95,-0.85);
+\end{tikzpicture}

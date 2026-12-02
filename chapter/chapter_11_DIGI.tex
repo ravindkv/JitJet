@@ -27,8 +27,8 @@
 \providecommand{\bx}{\ensuremath{\mathrm{bx}}\xspace}
 \providecommand{\Npe}{\ensuremath{N_{\mathrm{pe}}}\xspace}
 \input{example/DIGI/Standalone/digi_ledger}
-\chapter{The Digital Avatar of the Hits: The RAW to DIGI step}
-\chaptermark{The Digital Avatar of the Hits}
+\chapter{The Digital Avatar at the Crossings: The Hits Become Digis}
+\chaptermark{The Digital Avatar at the Crossings}
 \label{ch:customs_form}
 
 \begin{journeybox}
@@ -76,6 +76,77 @@ place of the journey where the event is what the real detector writes.
 Every later stop, the trigger as much as the reconstruction, sees only
 digis.
 
+\paragraph{Where it happens.}
+\label{sec:customs_form:p5}
+In the real detector this conversion has an address
+(\cref{fig:customs_form:p5}). CMS stands in a cavern a hundred metres under
+the village of Cessy, at Point~5 of the LHC. The first electronics, the
+\emph{front end}, sit on the detector itself, as close to the sensors as
+they can be, because a charge of a few thousand electrons does not survive
+a long cable. They turn charge into numbers and keep the numbers in a
+memory, since nobody yet knows whether this crossing is worth reading. The
+answer comes from the first checkpoint of \cref{ch:first_checkpoint}, four
+microseconds later. On a yes the numbers leave on optical fibres through
+seven metres of concrete to the service cavern, where people can work while
+the beams collide. There the \emph{front-end drivers}, the FEDs, receive
+them: several hundred boards, each for one piece of one subdetector. What
+the FEDs write is the \emph{raw data}, and it goes up the shaft to the
+second checkpoint of \cref{ch:second_checkpoint}. The DIGI step of the
+simulation stands for everything from the sensor to the FED. It writes the
+digis directly; a second, purely clerical step packs them into the format
+of the FEDs, so that the same programs read simulation and data.
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_p5}}
+\caption[Where a digi is made and where it goes]{Where a digi is made and
+where it goes, at Point~5 of the LHC (a schematic side view, not to scale;
+the detector is seen along the beam). The four subdetectors of this chapter
+divide the work between the front end and the FED differently;
+\cref{fig:customs_form:pixel_sketch,fig:customs_form:strip_sketch,fig:customs_form:ecal_sketch,fig:customs_form:hcal_sketch}
+show one sensor of each with its electronics.}
+\label{fig:customs_form:p5}
+\end{figure}
+
+\paragraph{Ten words of electronics.}
+\label{sec:customs_form:words}
+A physicist who has never soldered needs ten words for this stop, and each
+of them names something a physicist already knows
+(\cref{tab:customs_form:words}). One idea holds them together. A channel,
+from sensor to amplifier, is a \emph{linear} system: its output voltage is
+\begin{equation}
+  V(t)=\int I(t')\,h(t-t')\,dt' ,
+  \label{eq:customs_form:linear}
+\end{equation}
+where $I(t')$ is the current the sensor delivers at time $t'$ and $h$ is
+the answer of the channel to a single instantaneous charge, its
+\emph{pulse shape}. In the language of a physics course $h$ is the Green's
+function of the channel, and it is measured once, on a test bench. Two
+things follow, and they are the two halves of this chapter. Because the
+system is linear, pulses add: a deposit of an earlier bunch crossing lies
+under ours, and that is how the crowd of \cref{ch:crowd_on_the_road} gets
+into a channel. And because $h$ is known, a few samples of $V$ can be
+combined to undo it: that is what the strips and the crystals do.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption[Ten words of electronics, for a physicist]{Ten words of
+electronics, and what a physicist may hold on to for each.}
+\label{tab:customs_form:words}
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.41\textwidth}@{}}\toprule
+word & what it is & for a physicist \\ \midrule
+amplifier & turns a charge of femtocoulombs into a voltage a wire can carry & the first measurement; everything after it only copies \\
+pulse shape & the voltage against time after one instantaneous charge & the Green's function $h$ of \cref{eq:customs_form:linear} \\
+shaping time & how long the amplifier averages, $25$ to $50\ns$ here & a longer exposure: less noise, more of the neighbouring crossings \\
+sample & the voltage read at one tick of the $40$~MHz clock & one point of $V(t)$ per bunch crossing \\
+ADC, count, bit & a ruler with $2^{n}$ marks ($n$ bits); a count is one mark & the least count: an error of one count$/\sqrt{12}$ \\
+pedestal & the reading of a channel with no signal & the zero of the ruler, set above zero so that noise can go below it \\
+noise & the thermal agitation of the charge at the input & a Gaussian error, quoted in electrons or in counts \\
+gain & counts per unit of charge & a calibration constant, one per channel \\
+threshold, zero suppression & writing a channel only if it stands above its noise & a cut, applied before anybody has seen the event \\
+front end, FED & the chip on the sensor; the board behind the wall & where the cut is applied differs from one subdetector to the next \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 For a jet the stop matters twice. First, energy is \emph{removed}: what
 falls below a threshold is not written, and a jet leaves much of its
 energy in cells that hold very little each. Second, the crowd is
@@ -113,25 +184,26 @@ read back of each.
 
 \paragraph{The film.}
 \label{sec:customs_form:animation}
-The eleventh film of the playlist of \jitjetworld follows one channel of
-each kind (\cref{fig:customs_form:stills}): a particle of the family
-crossing a pixel sensor, the pulse of a strip against the clock of the
-collider, the hottest crystal of our jet turned into its ten samples, the
-weights that make a crystal forget the crossings before, a tile of the
-hadron calorimeter with its photodetector. It ends on the clock of the
-sixteen bunch crossings in the circle of our jet, and on the event as the
-detector writes it, first the family alone and then with its crowd.
+The eleventh film of the playlist of \jitjetworld starts where the last
+one ended, with the hits of our event in the detector as \GEANT has it, and
+then follows the numbers out of the cavern, through the wall to the FEDs
+and up the shaft (\cref{fig:customs_form:stills}). It visits one channel of
+each kind, each time first as a piece of hardware and then as a pulse: a
+pixel, a strip, the hottest crystal of our jet with the weights that make
+it forget the crossings before, a tile with its photodetector. It then
+lays the hits and their avatar side by side, and ends on the clock of the
+sixteen bunch crossings and on the event as the detector writes it.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{DIGI/Standalone/animate_standalone_DIGI_stills.pdf}
 \caption[Key frames of the animated digitisation]{Key frames of the animated
-digitisation (\file{animate_standalone_DIGI.py}). From the top: the charge
-of one particle shared by two pixels, and the pulse of a strip with the
-strips written per bunch crossing; the ten samples of the hottest crystal of
-our jet, and the weights that cancel a steady crowd; the barrel crystals
-that are written, and a tile with its photodetector and its ten codes; what
-the circle of our jet gives back from each bunch crossing, and the event
-with its crowd.}
+digitisation (\file{animate_standalone_DIGI.py}). From the top: the hits of
+\cref{ch:crowd_at_the_border} in the detector, and the way of the numbers at
+Point~5; a pixel module with its electronics, and the pulse of a
+strip; the ten samples of the hottest crystal of our jet, and the weights
+that cancel a steady crowd; a tile with its photodetector and its ten codes,
+and the hits next to their avatar; what the circle of our jet gives back
+from each bunch crossing, and the event with its crowd.}
 \label{fig:customs_form:stills}
 \end{figure}
 
@@ -155,6 +227,43 @@ subdetector listens to, on the clock of the sixteen bunch crossings of the
 crowd (thin lines; thick: ours).}
 \label{fig:customs_form:pulse_sketch}
 \label{fig:customs_form:chain}
+\end{figure}
+
+\paragraph{The hits and their avatar, side by side.}
+\label{sec:customs_form:avatar}
+What does an avatar look like? \Cref{fig:customs_form:avatar} opens three
+small windows of the detector inside the circle of our jet and shows each
+three times: what \GEANT left there, what the electronics write of it, and
+what they write when the crowd is digitised with the family. On the left
+are energies, with as many digits as one likes. In the middle and on the
+right are whole numbers, and gaps. In a square millimetre of the first
+pixel layer four particles of the family lose $626\keV$ and become twelve
+pixels with counts between $52$ and $234$; two particles that crossed
+$0.2$~mm apart have become one cluster of seven pixels. In $81$ crystals at the
+edge of the jet the family left $9.4\GeV$, a little in almost every one;
+$20$ frames are written, and they hold $6.6\GeV$ of it. Every number there
+sits on the pedestal of $200$ counts: the crystal that received $3.48\GeV$
+reads $264$. In $37$ channels of the hadron calorimeter behind,
+$24.5\GeV$ of shower energy become $16$ frames, and two of the $16$ are
+channels in which the family left nothing at all. With the crowd the
+picture changes a little everywhere, and nothing in the right-hand column
+says which numbers moved because of whom. The rest of the chapter explains
+each of these panels.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.97\textwidth]{DIGI/Standalone/avatar_DIGI.pdf}
+\caption[The hits and their digital avatar, side by side]{The hits and
+their digital avatar (\file{plot_avatar_DIGI.py}). Rows: $1.3\times1.35$
+mm$^2$ of the first barrel layer of the pixel detector; $9\times9$ barrel
+crystals at the edge of the towers read in full; the HCAL channels of one
+azimuth through the hottest tile of our jet (brown outline: barrel, red:
+endcap). Columns: the hits of the family, in \keV or \GeV; what is written
+for the family digitised alone; what is written with its sixteen bunch
+crossings of crowd. The avatar is made of integers: the 8-bit count of a
+pixel, the sixth of the ten samples of a crystal (pedestal included), the
+code of the sixth of the ten slices of an HCAL channel. An empty cell is a
+channel that is not written.}
+\label{fig:customs_form:avatar}
 \end{figure}
 
 \paragraph{The number, three ways.}
@@ -197,9 +306,12 @@ samples of each event.}
 \section{Let us dive into the details: the theory}
 \label{sec:customs_form:theory}
 
-Each subsection starts with the piece of electronics and a table of what
-it wrote for our event. Then comes the physics: the formula the digitiser
-evaluates, with every symbol named, and the number it gives. The tracker
+Each subsection starts with one real piece of the detector, the sensor in
+which a hit of our family sits, and follows it through its front end and
+its FED to the digi. Then comes the physics: the formula the digitiser
+evaluates, with every symbol named, and the number it gives. A word of
+electronics is explained where it first appears, and
+\cref{tab:customs_form:words} keeps them together. The tracker
 comes first because its windows are the simplest, then the crystals, where
 the past weighs most, then the tiles. The last subsection puts all of them
 on one clock.
@@ -207,9 +319,18 @@ on one clock.
 \subsection{The pixels: charge, drift and a threshold}
 \label{sec:customs_form:tracker}
 \label{sec:customs_form:charge}
-The pixel detector has $124$ million channels, each a square of silicon
-$100\um\times150\um$ on a sensor $285\um$ thick, bonded to its own
-amplifier~\cite{CMSTrackerGroup:2020edz}. \Cref{tab:customs_form:trk} is
+The pixel detector has $124$ million channels, each a rectangle of silicon
+$100\um\times150\um$ on a sensor $285\um$ thick~\cite{CMSTrackerGroup:2020edz}.
+A module is one such sensor, the size of a stick of chewing gum, with
+$66\,560$ pixels (\cref{fig:customs_form:pixel_sketch}, top). Each pixel is
+soldered by a ball of metal a few tens of micrometres wide to its own cell of a
+readout chip underneath, and the cell holds everything a channel needs: an
+amplifier, a \emph{comparator} that asks one question (is the pulse above
+the threshold?), and a memory. A pixel below threshold is forgotten on the
+spot. One above it keeps its address and the height of its pulse and waits
+for the trigger. So the pixels apply their cut on the detector, in the
+first micrometres, and the FED behind the wall only collects.
+\Cref{tab:customs_form:trk} is
 what the tracker made of the hits it was offered: of $390\,438$ pixel hits,
 family and crowd, only $32\,612$ fall inside the time window of the
 pixels, and they become $95\,764$ digis. The strips of the same table are
@@ -272,10 +393,13 @@ the sharing the reconstruction finds the position ten times better than the
 size of a pixel.
 
 \begin{figure}[htbp]\centering
-\resizebox{0.78\textwidth}{!}{\input{chapter/tikz/digi_pixel}}
-\caption[A particle in a pixel sensor]{A particle crosses a pixel sensor,
-drawn to scale. The electrons freed along its path drift to the pixels at
-the Lorentz angle to the electric field, \cref{eq:customs_form:lorentz},
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_where_pixel}}\\[2mm]
+\resizebox{0.72\textwidth}{!}{\input{chapter/tikz/digi_pixel}}
+\caption[A pixel: from the module to the digi]{Top: one module of the
+barrel pixel detector and the way of its data (the address in the digi is
+an illustration). Bottom: a cut through $0.5$~mm of its sensor, drawn to
+scale. The electrons freed along the path of a particle drift to the pixels
+at the Lorentz angle to the electric field, \cref{eq:customs_form:lorentz},
 and the charge is shared by two pixels; both are above threshold and are
 written.}
 \label{fig:customs_form:pixel_sketch}
@@ -287,8 +411,9 @@ pixel to pixel; the noise of a pixel is $175$ electrons. The charge of a
 particle is fourteen times the threshold and $127$ times the noise. That
 margin is why the pixels are clean: not one pixel of noise is written in
 our event, where the strips will write thousands. The charge is then
-turned into an 8-bit count by the response of the readout chip, which is
-not a straight line,
+turned into an 8-bit count, one of $2^8=256$ values, by the response of
+the readout chip. An amplifier is linear only while its output is far from
+its supply voltage, and this one bends early,
 \begin{equation}
   \mathrm{count}=148+203\,\tanh\!\big(0.00171\,v-0.711\big),\qquad v=\frac{q+60}{47},
   \label{eq:customs_form:pixel_adc}
@@ -298,7 +423,9 @@ calibration unit of the chip; it saturates at $255$ from $35\,600$
 electrons on (\cref{fig:customs_form:pixel}). The $2\,118$ pixel hits of
 the family inside the window become $6\,091$ digis, $2.9$ per hit, with a
 median count of $92$ in the barrel and $82$ in the disks; $405$ are at
-full scale, slow or grazing particles. The digitiser of \CMSSW also drops
+full scale, slow or grazing particles. The first row of
+\cref{fig:customs_form:avatar} is this paragraph in a square millimetre. The
+digitiser of \CMSSW also drops
 pixels at random where the readout is too busy and reweights the charge
 for the radiation damage of 2025; ours does neither.
 
@@ -325,10 +452,15 @@ Right: the counts of the pixels written for the family alone.}
 \subsection{The strips: a pulse longer than the clock}
 \label{sec:customs_form:pulse}
 The strip tracker is the same silicon cut into $9.3$ million long strips,
-$80$ to $183\um$ apart and $10$ to $20\cm$ long. A long strip has a large
-capacitance, and its amplifier, the APV25
-chip~\cite{French:2001xb}, is built for low noise rather than speed: it
-answers a charge with a pulse that takes $\tau=50\ns$ to reach its peak,
+$80$ to $183\um$ apart and $10$ to $20\cm$ long, on $15\,148$ modules
+(\cref{fig:customs_form:strip_sketch}, top). A strip is a thousand times
+larger than a pixel and collects the same charge. A large electrode is a
+large capacitor, and the thermal noise of an amplifier grows with the
+capacitance at its input. The cure is the one of a photographer in poor
+light, a longer exposure: an amplifier that averages over a longer time
+sees less noise. The amplifier of the strips, the APV25
+chip~\cite{French:2001xb}, therefore answers a charge with a pulse that
+takes $\tau=50\ns$ to reach its peak,
 \begin{equation}
   p(t)=\frac{t}{\tau}\,e^{\,1-t/\tau},\qquad \tau=50\ns ,
   \label{eq:customs_form:crrc}
@@ -337,8 +469,12 @@ where $t$ is the time since the charge arrived. Two crossings later the
 pulse is still at $74\,\%$ of its height. At $25\ns$ between crossings a
 detector with this pulse would see three crossings at once.
 
-The chip therefore stores a sample of the pulse every $25\ns$ and, in the
-\emph{deconvolution mode} used for collisions~\cite{Gadomski:1992xs}, adds
+The way out is \cref{eq:customs_form:linear} read backwards. The output
+is the arriving charge folded with a known pulse shape; if the shape is
+known, the folding can be undone, and for this shape three numbers are
+enough. The chip stores a sample of the pulse every $25\ns$ in a memory of
+$192$ cells, long enough to wait for the trigger, and in the
+\emph{deconvolution mode} used for collisions~\cite{Gadomski:1992xs} adds
 three consecutive samples with fixed weights,
 \begin{equation}
   d(t)=w_1\,p(t+\Delta)+w_2\,p(t)+w_3\,p(t-\Delta),\qquad
@@ -361,12 +497,15 @@ charge with its neighbours through the capacitance between them
 stays, $7\,\%$ goes to each neighbour and $1.2\,\%$ to the next.
 
 \begin{figure}[htbp]\centering
-\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_strip}}
-\caption[The strips: cross-talk and zero suppression]{Left: the charge
-induced on the strips by one particle, with the cross-talk of the inner
-barrel. Right: the rule by which the front-end driver (FED) writes a strip:
-above five times its noise, or above twice its noise next to a strip that
-is too. Grey strips are not written.}
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_where_strip}}\\[2mm]
+\resizebox{0.92\textwidth}{!}{\input{chapter/tikz/digi_strip}}
+\caption[A strip: from the module to the digi]{Top: one module of the
+inner barrel of the strip tracker and the way of its data (the strip number
+in the digi is an illustration). Bottom left: the charge induced on the
+strips by one particle, with the cross-talk of the inner barrel. Bottom
+right: the rule by which the FED writes a strip: above five times its
+noise, or above twice its noise next to a strip that is too. Grey strips
+are not written.}
 \label{fig:customs_form:strip_sketch}
 \end{figure}
 
@@ -374,9 +513,14 @@ Then the noise. A particle at right angles frees $22\,600$ electrons in an
 inner sensor, $92$ counts at $247$ electrons per count, shared by three
 strips. The noise of a strip grows with its length, from $5.0$ counts in
 the inner barrel to $6.3$ in the outer one. The signal stands eight to
-twenty times above it, where a pixel stood $127$ times above. All strips
-are read by the front-end drivers, and these apply the \emph{zero
-suppression}: a strip is written if it is above five times its noise, or
+twenty times above it, where a pixel stood $127$ times above. Here the
+division of work is the opposite of the pixels'. The chip on the module
+decides nothing: on a yes of the trigger it sends the height of every one
+of its strips, as an analogue flash of laser light, to a FED behind the
+wall. The FED measures the flash with a 10-bit ADC, subtracts the pedestal
+of the strip, and applies the \emph{zero suppression}, which means what it
+says, not writing the zeros: a strip is written if it is above five times
+its noise, or
 above twice its noise with a neighbour that is too
 (\cref{fig:customs_form:strip_sketch}, right). The second condition keeps
 the tails of a cluster, and it lets noise through. A Gaussian passes two
@@ -422,10 +566,16 @@ their charge.}
 A crystal of lead tungstate turns the energy of a shower into light, and a
 photodiode glued to its end (an avalanche photodiode in the barrel, a
 vacuum phototriode in the endcaps) turns the light into
-photoelectrons~\cite{CMS:1997ecal}. The amplifier behind it has three
-gains, and a 12-bit ADC samples its output every $25\ns$
-(\cref{fig:customs_form:ecal_sketch}). The digi of a crystal is a
-\emph{frame}: ten samples and the gain of each.
+photoelectrons~\cite{CMS:1997ecal}. A crystal must measure from
+$50\MeV$, the noise, to more than a \TeV, a range of one to thirty
+thousand, and a 12-bit ADC is a ruler with $4096$ marks. So the amplifier
+behind the photodiode has three outputs, one that multiplies by twelve, one
+by six and one by one: three rulers, fine, medium and coarse. An ADC
+samples all three every $25\ns$ and the chip keeps, sample by sample, the
+finest ruler that the pulse does not overflow
+(\cref{fig:customs_form:ecal_sketch}, top). The digi of a crystal is a
+\emph{frame}: ten samples and the gain of each. The frame is made on the
+detector; whether it is written is decided behind the wall.
 \Cref{tab:customs_form:calo} is what the calorimeters received and what
 their frames give back, origin by origin; this subsection and the next
 read its first two rows.
@@ -450,9 +600,10 @@ slice of interest of the HF. Last column: frames written.}
 \end{table}
 
 \begin{figure}[htbp]\centering
-\resizebox{0.95\textwidth}{!}{\input{chapter/tikz/digi_ecal}}
-\caption[A crystal from light to a frame]{One crystal from light to a
-frame, and the decision whether the frame is written
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_where_ecal}}\\[2mm]
+\resizebox{0.62\textwidth}{!}{\input{chapter/tikz/digi_ecal}}
+\caption[A crystal: from light to a frame]{Top: one barrel crystal and the
+way of its data. Bottom: the decision whether the frame is written
 (\cref{sec:customs_form:zero_suppression}): it is taken tower by tower,
 from the trigger primitives that the same electronics send to the first
 checkpoint.}
@@ -494,7 +645,9 @@ loss of light, $t_h$ its arrival time relative to that of an in-time
 particle (so a deposit of bunch crossing \bx has
 $t_h\approx25\ns\times\bx$), $c$ the energy of one count, $34\MeV$ in the
 barrel and $58\MeV$ in the endcaps at the highest gain, $P=200$ counts the
-pedestal, a constant offset that lets the noise go below zero, and $n_i$
+pedestal, an offset put there on purpose (an ADC cannot write a negative
+number, and with the zero of the ruler at $200$ the noise can swing below
+it without being cut off), and $n_i$
 the noise, $3.3$ counts in the barrel and $2.0$ in the endcaps, correlated
 from one sample to the next. The peak of an in-time pulse is in sample~6.
 If a sample would pass $4095$ counts the amplifier switches to the next
@@ -550,15 +703,16 @@ The barrel received $11\,178\GeV$ in our event, and $181$ of them from the
 family (\cref{tab:customs_form:calo}): every one of its $61\,200$ crystals
 holds a deposit from some crossing, and a pulse of three hundred
 nanoseconds keeps twelve crossings alive. How can a crystal measure
-anything? The electronics do not use a sample. They use a weighted sum of
-samples,
+anything? By the oldest trick of the laboratory: measure the baseline
+just before the signal and subtract it. The electronics do not use a
+sample. They use a weighted sum of samples,
 \begin{equation}
   A=\sum_{i}w_i\,S_i,\qquad \sum_i w_i=0 ,
   \label{eq:customs_form:filter}
 \end{equation}
 with weights that add up to zero, negative on the samples before the peak
-and positive on it and after. The pedestal $P$ drops out, whatever its
-value. So does anything else that is the same in all samples. A pulse of an
+and positive on it and after: ``after minus before''. The pedestal $P$
+drops out, whatever its value. So does anything else that is the same in all samples. A pulse of an
 earlier crossing arrives in our frame as a falling tail, larger in the
 early samples, which carry the negative weights: it gives a
 \emph{negative} amplitude. Two filters of this kind act in the detector.
@@ -609,7 +763,9 @@ $247$. The past subtracts.
 
 What does this cost a jet? Every crystal of the family above $1\GeV$ is
 written, $63$ of the $88$ above $0.33\GeV$, and $118$ of the $336$ above
-$0.1\GeV$. \Cref{fig:customs_form:filter} (right) follows the family's
+$0.1\GeV$; the second row of \cref{fig:customs_form:avatar} shows it
+happen at the edge of a tower read in full.
+\Cref{fig:customs_form:filter} (right) follows the family's
 energy in the circle of our jet as the threshold rises: at the thresholds
 of 2025 the barrel crystals above threshold hold $68\,\%$ of it and the
 endcap crystals, darker and so higher in threshold, $32\,\%$; the towers
@@ -636,12 +792,17 @@ of our jet that sits in crystals above a threshold on the filter amplitude
 
 \subsection{The tiles: a photomultiplier of silicon and a code}
 \label{sec:customs_form:hcal}
-The barrel and endcap hadron calorimeters, HB and HE, are brass with tiles
-of plastic scintillator. Fibres carry the light of the tiles of one tower
-and one depth to a \emph{silicon photomultiplier}, a
+The barrel and endcap hadron calorimeters, HB and HE, are plates of brass
+five centimetres thick with tiles of plastic scintillator four millimetres
+thick between them (\cref{fig:customs_form:hcal_sketch}, top). The shower
+grows in the brass, which nobody reads. A fibre laid in a groove of each
+tile collects its blue light, shifts it to green and carries it out of the
+calorimeter, and the fibres of the tiles of one tower and one depth end on
+one \emph{silicon photomultiplier}, a
 SiPM~\cite{Renker:2009zz,CMS:2012tda}: a chip of $27\,370$ small diodes,
-each of which gives the same pulse of charge when a photon fires it
-(\cref{fig:customs_form:hcal_sketch}). The energy a \GEANT hit carries is
+each of which gives the same pulse of charge when a photon fires it. A
+SiPM does not measure light. It counts photons, as long as there are fewer
+photons than diodes. The energy a \GEANT hit carries is
 the light of the scintillator after Birks' law
 (\cref{ch:crowd_at_the_border}). The digitiser multiplies it by the
 \emph{sampling factor} of the ring, $125$ in most of the barrel and $186$
@@ -659,10 +820,12 @@ fluctuation of a hadronic shower, $100\,\%/\sqrt{E}$
 (\cref{fig:customs_form:resolution}, right).
 
 \begin{figure}[htbp]\centering
-\resizebox{0.92\textwidth}{!}{\input{chapter/tikz/digi_hcal}}
-\caption[A tile from light to a code]{A tower of the HCAL from light to a
-frame, and the code of the QIE11: four ranges of $64$ steps, each range
-with steps eight times wider than the one before.}
+\resizebox{\textwidth}{!}{\input{chapter/tikz/digi_where_hcal}}\\[2mm]
+\resizebox{0.72\textwidth}{!}{\input{chapter/tikz/digi_hcal}}
+\caption[A tile: from light to a code]{Top: a tower of the barrel HCAL and
+the way of its data. Bottom: a SiPM, and the code of the QIE11: four ranges
+of $64$ steps, each range with steps eight times wider than the one
+before.}
 \label{fig:customs_form:hcal_sketch}
 \end{figure}
 
@@ -681,10 +844,15 @@ $1/(1-0.17)$ and the fluctuations larger still. A barrel channel with
 nothing in it therefore holds $466\pm161\fC$ in every slice of $25\ns$, the
 charge of $0.29\GeV$, fluctuating by $0.10\GeV$
 (\cref{fig:customs_form:hcal_noise}, left). The chip that measures it, the
-QIE11~\cite{Zimmerman:2004qie,Baumbaugh:2014qie}, integrates the charge of
-every $25\ns$ and writes an 8-bit code that is not linear: two bits choose
-one of four ranges, six bits a step within it, and the steps grow from
-$19\fC$ in the first range to $76\,000\fC$ at the end of the last. So
+QIE11~\cite{Zimmerman:2004qie,Baumbaugh:2014qie} (a charge integrator and
+encoder), does not sample a pulse. It adds up all the charge that arrives
+in each $25\ns$ and writes the sum as an 8-bit code that is not linear: two
+bits choose one of four ranges, six bits a step within it, and the steps
+grow from $19\fC$ in the first range to $76\,000\fC$ at the end of the
+last. It is scientific notation in hardware, an exponent and a mantissa,
+and it suits a calorimeter: a shower of energy $E$ fluctuates by
+$\sqrt{E}$, so a ruler with the same fine marks at $1\TeV$ as at $1\GeV$
+would measure nothing but its own waste. So
 $256$ codes cover a factor $10^5$ in charge, from a single dark count to
 $2\TeV$, and above the pedestal a code is never coarser than $3.6\,\%$
 of the charge it stands for (\cref{fig:customs_form:hcal_pulse}, right).
@@ -712,7 +880,9 @@ of which $148$ fell in the slice of interest and $63$ in the next. Its ten
 codes are $11$, $5$, $34$, $20$, $17$, $81$, $57$, $28$, $11$, $7$. The
 codes $34$, $20$, $17$ before the pulse are not noise: an early crossing
 left $0.85\GeV$ in this tile. Read back from two slices, the frame says
-$6.0\GeV$.
+$6.0\GeV$. The third row of \cref{fig:customs_form:avatar} is the
+neighbourhood of this tile: the shower in depth on the left, the codes on
+the right, and among them the channels that hold nothing but dark counts.
 
 The HCAL has no filter with weights that sum to zero at this stop. What we
 read back is the charge of two slices, minus the known pedestal, divided

@@ -1,0 +1,31 @@
+% chapter 11: where a pixel digi is made. One barrel module, its readout chip, the fibre through the wall, the FED.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,text width=3.25cm,align=center,inner sep=3pt,font=\scriptsize,minimum height=21mm},
+  zs/.style={font=\scriptsize\itshape,red!70!black,align=center},
+  hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% the three places: in the detector, on the detector, behind the wall
+\fill[blue!4] (-0.3,-2.05) rectangle (10.55,2.65);
+\fill[black!4] (11.35,-2.05) rectangle (18.3,2.65);
+\fill[pattern=north east lines,pattern color=black!50] (10.55,-2.05) rectangle (11.35,2.65);
+\node[hd,anchor=west] at (-0.2,2.4) {in the experimental cavern: the sensor};
+\node[hd] at (8.6,2.4) {the front end};
+\node[hd] at (14.9,2.4) {in the service cavern};
+% a barrel module: 16.2 x 64.8 mm of sensor on 2 x 8 readout chips
+\fill[blue!18] (0.2,-0.55) rectangle (6.2,0.85); \draw (0.2,-0.55) rectangle (6.2,0.85);
+\foreach \i in {1,...,7} \draw[black!45,dashed,line width=0.3pt] (0.2+0.75*\i,-0.55) -- (0.2+0.75*\i,0.85);
+\draw[black!45,dashed,line width=0.3pt] (0.2,0.15) -- (6.2,0.15);
+\fill[orange!55,opacity=0.6] (2.45,0.15) rectangle (3.2,0.85);
+\foreach \x/\y in {2.70/0.48,2.76/0.48,2.82/0.48,2.76/0.54} \fill[red!80!black] (\x,\y) rectangle ++(0.06,0.06);
+\draw[very thick,->] (2.2,1.55) -- (2.74,0.56); \node[font=\scriptsize,anchor=east] at (2.25,1.6) {particle};
+\draw[<->] (0.2,1.1) -- (6.2,1.1); \node[font=\scriptsize,fill=blue!4,inner sep=1pt] at (4.3,1.1) {$65$ mm};
+\draw[<->] (6.4,-0.55) -- (6.4,0.85); \node[font=\scriptsize,rotate=90,anchor=north] at (6.42,0.15) {$16$ mm};
+\node[font=\scriptsize,align=left,anchor=north west,text width=6.3cm] at (0.1,-0.7) {one of $1856$ modules: a sensor with $66\,560$ pixels, soldered pixel by pixel onto $16$ readout chips (one is shaded)};
+\node[b] (fe) at (8.6,0.25) {\textbf{readout chip}, under the sensor\\[1pt]one cell per pixel: amplifier, threshold, memory. A pixel above threshold keeps its address and its pulse height until the trigger answers};
+\node[b,text width=2.75cm] (fed) at (12.95,0.25) {\textbf{FED}\\[1pt]receives the chips of many modules, checks the data and writes its fragment};
+\node[b,fill=green!12,text width=2.55cm] (dg) at (16.75,0.25) {\textbf{digi}\\[1pt]an address and a count:\\{\ttfamily row 87, column 212}\\{\ttfamily count 125}};
+\draw[->,thick,blue!70!black] (fe) -- (fed);
+\node[font=\scriptsize,fill=white,inner sep=1.5pt,align=center,text=blue!70!black] at (10.95,1.45) {on a yes};
+\draw[->,thick] (fed) -- (dg);
+\node[zs] at (8.6,-1.55) {the threshold is applied here};
+\draw[red!70!black,->] (8.6,-1.38) -- (8.6,-0.85);
+\end{tikzpicture}

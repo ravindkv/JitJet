@@ -1,0 +1,60 @@
+{
+ "ECAL": {
+  "received": 1520.8546142578125,
+  "towers": 4032,
+  "towers_quarter": 1979,
+  "primitives": 738,
+  "sent": 584.0
+ },
+ "HCAL and HF": {
+  "received": 3038.6148681640625,
+  "towers": 4824,
+  "towers_quarter": 2047,
+  "primitives": 1361,
+  "sent": 2380.0
+ },
+ "jet_ecal": {
+  "received_family": 37.874357176352916,
+  "sent_alone": 27.5,
+  "sent_crowd": 33.5,
+  "towers_alone": 18,
+  "towers_crowd": 22,
+  "largest_alone": 18,
+  "largest_crowd": 21
+ },
+ "jet_hcal": {
+  "received_family": 33.402332776734035,
+  "sent_alone": 19.0,
+  "sent_crowd": 22.5,
+  "towers_alone": 12,
+  "towers_crowd": 17,
+  "largest_alone": 9,
+  "largest_crowd": 8
+ },
+ "bits": [
+  {
+   "det": "ECAL",
+   "count": 1,
+   "bits": "00000001",
+   "gev": 0.5
+  },
+  {
+   "det": "ECAL",
+   "count": 21,
+   "bits": "00010101",
+   "gev": 10.5
+  },
+  {
+   "det": "HCAL",
+   "count": 1,
+   "bits": "00000001",
+   "gev": 0.5
+  },
+  {
+   "det": "HCAL",
+   "count": 8,
+   "bits": "00001000",
+   "gev": 4.0
+  }
+ ]
+}

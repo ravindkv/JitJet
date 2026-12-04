@@ -177,6 +177,8 @@ FIGURES := example/ME/journey_ME.pdf \
            example/DIGI/Standalone/pages/digis_signal_11_DIGI_etaphi.png \
            example/DIGI/Standalone/theory_DIGI.pdf \
            example/DIGI/Standalone/avatar_DIGI.pdf \
+           example/DIGI/Standalone/muon_DIGI.pdf \
+           example/DIGI/Standalone/tp_DIGI.pdf \
            example/DIGI/Standalone/animate_standalone_DIGI_stills.pdf
 
 figures: $(FIGURES)
@@ -510,9 +512,16 @@ $(DIGIDIR)/pages/digis_signal_11_DIGI_etaphi.png: $(DIGIDIR)/plot_digis_DIGI.py 
 	example/compress_png.sh $(DIGIDIR)/pages/digis_*.png
 $(DIGIDIR)/theory_DIGI.pdf: $(DIGIDIR)/plot_theory_DIGI.py $(DIGISRC) $(SIMHITS)
 	$(PYTHON) $(DIGIDIR)/plot_theory_DIGI.py -o $@ > $(DIGIDIR)/plot_theory_DIGI.log
-# The hits next to their avatar: three windows in the circle of our jet (also plot_avatar_DIGI.json, which the film reads).
+# The hits next to their avatar: three windows in the circle of our jet, one page each (also plot_avatar_DIGI.json,
+# with the bits of a few counts, which the film reads).
 $(DIGIDIR)/avatar_DIGI.pdf: $(DIGIDIR)/plot_avatar_DIGI.py $(DIGISRC) $(DIGIS) $(DIGIDIR)/theory_DIGI.pdf
 	$(PYTHON) $(DIGIDIR)/plot_avatar_DIGI.py -o $@
+# The muon chambers (drift times, strip charges, wire and strip times) and the trigger primitives of the calorimeters
+# (the map of the 8,856 towers and the 9 x 9 towers at the axis of our jet), both from the family with its crowd.
+$(DIGIDIR)/muon_DIGI.pdf: $(DIGIDIR)/plot_muon_DIGI.py $(DIGISRC) $(DIGIS)
+	$(PYTHON) $(DIGIDIR)/plot_muon_DIGI.py -o $@
+$(DIGIDIR)/tp_DIGI.pdf: $(DIGIDIR)/plot_tp_DIGI.py $(DIGISRC) $(DIGIS)
+	$(PYTHON) $(DIGIDIR)/plot_tp_DIGI.py -o $@
 $(DIGIDIR)/animate_standalone_DIGI_stills.pdf: $(DIGIDIR)/animate_standalone_DIGI.py $(DIGIDIR)/theory_DIGI.pdf $(DIGIDIR)/pages/digis_signal_11_DIGI_etaphi.png example/DIGI/event_DIGI.lhe $(DIGIDIR)/avatar_DIGI.pdf
 	$(PYTHON) $(DIGIDIR)/animate_standalone_DIGI.py --stills $@ --no-video
 

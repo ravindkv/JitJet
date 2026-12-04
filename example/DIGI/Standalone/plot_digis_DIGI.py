@@ -102,6 +102,13 @@ def page(sample: str, out: Path, jets):
     amp = q[:, rel.HF_SOI] - q[:, 0]
     pos = amp > 0
     ax.scatter(e[pos], p[pos], s=size_of(amp[pos], 4.0), marker="v", color="#880000", lw=0, zorder=18, alpha=0.9)
+    # the muon chambers: every digi that belongs to a hit (the pedestal-only strips of the CSC readout boards are not drawn)
+    for nm in ("DT", "CSC", "CSCwire", "RPC", "GEM"):
+        if f"mu_{nm}_x" not in D or not len(D[f"mu_{nm}_x"]):
+            continue
+        m = D[f"mu_{nm}_link"] < 4
+        e, p = eta_phi(D[f"mu_{nm}_x"][m], D[f"mu_{nm}_y"][m], D[f"mu_{nm}_z"][m])
+        ax.scatter(e, p, s=16, marker="x", color="#008899", lw=0.8, zorder=22, alpha=0.9)
     # the jets
     t = np.linspace(0, 2 * math.pi, 200)
     for j in jets:
@@ -141,10 +148,13 @@ def page(sample: str, out: Path, jets):
     line(f"HCAL (HB, HE, HF): {hc['HB']['frames'] + hc['HE']['frames'] + N['hf']['frames']:,} digis", col="#cc0000", size=9.6, bold=True)
     line(f"   HB {hc['HB']['frames']:,} of {hc['HB']['cells']:,}, HE {hc['HE']['frames']:,} of {hc['HE']['cells']:,}, HF {N['hf']['frames']:,}", col="0.4", size=7.6, dy=0.021)
     line(f"   kept with no deposit: HB {hc['HB']['frames_empty']:,}, HE {hc['HE']['frames_empty']:,}", col="0.4", size=7.6, dy=0.034)
-    line("muon chambers and HO: not digitised", col="#008899", size=9.6, bold=True, dy=0.034)
+    mu = N["muon"]
+    line(f"muon chambers: {mu['total']['digis']:,} digis", col="#008899", size=9.6, bold=True)
+    line(f"   DT {mu['DT']['digis']:,}, CSC strips {mu['CSC']['strips']:,}, wires {mu['CSCwire']['digis']:,}, RPC {mu['RPC']['digis']:,}, GEM {mu['GEM']['digis']:,}", col="0.4", size=7.6, dy=0.021)
+    line(f"   CSC strips with pedestal only: {mu['CSC']['pedestal_only']:,} (not drawn); HO not digitised", col="0.4", size=7.6, dy=0.034)
     line(r"circles: ak4 generator jets of the family, $p_T$ > 30 GeV", col="#cc00cc", size=7.6, dy=0.022)
     line("calorimeter marker size: log(1 + amplitude);", col="0.4", size=7.6, dy=0.021)
-    line("ES light green, HF dark red", col="0.4", size=7.6, dy=0.021)
+    line("ES light green, HF dark red, muon digis: crosses", col="0.4", size=7.6, dy=0.021)
     line(f"tracker digis thinned for drawing (at most {MAXDOTS:,} per colour)", col="0.4", size=7.6)
     fig.savefig(out, dpi=100)
     plt.close(fig)

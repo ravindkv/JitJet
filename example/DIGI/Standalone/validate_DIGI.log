@@ -13,5 +13,14 @@ validate_DIGI: the digitisers of CMSSW_15_0_5 without an event
 [5] HB: 9.31 dark counts per slice -> 466 +- 161 fC, code 20; level 25.4 keeps 12.7 % = 1155 of 9072 empty channels
 [5] HE: 1.68 dark counts per slice -> 98 +- 68 fC, code 5; level 9.0 keeps 17.4 % = 1179 of 6768 empty channels
     HB + HE: 2333 noise frames expected; CMSSW keeps 4459 for its signal, of which at least 3600 are noise
-[6] an empty barrel tower (25 crystals, sin(theta) = 0.75): filter noise 0.37 GeV; it sends a primitive of at least one count in 5.4 % of the crossings (CMSSW, a collision that left 0.2 GeV in the barrel: 13.4 %)
+[6] an empty barrel tower (5 strips of 5 crystals, light 0.65 given back): it sends a primitive of at least one count in 16.4 % of the crossings (25 % at eta = 0, 4 % at 1.44), on average 0.59 GeV, the largest of 204,000 2.5 GeV;
+    401 of the 2448 barrel towers (CMSSW, a collision that left 0.2 GeV in the barrel: 327 = 13.4 %); with the baseline of the table at the pedestal: 4.2 %
 [7] pixel: 23940 electrons in one pixel -> count 180; shared by 2.5 pixels -> 77; 255 from 35592 electrons on
+[8] HB/HE primitive = slice of our crossing - 120/256 of the slice before, over the 0.642 of a pulse one slice holds:
+    a pulse of bx -4: +0.002, -3: -0.010, -2: -0.093, -1: -0.080, +0: +1.000, +1: +0.000   (without the subtraction: -4: 0.017, -3: 0.032, -2: 0.090, -1: 0.389, +0: 1.000, +1: 0.000)
+    a crowd equal in every crossing counts as 0.82 of one crossing (without the subtraction 1.53)
+[9] EB: gain 12 (bits 01): one count 34 MeV, up to 132 GeV; gain 6 (bits 10): one count 68 MeV, up to 263 GeV; gain 1 (bits 11): one count 407 MeV, up to 1587 GeV
+[9] EE: gain 12 (bits 01): one count 58 MeV, up to 226 GeV; gain 6 (bits 10): one count 116 MeV, up to 452 GeV; gain 1 (bits 11): one count 698 MeV, up to 2720 GeV
+[10] DT: half a cell of 2.1 cm at 55 um/ns is 382 ns = 488 counts of 25/32 ns; one count is 43 um of drift
+     CSC: share of the strip under the avalanche / its neighbour / the next, for strips of 0.5 cm: 0.566 / 0.193 / 0.022; 1 cm: 0.851 / 0.074 / 0.001; 1.5 cm: 0.952 / 0.024 / 0.000
+     CSC: the pulse of a prompt hit in the eight samples: 0.00 0.00 0.00 0.46 1.00 0.69 0.29 0.10; the 12 bits end at 1748 fC

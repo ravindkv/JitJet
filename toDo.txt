@@ -1,6 +1,10 @@
 
 Best communication strategy to reduce number of pages without compromising physics goals
-(a) An image is better than thousand words. We can follow this philosophy to reduce/compress the text in the future (once the first draft of the book is completed)
+(a) An image is better than thousand words. We can follow this philosophy to reduce/compress the text in the future (once the first draft of the book is completed). We can also avoid
+spitting too many numbers from the plot into main text to minimize duplication. Only main
+numbers/msg from the plots can be mentoned in the txt. We can also make the caption of each
+figure self-explantory where instead of just describing which figure is on left/right/top/
+bottom, we can also explain a bit each of them.
 (b) Sometimes we speak too much but say too little
 (c) Sometimes we look too much but see little
 (d) Every book has two component: Letter (what is written) and spirit (why it is written). We can keep the spirit in the text and refer the letter to references whenever applicable.
@@ -45,5 +49,12 @@ wanted to built similar to) part from the JitJet Desk to Director's Desk. Write 
 paragraph about the Journey of the jet and then next paragraph about the peak problem and
 how JitJet book is that road with bus which takes reader on the top.
 
-+ We may write [E+], [E-], [E+-] or [E0] before the title of every chapter which 
-would indicate whether the energy is added, removed or neutral (major stage).
++ We may write [E+], [E-], [E+-], [E++], [E--] or [E0] before the title of every chapter 
+which would indicate whether the energy is added, removed or neutral (major stage).
+
++ We can have JitJetMore.tex (where we can move few sections from the JitJet.tex e.g. 
+the film frames, the open problems in Phase2 etc to minimise the number of the pages) 
+and JitJetSlide.tex (to convert each chapter into 2-3 slides where each chapter will start
+with a .gif showing the eta-phi plot from previous and current chapter then other 2 slides
+will explain the theory. We can also group the slides in Parts similar to what we have for
+the book) file.  We can also think of keeping content of JitJetMore.tex in the chapter/chapter_XYZ.md file 

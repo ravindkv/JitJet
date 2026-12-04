@@ -76,10 +76,18 @@ def numbers(J, V, A):
                                EB_full=j["ecal"]["EB"]["towers_full"], EE_full=j["ecal"]["EE"]["towers_full"], EB_tp=j["ecal"]["EB"]["tp_n"], EB_tp_sum=j["ecal"]["EB"]["tp_sum"],
                                EE_tp=j["ecal"]["EE"]["tp_n"], EE_tp_sum=j["ecal"]["EE"]["tp_sum"],
                                e_written_ecal=j["ecal"]["EB"]["e_written"] + j["ecal"]["EE"]["e_written"], e_written_hcal=j["hcal"]["HB"]["e_written"] + j["hcal"]["HE"]["e_written"],
-                               all=j["totals"]["digis"], jet=j["jet"]["rows"], jet_ecal=j["jet"]["ecal"], jet_hcal=j["jet"]["hcal"])
+                               all=j["totals"]["digis"], jet=j["jet"]["rows"], jet_ecal=j["jet"]["ecal"], jet_hcal=j["jet"]["hcal"],
+                               muon=j["muon"]["total"]["digis"], mu_hits=j["mix"]["mu_hits"], primitives=j["tp"]["all"]["n"], primitives_sum=j["tp"]["all"]["sum"],
+                               DT=j["muon"]["DT"]["digis"], CSC=j["muon"]["CSC"]["strips"], CSCwire=j["muon"]["CSCwire"]["digis"], RPC=j["muon"]["RPC"]["digis"], GEM=j["muon"]["GEM"]["digis"])
     N["ecal"], N["hcal"], N["hf"], N["es"] = M["ecal"], M["hcal"], M["hf"], M["es"]
     N["ecal_signal"], N["hcal_signal"] = S["ecal"], S["hcal"]
     N["jet"] = M["jet"]
+    N["tp"] = {s: {k: v for k, v in J[s]["tp"].items()} for s in SAMPLES}
+    for s in SAMPLES:                                       # the 9 x 9 grids are for the figure, not for the tables
+        for g in ("ecal", "hcal"):
+            N["tp"][s]["jet"][g] = {k: v for k, v in N["tp"][s]["jet"][g].items() if k not in ("count", "et_in")}
+    N["muon"] = {s: J[s]["muon"] for s in SAMPLES}
+    N["examples"] = {s: J[s]["examples"] for s in SAMPLES}
     N["jet_signal"] = S["jet"]
     N["sim_circle"] = A["circle_ledger"]
     N["sim_jet"] = A["jet"]
@@ -126,7 +134,8 @@ def latex(N) -> str:
     b = []
     b.append("pileup collisions & " + " & ".join(th(s[k]["collisions"]) for k in SAMPLES) + " \\\\")
     b.append("tracker hits offered & " + " & ".join(th(s[k]["trk_hits"]) for k in SAMPLES) + " \\\\")
-    b.append("deposits in calorimeter cells offered & " + " & ".join(th(s[k]["cal_hits"]) for k in SAMPLES) + " \\\\\\midrule")
+    b.append("deposits in calorimeter cells offered & " + " & ".join(th(s[k]["cal_hits"]) for k in SAMPLES) + " \\\\")
+    b.append("hits in muon chambers offered & " + " & ".join(th(s[k]["mu_hits"]) for k in SAMPLES) + " \\\\\\midrule")
     for key, lab in (("PXB", "PXB pixels"), ("PXF", "PXF pixels"), ("TIB", "TIB strips"), ("TID", "TID strips"), ("TOB", "TOB strips"), ("TEC", "TEC strips")):
         b.append(f"{lab} & " + " & ".join(th(s[k][key]) for k in SAMPLES) + " \\\\")
     b.append("\\quad tracker digis & " + " & ".join(th(s[k]["tracker"]) for k in SAMPLES) + " \\\\")
@@ -136,7 +145,12 @@ def latex(N) -> str:
     for key, lab in (("EB", "EB frames written, of $61\\,200$"), ("EE", f"EE frames written, of ${th(N['ecal']['EE']['cells'])}$"), ("ES", f"ES strips written, of ${th(N['es']['strips'])}$"),
                      ("HB", "HB frames kept, of $9\\,072$"), ("HE", "HE frames kept, of $6\\,768$"), ("HF", "HF frames (all are written)")):
         b.append(f"{lab} & " + " & ".join(th(s[k][key]) for k in SAMPLES) + " \\\\")
+    b.append("\\midrule DT wires with a time & " + " & ".join(th(s[k]["DT"]) for k in SAMPLES) + " \\\\")
+    b.append("CSC strips read (boards of 16) / wire groups & " + " & ".join(f"{th(s[k]['CSC'])} / {th(s[k]['CSCwire'])}" for k in SAMPLES) + " \\\\")
+    b.append("RPC / GEM strips & " + " & ".join(f"{th(s[k]['RPC'])} / {th(s[k]['GEM'])}" for k in SAMPLES) + " \\\\")
     b.append("\\midrule all digis & " + " & ".join(th(s[k]["all"]) for k in SAMPLES) + " \\\\")
+    b.append("trigger primitives sent (towers above zero) & " + " & ".join(th(s[k]["primitives"]) for k in SAMPLES) + " \\\\")
+    b.append("\\quad their summed $E_T$ [GeV] & " + " & ".join(th(s[k]["primitives_sum"], 1) for k in SAMPLES) + " \\\\")
     b.append("energy in the written ECAL frames [GeV] & " + " & ".join(th(s[k]["e_written_ecal"]) for k in SAMPLES) + " \\\\")
     b.append("energy in the kept HB, HE frames [GeV] & " + " & ".join(th(s[k]["e_written_hcal"]) for k in SAMPLES) + " \\\\")
     L.append("\\newcommand{\\digiLedgerRows}{%\n" + "\n".join(b) + "}")
@@ -161,7 +175,7 @@ def latex(N) -> str:
     b = []
     b.append(f"\\ledgerrow{{the photograph, \\akfour jet [0] (chapter 7)}}{{{N['sim_jet']['pt']:.2f}}}{{{N['sim_jet']['m']:.2f}}}{{{N['sim_jet']['n']}}}{{--}}")
     b.append(f"\\ledgerrow{{what the cells of its circle received from the family (chapter 10)}}{{{sc['signal']['pt']:.2f}}}{{--}}{{{th(sc['signal']['cells'])}}}{{--}}")
-    b.append(f"\\ledgerrow{{\\quad from the family and all sixteen crossings (chapter 10)}}{{{sc['late']['pt']:.2f}}}{{--}}{{{th(sc['late']['cells'])}}}{{$+{sc['late']['pt'] - sc['signal']['pt']:.2f}$}}")
+    b.append(f"\\ledgerrow{{\\quad from the family and all sixteen crossings (chapter 10)}}{{{sc['late']['pt']:.2f}}}{{--}}{{{th(sc['late']['cells_cum'])}}}{{$+{sc['late']['pt'] - sc['signal']['pt']:.2f}$}}")
     prev = sc["late"]["pt"]
     labs = ["read back by the electronics: the family", "\\quad with the in-time crowd", "\\quad with the early crowd, $\\bx=-12\\ldots-1$", "\\quad with the late crowd, $\\bx=+1\\ldots+3$"]
     for i, (lb, v) in enumerate(zip(labs, rw["pt_read"])):         # the first row starts a new count: no difference
@@ -170,6 +184,9 @@ def latex(N) -> str:
     nch = j["ecal"]["cells"] + j["hcal"]["cells"]
     b.append(f"\\ledgerrow{{\\quad with noise, pedestals and rounding to counts}}{{{rw['pt_frames']:.2f}}}{{--}}{{{th(nch)}}}{{${rw['pt_frames'] - prev:+.2f}$}}")
     b.append(f"\\ledgerrow{{the frames that are written}}{{{rw['pt_written']:.2f}}}{{--}}{{{j['ecal']['written'] + j['hcal']['written']}}}{{${rw['pt_written'] - rw['pt_frames']:+.2f}$}}")
+    tpj = {k: json.load(open(HERE / f"standalone_DIGI_{k}.json"))["tp"]["jet"]["sum"] for k in ("signal", "mixed")}
+    b.append(f"\\ledgerrow{{trigger primitives of the $9\\times9$ towers at its axis, alone}}{{{tpj['signal']:.1f}}}{{--}}{{--}}{{--}}")
+    b.append(f"\\ledgerrow{{\\quad with the $960$ collisions of sixteen crossings}}{{{tpj['mixed']:.1f}}}{{--}}{{--}}{{${tpj['mixed'] - tpj['signal']:+.1f}$}}")
     L.append("\\newcommand{\\digiJetRows}{%\n" + "\n".join(b) + "}")
     # the agreement table
     V = N["validate"]; C = V["cmssw"]
@@ -193,12 +210,46 @@ def latex(N) -> str:
     b.append(f"EB frames written, family alone / with crowd & ${S['signal']['EB']}$ / ${th(S['mixed']['EB'])}$ & -- & ${C['eb_frames'][0]}$ / ${C['eb_frames'][1]}$ \\\\")
     b.append(f"EE frames written & ${S['signal']['EE']}$ / ${S['mixed']['EE']}$ & -- & ${C['ee_frames'][0]}$ / ${C['ee_frames'][1]}$ \\\\")
     b.append(f"EB towers read in full & ${S['signal']['EB_full']}$ / ${S['mixed']['EB_full']}$ & -- & ${C['eb_full_towers'][0]}$ / ${C['eb_full_towers'][1]}$ \\\\")
-    b.append(f"empty EB towers that send a primitive & -- & ${100 * V['tp_noise']['fraction']:.0f}\\,\\%$ & ${100 * C['tp_eb_noise']:.0f}\\,\\%$ \\\\ \\midrule")
+    b.append(f"empty EB towers that send a primitive & -- & ${100 * V['tp_noise']['fraction']:.0f}\\,\\%$ & ${100 * C['tp_eb_noise']:.0f}\\,\\%$ \\\\")
+    te = N["tp"]["signal"]["ECAL"]
+    b.append(f"ECAL primitives from towers below 0.25\\,GeV & ${te['n_empty']}$, ${te['tp_empty']:.0f}$\\,GeV & -- & ${C['tp_ecal_empty'][0]}$, ${C['tp_ecal_empty'][1]:.0f}$\\,GeV \\\\")
+    b.append(f"\\quad sent / received in the towers above it & ${te['tp_matched'] / te['et_in_matched']:.2f}$ & -- & ${C['tp_ecal_matched'][2] / C['tp_ecal_matched'][1]:.2f}$ \\\\ \\midrule")
     fr = V["hcal_slices"]
     b.append(f"HB, HE pulse in the slice of interest / the next & -- & ${fr[rel.HCAL_SOI]:.2f}$ / ${fr[rel.HCAL_SOI + 1]:.2f}$ & ${C['hcal_slices'][0]}$ / ${C['hcal_slices'][1]}$ \\\\")
     b.append(f"HB, HE frames kept, family alone / with crowd & ${th(S['signal']['HB'] + S['signal']['HE'])}$ / ${th(S['mixed']['HB'] + S['mixed']['HE'])}$ & ${th(V['hcal_noise']['total'])}$ (empty) & ${th(C['hbhe_kept'][0])}$ / ${th(C['hbhe_kept'][1])}$ \\\\")
+    hw = V["hcal_tp"]["response"]
+    b.append(f"HB, HE primitive, a pulse of $\\bx=-1$ / $-2$ & -- & ${hw['-1']:+.2f}$ / ${hw['-2']:+.2f}$ & set to zero \\\\")
+    b.append(f"trigger primitives sent, family alone / with crowd & ${th(S['signal']['primitives'])}$ / ${th(S['mixed']['primitives'])}$ & -- & ${th(C['tp']['all'][0][0])}$ / ${th(C['tp']['all'][1][0])}$ \\\\")
+    tj = N["tp"]
+    b.append(f"\\quad in the $9\\times9$ towers of the jet [GeV] & ${tj['signal']['jet']['sum']:.1f}$ / ${tj['mixed']['jet']['sum']:.1f}$ & -- & ${sum(C['tp_jet'][0]):.1f}$ / ${sum(C['tp_jet'][1]):.1f}$ \\\\ \\midrule")
+    b.append(f"muon digis, family with crowd & ${th(S['mixed']['muon'])}$ & -- & ${th(C['muon_all'])}$ \\\\")
+    b.append(f"\\quad CSC strips with a pulse & ${th(sum(N['muon']['mixed']['CSC']['link'][o] for o in ('signal', 'intime', 'early', 'late')))}$ & -- & ${th(sum(C['muon']['CSC'][1:]))}$ \\\\")
     b.append(f"all digis, family alone / with crowd & ${th(S['signal']['all'])}$ / ${th(S['mixed']['all'])}$ & -- & ${th(C['digis'][0])}$ / ${th(C['digis'][1])}$ \\\\")
     L.append("\\newcommand{\\digiNumbersRows}{%\n" + "\n".join(b) + "}")
+    # the trigger primitives: family alone and with the crowd, next to the release on its own event
+    b = []
+    tpS, tpM = N["tp"]["signal"], N["tp"]["mixed"]
+    lab = {"EB": "ECAL barrel (EB)", "EE": "ECAL endcap (EE)", "HB": "HCAL barrel (HB)", "HE": "HCAL endcap (HE)", "HF": "forward (HF)", "all": "all"}
+    for k in ("EB", "EE", "HB", "HE", "HF", "all"):
+        if k == "all":
+            b.append("\\midrule")
+        a_, m_ = tpS[k], tpM[k]
+        c_ = C["tp"][k]
+        b.append(f"{lab[k]} & {th(a_['towers'])} & {th(a_['n'])} & {th(a_['sum'], 1)} & {a_['max']:.1f} & {th(m_['n'])} & {th(m_['sum'], 1)} & {m_['max']:.1f}"
+                 f" & {th(c_[0][0])} & {th(c_[0][1], 1)} & {th(c_[1][0])} & {th(c_[1][1], 1)} \\\\")
+    L.append("\\newcommand{\\digiTpRows}{%\n" + "\n".join(b) + "}")
+    # the muon chambers: family with crowd
+    mu = N["muon"]["mixed"]
+    b = []
+    rows = (("DT", "DT, a wire and a drift time", mu["DT"]["hits_all"], mu["DT"]["link"], 0, mu["DT"]["digis"]),
+            ("CSC", "CSC, a strip with 8 samples", mu["CSC"]["hits_all"], mu["CSC"]["link"], mu["CSC"]["pedestal_only"], mu["CSC"]["strips"]),
+            ("CSCwire", "CSC, a wire group with a time bin", mu["CSCwire"]["hits"], mu["CSCwire"]["link"], 0, mu["CSCwire"]["digis"]),
+            ("RPC", "RPC, a strip and a crossing", mu["RPC"]["hits_all"], mu["RPC"]["link"], mu["RPC"]["noise"], mu["RPC"]["digis"]),
+            ("GEM", "GEM, a strip and a crossing", mu["GEM"]["hits_all"], mu["GEM"]["link"], 0, mu["GEM"]["digis"]))
+    for k, lb, hits, link, other, digis in rows:
+        b.append(f"{lb} & {th(hits)} & {th(link['signal'])} & {th(link['intime'])} & {th(link['early'])} & {th(link['late'])} & {th(other) if other else '--'} & {th(digis)} & {th(C['muon'][k][0])} \\\\")
+    b.append(f"\\midrule all & {th(mu['total']['hits'])} & & & & & & {th(mu['total']['digis'])} & {th(C['muon_all'])} \\\\")
+    L.append("\\newcommand{\\digiMuonRows}{%\n" + "\n".join(b) + "}")
     # the chain picture
     L.append(f"\\newcommand{{\\digiChainHits}}{{{th(t0['total']['offered'])} tracker hits\\\\{th(N['samples']['mixed']['cal_hits'])} cell deposits}}")
     L.append(f"\\newcommand{{\\digiChainDigis}}{{{th(S['mixed']['tracker'])} pixels and strips\\\\{th(S['mixed']['EB'] + S['mixed']['EE'])} crystals, {th(S['mixed']['HB'] + S['mixed']['HE'])} tiles}}")
@@ -227,8 +278,19 @@ def text(N) -> str:
     out.append("")
     out.append("== the ledger of the digis: the family alone, with its own bunch crossing, with all sixteen ==")
     s = N["samples"]
-    for key in ("collisions", "trk_hits", "cal_hits", "PXB", "PXF", "TIB", "TID", "TOB", "TEC", "tracker", "tracker_family", "tracker_noise", "EB_tp", "EB_full", "EB", "EE", "ES", "HB", "HE", "HF", "all"):
+    for key in ("collisions", "trk_hits", "cal_hits", "PXB", "PXF", "TIB", "TID", "TOB", "TEC", "tracker", "tracker_family", "tracker_noise", "EB_tp", "EB_full", "EB", "EE", "ES", "HB", "HE", "HF", "DT", "CSC", "CSCwire", "RPC", "GEM", "muon", "all", "primitives"):
         out.append(f"{key:16s} " + " ".join(f"{tt(s[k][key]):>12s}" for k in SAMPLES))
+    out.append("")
+    out.append("== the trigger primitives: towers above zero, summed ET and largest [GeV]; family alone | with its own crossing | with all sixteen ==")
+    for k in ("EB", "EE", "HB", "HE", "HF", "all"):
+        out.append(f"{k:4s} {N['tp']['mixed'][k]['towers']:>6d} | " + " | ".join(f"{N['tp'][s_][k]['n']:>5d} {N['tp'][s_][k]['sum']:>8.1f} {N['tp'][s_][k]['max']:>6.1f}" for s_ in SAMPLES))
+    out.append("9 x 9 towers around the axis of our jet, ECAL + HCAL: " + " | ".join(f"{N['tp'][s_]['jet']['ecal']['sum']:.1f} + {N['tp'][s_]['jet']['hcal']['sum']:.1f}" for s_ in SAMPLES))
+    out.append("")
+    out.append("== the muon chambers, family and crowd: hits and digis by link ==")
+    mu = N["muon"]["mixed"]
+    for k, hk, dk in (("DT", "hits_all", "digis"), ("CSC", "hits_all", "strips"), ("CSCwire", "hits", "digis"), ("RPC", "hits_all", "digis"), ("GEM", "hits_all", "digis")):
+        r = mu[k]
+        out.append(f"{k:8s} hits {r[hk]:>5d}  digis {r[dk]:>6d}  family {r['link']['signal']:>4d}  in time {r['link']['intime']:>4d}  early {r['link']['early']:>5d}  late {r['link']['late']:>4d}")
     out.append("")
     j = N["jet"]
     out.append(f"== the circle of our jet, Delta R < 0.4 around ({j['eta']:.2f}, {j['phi']:.2f}): transverse energy received / read back [GeV] ==")

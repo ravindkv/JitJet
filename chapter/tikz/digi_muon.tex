@@ -1,0 +1,56 @@
+% chapter 11: how the three kinds of muon chamber make a digi. Drift tube: a time for a distance. Cathode strip chamber:
+% a pulse shared by three strips, eight samples each, and a time bin for the wire group. RPC and GEM: a strip and a
+% bunch crossing. Numbers of the examples: standalone_DIGI.log [8] (family with crowd), validate_DIGI.log [10].
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  dg/.style={draw,rounded corners=2pt,fill=green!12,align=center,inner sep=2.5pt,font=\scriptsize,text width=4.9cm},
+  hd/.style={font=\scriptsize\bfseries,text=black!70},
+  mu/.style={very thick,blue!70!black},
+  bt/.style={font=\scriptsize\ttfamily}]
+% ---------------- drift tube
+\begin{scope}[shift={(0,0)}]
+\node[hd,anchor=west] at (-0.1,3.75) {drift tube (barrel): a time};
+\fill[blue!4] (0,1.2) rectangle (5.0,2.75); \draw[black!60,thick] (0,1.2) rectangle (5.0,2.75);
+\fill[black] (2.5,1.975) circle (1.6pt); \node[font=\scriptsize,anchor=south west] at (0.1,2.28) {wire, $+3600$\,V};
+\draw[black!60,line width=0.3pt] (1.75,2.4) -- (2.45,2.02);
+\draw[mu,->] (3.75,0.85) -- (3.95,3.1); \node[font=\scriptsize,text=blue!70!black,anchor=west] at (3.98,3.0) {$\mu$};
+\foreach \x/\y/\ye in {3.80/1.45/1.90,3.84/1.85/1.95,3.88/2.30/2.00,3.91/2.60/2.05} { \fill[red!70!black] (\x,\y) circle (1.1pt); \draw[->,red!70!black,line width=0.4pt] (\x-0.06,\y) -- (2.66,\ye); }
+\draw[<->,black!60] (0,0.98) -- (5.0,0.98); \node[font=\scriptsize,anchor=north,text=black!60] at (1.6,0.96) {cell, $42\,$mm wide, $13\,$mm high};
+\draw[<->,black!70] (2.5,1.33) -- (3.79,1.33); \node[font=\scriptsize,anchor=south,inner sep=1pt] at (3.05,1.34) {$d$};
+\node[font=\scriptsize,align=left,anchor=north west,text width=5.0cm] at (0,0.5) {the electrons drift to the wire at $55\um$ per ns: $t=d/v$, at most $382\ns$, fifteen bunch crossings};
+\node[dg] at (2.5,-1.62) {\textbf{digi}: a wire and a time in counts of $25/32\ns$\\[1pt]$4.4\,$mm $\to511\ns\to$ count 654 $=$ {\ttfamily 001010001110}};
+\draw[->,thick] (2.5,-0.62) -- (2.5,-0.95);
+\end{scope}
+% ---------------- cathode strip chamber
+\begin{scope}[shift={(6.2,0)}]
+\node[hd,anchor=west] at (-0.1,3.75) {cathode strip chamber (endcap): a share};
+\fill[blue!4] (0,1.2) rectangle (5.6,2.75);
+\foreach \i in {0,...,7} { \draw[black!60] (0.7*\i,1.2) -- (0.7*\i,1.38); }
+\draw[black!60,thick] (0,1.2) -- (5.6,1.2); \draw[black!60,thick] (0,2.75) -- (5.6,2.75);
+\foreach \i in {0,...,13} { \fill[black] (0.2+0.4*\i,1.975) circle (0.9pt); }
+\node[font=\scriptsize,anchor=west,text=black!60] at (5.65,1.975) {wires};
+\node[font=\scriptsize,anchor=west,text=black!60] at (5.65,1.2) {strips};
+\draw[mu,->] (2.5,0.85) -- (2.72,3.1); \node[font=\scriptsize,text=blue!70!black,anchor=west] at (2.75,3.0) {$\mu$};
+\node[star,star points=7,star point ratio=2.2,fill=red!70!black,inner sep=1.3pt] at (2.6,1.975) {};
+\fill[orange!35] (1.4,1.2) rectangle ++(0.7,-0.14); \fill[orange!95!black] (2.1,1.2) rectangle ++(0.7,-0.62); \fill[orange!35] (2.8,1.2) rectangle ++(0.7,-0.1);
+\node[font=\scriptsize,anchor=north] at (1.62,1.04) {15\,\%}; \node[font=\scriptsize,anchor=north] at (3.28,1.08) {10\,\%}; \node[font=\scriptsize,anchor=north,text=white] at (2.45,1.13) {74\,\%};
+\node[font=\scriptsize,align=left,anchor=north west,text width=5.9cm] at (0,0.5) {the avalanche on a wire induces charge on the strips under it; every strip is sampled 8 times, $50\ns$ apart, on 12 bits};
+\node[dg,text width=5.75cm] at (2.9,-1.62) {\textbf{digi}: a strip and 8 counts (pedestal 600)\\[1pt]{\ttfamily 601 601 602 980 1428 1170 846 682}\\[1pt]and a wire group, 16 time bins: {\ttfamily 0000000010000000}};
+\draw[->,thick] (2.9,-0.62) -- (2.9,-0.95);
+\end{scope}
+% ---------------- RPC and GEM
+\begin{scope}[shift={(13.45,0)}]
+\node[hd,anchor=west] at (-0.1,3.75) {RPC and GEM: a strip and a crossing};
+\fill[black!25] (0,2.55) rectangle (4.6,2.75); \fill[black!25] (0,1.2) rectangle (4.6,1.4);
+\fill[blue!4] (0,1.4) rectangle (4.6,2.55);
+\foreach \y in {1.75,2.15} { \draw[orange!85!black,dashed,thick] (0,\y) -- (4.6,\y); }
+\foreach \i in {0,...,9} { \draw[black!60] (0.46*\i,1.2) -- (0.46*\i,1.06); }
+\node[font=\scriptsize,anchor=west,text=black!60] at (4.65,1.13) {strips};
+\node[font=\scriptsize,anchor=west,text=orange!85!black] at (4.65,1.95) {foils};
+\draw[mu,->] (2.0,0.85) -- (2.2,3.1); \node[font=\scriptsize,text=blue!70!black,anchor=west] at (2.23,3.0) {$\mu$};
+\fill[red!70!black,opacity=0.7] (2.17,2.4) -- (2.05,1.42) -- (2.3,1.42) -- cycle;
+\fill[orange!95!black] (1.84,1.2) rectangle ++(0.46,-0.3);
+\node[font=\scriptsize,align=left,anchor=north west,text width=4.9cm] at (0,0.5) {a gap of a few mm: the avalanche is over in nanoseconds. One or two strips fire, and their time says which crossing};
+\node[dg,text width=4.6cm] at (2.3,-1.62) {\textbf{digi}: a strip and a bunch crossing\\[1pt]GEM strip 201 of 384 $=$ {\ttfamily 011001001}, $\bx=0$};
+\draw[->,thick] (2.3,-0.86) -- (2.3,-1.12);
+\end{scope}
+\end{tikzpicture}

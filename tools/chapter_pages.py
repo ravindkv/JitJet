@@ -5,7 +5,8 @@ Rule E1: a stop is 25 +- 5 pages (the target is 25, the hard cap 30), an
 interlude at most 8. The script reads JitJet.toc (chapter and part starts) and
 JitJet.log (the last page) after a build and prints one line per chapter, marks
 a chapter above the target, and exits with status 1 when one is over the cap,
-so `make pages` can be used as a check.
+so `make pages` can be used as a check. A stop the author has allowed to run
+longer is listed in ALLOWED with its own cap.
 """
 import re
 import sys
@@ -16,6 +17,9 @@ TOLERANCE = 5             # ... and may exceed it by this much
 BUDGET = TARGET + TOLERANCE
 INTERLUDE_BUDGET = 8
 INTERLUDES = {3}          # chapters that are interludes (no standalone script)
+# Stops the author has allowed above the cap, by the start of their title (the chapter number changes with the
+# draft set of JitJet.tex): the cap that holds for them instead.
+ALLOWED = {"The Digital Avatar at the Crossings": 34}   # chapter 11: muon chambers and trigger primitives (2026-12-03)
 
 ROOT = Path(__file__).resolve().parent.parent
 TOC = ROOT / "JitJet.toc"
@@ -59,9 +63,15 @@ def main():
         interlude = int(number) in INTERLUDES
         cap = INTERLUDE_BUDGET if interlude else BUDGET
         flag = ""
+        clean = re.sub(r"\\[a-zA-Z]+|[{}$]", "", title).strip()
+        allowed = next((n for t, n in ALLOWED.items() if clean.startswith(t)), None)
+        if allowed and not interlude:
+            cap = allowed
         if pages is not None and pages > cap:
             flag = "  <-- over the cap"
             bad += 1
+        elif pages is not None and allowed and pages > BUDGET:
+            flag = f"  (allowed up to {allowed})"
         elif pages is not None and not interlude and pages > TARGET:
             flag = f"  (above the target of {TARGET})"
         title = re.sub(r"\\[a-zA-Z]+|[{}$]", "", title).strip()

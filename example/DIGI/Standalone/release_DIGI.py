@@ -8,7 +8,7 @@ standalone_DIGI.py can be read as physics. Every constant names its source. Ther
   [payload]  a number the release reads from the conditions database of 2025 (global tag
              150X_mcRun3_2025_realistic_v1). The database is not public; the values are the averages that the
              CMSSW companion of this stop printed with conddb (JitJetSW, chapter_11_DIGI.md, sections 4.3-4.11);
-  [ours]     a choice of this script, where neither of the two is at hand. There are five, listed in OURS.
+  [ours]     a choice of this script, where neither of the two is at hand. They are listed in OURS.
 
   python3 release_DIGI.py          # prints the shapes at the sampling times and the filter responses
 
@@ -68,7 +68,9 @@ STRIP_NOISE_E = (630.0, 51.0)
 # [python] SimCalorimetry/EcalSimProducers: ecalSimParameterMap_cff.py, ecalDigiParameters_cff.py; EcalCoder.cc
 ECAL_PE_GEV = {"EB": 2250.0, "EE": 1800.0}                      # simHitToPhotoelectrons
 ECAL_LSB = {"EB": 1668.3 / (4095 * 12), "EE": 2859.9 / (4095 * 12)}   # GeV per count at gain 12: 0.03395, 0.0582
-ECAL_GAINS = (12.0, 6.0, 1.0)
+ECAL_GAINS = (12.0, 6.0, 1.0)                                   # gainId 1, 2, 3 of a sample (EcalMGPASample: bits 12-13; the count is bits 0-11)
+ECAL_ADC_SWITCH, ECAL_ADC_MAX = 4079, 4095                      # EcalCoder.h: ADCGAINSWITCH for gains 12 and 6, MAXADC for gain 1
+ECAL_GAIN_HOLD = 5                                              # EcalCoder::encode: after a switch the lower gain is held for five more samples
 ECAL_PEDESTAL = 200.0
 ECAL_CONSTANT = 0.003                                           # ConstantTerm
 ECAL_CORR = {"EB": (1.00000, 0.71073, 0.55721, 0.46089, 0.40449, 0.35931, 0.33924, 0.32439, 0.31581, 0.30481),
@@ -117,11 +119,80 @@ QIE10_LSB = 3.1
 HF_SOI, HF_NTS = 1, 3
 HF_FRACTIONS = (0.012, 0.848, 0.140)                            # [ours] share of a pulse in the three slices, from the companion's frame
 
+# ----------------------------------------------------------------------------------------------- trigger primitives
+# The grid of the calorimeter trigger: towers |ieta| = 1..28 (barrel and endcaps, 72 in phi) and 30..41 (HF).
+TT_ETA = np.array([0.087 * i for i in range(21)] + [1.830, 1.930, 2.043, 2.172, 2.322, 2.500, 2.650, 3.000])     # edges of |ieta| = 1..28
+TP_LSB, TP_MAX = 0.5, 255                                       # 8 bits of 0.5 GeV of transverse energy: at most 127.5 GeV
+# ECAL [python] SimCalorimetry/EcalTrigPrimAlgos (the FENIX chips): a sample below the pedestal is set to zero
+# (EcalFenixLinearizer), the five crystals of a strip are added, the five weights ECAL_TP_W are applied to the strip
+# (EcalFenixAmplitudeFilter: a negative result is set to zero), a peak finder keeps the result only where it is larger
+# than both neighbours (EcalFenixPeakFinder, both strict), the five strips of a tower are added (EcalFenixEtTot) and a
+# table gives the 8 bits and the flag of the tower (EcalFenixTcpFormatEB). The word of a primitive
+# (EcalTriggerPrimitiveSample): bits 0-7 the transverse energy, bit 8 the fine grain, bits 9-11 the flag.
+ECAL_STRIP = 5
+# [ours] the table of a crystal (EcalTPGLinearizationConst, EcalTPGPedestals) is in the database and not at hand. Two
+# numbers stand for it, chosen so that an event without particles sends the primitives the companion counted (one
+# tower in nine, 467 of 4032 with 280 GeV; we get 454 with 259 GeV): the baseline sits 20 counts below the pedestal
+# (at the pedestal half of the noise would be cut and one tower in two hundred would send one), and the light a
+# crystal has lost is given back down to one tenth (below, at |eta| > 2.5, the noise would be multiplied by up to 150).
+ECAL_TP_BASE = 20.0           # counts between the baseline of the table and the pedestal
+ECAL_TP_LIGHT_MIN = 0.1       # the smallest light yield the table corrects for
+# HCAL [python] SimCalorimetry/HcalTrigPrimAlgos/src/HcalTriggerPrimitiveAlgo.cc, CalibCalorimetry/CaloTPG: every
+# channel is linearised to transverse energy in steps of 1/16 GeV on 10 bits (negative: zero), the depths of a tower
+# are added, and the primitive of a crossing is its slice minus a fraction of the slice before, negative set to zero
+# ("PFA1 prime": ((S << 8) - S_before x weight) / 256). The result is divided by 8: steps of 0.5 GeV, 8 bits.
+# [payload] HcalTPChannelParameters_2024_v2.0_mc (companion): weight 120 for |ieta| <= 20, 110 beyond.
+HCAL_TP_LIN_LSB, HCAL_TP_LIN_MAX = 1.0 / 16.0, 0x3FF
+HCAL_TP_WEIGHT = (120, 110)
+HCAL_TP_IETA_SPLIT = 20
+# HF [python]: the long and the short fibres of a tower added, slice by slice, no filter and no peak finder; two
+# crossings are kept per primitive (numberOfSamplesHF = 2: the one before and ours); towers |ieta| = 30..41
+HF_TP_SLICES = 2
+
+# ----------------------------------------------------------------------------------------------- muon chambers
+# DT [python] SimMuon/DTDigitizer/python/muonDTDigis_cfi.py, DataFormats/DTDigi
+DT_CELL = 4.2                 # cm: width of a drift cell, the wire in its middle (CMS, JINST 3 S08004)
+DT_VDRIFT = 0.0055            # cm/ns, IdealModelConstantDriftVelocity: 2.1 cm in 380 ns
+DT_SMEAR = 2.4                # ns, Smearing
+DT_DEAD = 150.0               # ns, deadTime of a wire
+DT_OFFSET = 500.0             # ns, offset of DTDigiSyncTOFCorr: added after the time of light is taken off
+DT_TDC_NS = 25.0 / 32.0       # one TDC count
+DT_VPROP = 24.4               # cm/ns, vPropWire: the signal runs along the wire to the front end
+# CSC [python] SimMuon/CSCDigitizer/python/muonCSCDigis_cfi.py, CSCStripElectronicsSim.cc, CSCWireElectronicsSim.cc
+CSC_SCA_BINS, CSC_SCA_NS, CSC_SCA_PEAK = 8, 50.0, 5            # eight samples 50 ns apart, the peak in the fifth (scaPeakBin = 5: index 4)
+CSC_SHAPING = 100.0           # ns, shapingTime of the strip amplifier
+CSC_PEDESTAL, CSC_PED_SIGMA = 600.0, 1.5                        # counts
+CSC_GAIN = 2.0                # counts per fC
+CSC_ADC_MAX = 4095            # 12 bits
+CSC_WINDOW = (-250.0, 500.0)  # signalStartTime, signalStopTime of the strips [ns]
+CSC_BOARD = 16                # strips of one front-end board: read together (CSCStripElectronicsSim::channelsToRead)
+CSC_WIRE_BX0, CSC_WIRE_NS, CSC_WIRE_BINS = 8, 25.0, 16         # timeBitForBxZero of the wires; a word of 16 time bins
+CSC_WIRE_WINDOW = (-200.0, 300.0)
+CSC_GAP = 0.475               # cm: distance from the wires to the strips, half the gas gap
+CSC_GATTI_K3 = 0.33           # Gatti-Mathieson constant for this geometry
+# RPC [python] SimMuon/RPCDigitizer/python/muonRPCDigis_cfi.py (RPCSimAsymmetricCls)
+RPC_EFF, RPC_CLS, RPC_TIME_RES, RPC_NBX = 0.95, 1.5, 2.5, 9     # averageEfficiency, averageClusterSize, timeResolution [ns], Nbxing
+# GEM [python] SimMuon/GEMDigitizer/plugins/GEMDigiProducer.cc
+GEM_EFF, GEM_TIME_RES = 0.98, 10.0                              # averageEfficiency, timeResolution [ns]
+GEM_STRIPS, GEM_CHAMBER_DEG = 384, 10.0                         # strips of one chamber in azimuth
+# [ours] what the release reads from its geometry or its database
+CSC_FC_PER_KEV = 40.0         # fC induced on the strips of a layer per keV lost in its gas (gas gain and collected fraction in one number)
+CSC_STRIPS, CSC_WIRE_CM = 80, 5.0                               # strips per chamber in azimuth; width of a wire group
+RPC_STRIP_CM = 2.5
+DT_LAYER_CM, DT_WHEEL_CM = 1.3, 268.0                           # height of a drift cell; distance between the centres of two wheels
+RPC_NOISE_PER_EVENT = 8.0     # noise strips of the release's model per event (companion)
+
 OURS = ["STRIP_NOISE_E: the strip noise 630 e + 51 e/cm x length (the release's fake-conditions source; the payload is per strip)",
         "ES_NOISE: 2 ADC counts, chosen to give the companion's 190 noise strips per event",
         "HF_FRACTIONS: the time profile of an HF pulse, read off the frame 2 / 122 / 20 of the companion",
         "ECAL_LIGHT, HCAL_DARK_UA, HCAL_ZS, ECAL_NOISE: averages over channels where the database has one value per channel",
-        "the tracker channels are cut on ideal cylinders and disks (standalone_DIGI.py), not on the 1856 + 15148 modules"]
+        "the tracker channels are cut on ideal cylinders and disks (standalone_DIGI.py), not on the 1856 + 15148 modules",
+        "CSC_FC_PER_KEV: 40 fC on the strips of a layer per keV lost in the gas (the release simulates the avalanche; its gains are in the database)",
+        "CSC_STRIPS, CSC_WIRE_CM, RPC_STRIP_CM: 80 strips per chamber, wire groups of 5 cm, RPC strips of 2.5 cm (the release reads each chamber from the geometry)",
+        "RPC_NOISE_PER_EVENT: 8 noise strips per event, the number the companion counted",
+        "DT: every cell is cut as a cell that measures the azimuth, on a grid of 4.2 cm x 1.3 cm in each of the twelve sectors (no half-cell stagger, no z cells)",
+        "ECAL_TP_BASE, ECAL_TP_LIGHT_MIN: the linearisation table of the ECAL primitives, two numbers fixed on the companion's count of noise primitives",
+        "the endcap ECAL has no cabling map here: its trigger towers are cut in (eta, phi), its strips are five crystals of a tower in order of azimuth"]
 
 
 # ----------------------------------------------------------------------------------------------- pulse shapes
@@ -327,6 +398,42 @@ def filter_response(weights, first, det="EB", bxs=range(-12, 4)):
     return {b: v / r0 for b, v in out.items()}, r0
 
 
+def bits(value, n: int) -> str:
+    """A whole number as the n bits the electronics store, most significant bit first."""
+    return format(int(value) & ((1 << n) - 1), f"0{n}b")
+
+
+def ecal_word(adc, gain_id) -> str:
+    """One sample of a crystal as its 14 bits (EcalMGPASample): two for the gain, twelve for the count."""
+    return bits(gain_id, 2) + " " + bits(adc, 12)
+
+
+def qie11_word(code) -> str:
+    """One code of the QIE11 as its 8 bits: two for the range, six for the step."""
+    return bits(int(code) >> 6, 2) + " " + bits(int(code) & 63, 6)
+
+
+def tt_index(abs_eta):
+    """Trigger tower |ieta| = 1..28 of a pseudorapidity (0 outside)."""
+    i = np.searchsorted(TT_ETA, np.asarray(abs_eta, dtype=float), side="right")
+    return np.where((i >= 1) & (i <= 28), i, 0)
+
+
+def csc_shape(t, tp=CSC_SHAPING):
+    """The pulse of a CSC strip amplifier: a semi-Gaussian that peaks tp after the charge arrives; 1 at the peak."""
+    x = np.maximum(np.asarray(t, dtype=float) / tp, 0.0)
+    return x ** 4 * np.exp(4.0 * (1.0 - x))
+
+
+def gatti_fraction(a, b, h=CSC_GAP, k3=CSC_GATTI_K3):
+    """Share of the charge induced on a cathode between the distances a and b from the avalanche (Gatti-Mathieson):
+    the integral of K1 (1 - tanh^2 K2 x/h) / (1 + K3 tanh^2 K2 x/h)."""
+    k2 = math.pi / 2.0 * (1.0 - 0.5 * math.sqrt(k3))
+    k1 = k2 * math.sqrt(k3) / (4.0 * math.atan(math.sqrt(k3)))
+    f = lambda x: 2.0 * k1 / (k2 * math.sqrt(k3)) * np.arctan(math.sqrt(k3) * np.tanh(k2 * np.asarray(x, dtype=float) / h))
+    return f(b) - f(a)
+
+
 def main():
     s = np.arange(10)
     for det in ("EB", "EE"):
@@ -347,6 +454,14 @@ def main():
     print("QIE11 low edges [fC] of codes 0, 16, 36, 57, 63, 67, 128, 192, 255:", " ".join(f"{float(qie_low(i)):.0f}" for i in (0, 16, 36, 57, 63, 67, 128, 192, 255)))
     print("QIE11 codes of 100, 1000, 3600, 3700, 1e4, 1e5, 1e6 fC:", qie_code([100, 1000, 3600, 3700, 1e4, 1e5, 1e6]))
     print("pixel ADC at 1600, 9600, 24000, 35600 electrons:", pixel_adc([1600, 9600, 24000, 35600]))
+    print("the three rulers of a crystal (gain: GeV per count, GeV at full scale above the pedestal of 200):")
+    for det in ("EB", "EE"):
+        print(f"  {det}: " + "; ".join(f"x{g:g}: {1e3 * ECAL_LSB[det] * 12 / g:.0f} MeV, {((ECAL_ADC_SWITCH if g > 1 else ECAL_ADC_MAX) - ECAL_PEDESTAL) * ECAL_LSB[det] * 12 / g:.0f} GeV" for g in ECAL_GAINS))
+    print("as bits: pixel count 92 =", bits(92, 8), "; crystal sample 294 at gain 12 =", ecal_word(294, 1), "; QIE11 code 81 =", qie11_word(81))
+    print("Gatti: share of a CSC strip of 1 cm under the avalanche, and of each neighbour:", f"{float(gatti_fraction(-0.5, 0.5)):.3f}", f"{float(gatti_fraction(0.5, 1.5)):.3f}")
+    print("HCAL primitive, slice of interest minus 120/256 of the slice before: a pulse of bx 0 gives", f"{hcal_slice_fractions(0.0)[0][HCAL_SOI]:.3f}",
+          "of itself; of bx -1", f"{hcal_slice_fractions(-25.0)[0][HCAL_SOI] - 120 / 256 * hcal_slice_fractions(-25.0)[0][HCAL_SOI - 1]:+.3f}",
+          "; of bx +1", f"{hcal_slice_fractions(25.0)[0][HCAL_SOI] - 120 / 256 * hcal_slice_fractions(25.0)[0][HCAL_SOI - 1]:+.3f}")
 
 
 if __name__ == "__main__":

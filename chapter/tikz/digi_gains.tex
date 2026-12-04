@@ -1,0 +1,43 @@
+% chapter 11: the three gains of a crystal (the MGPA chip and its three ADCs) and the energy each one covers in the
+% barrel. Numbers: release_DIGI.py (ECAL_LSB, ECAL_ADC_SWITCH), validate_DIGI.log [9].
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=2.5pt,font=\scriptsize},
+  hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% the circuit: one pulse, three amplifiers, three ADCs, one choice
+\node[b,fill=yellow!25,minimum height=9mm] (apd) at (0.55,1.55) {crystal\\and APD};
+\foreach \g/\y/\c in {12/2.6/green!45,6/1.55/orange!55,1/0.5/red!40} {
+  \draw[fill=\c] (2.25,\y-0.36) -- (2.25,\y+0.36) -- (3.15,\y) -- cycle;
+  \node[font=\scriptsize] at (2.55,\y) {$\times\g$};
+  \node[b,minimum width=11mm] (adc\g) at (4.25,\y) {12-bit\\ADC};
+  \draw[->] (3.15,\y) -- (adc\g);
+  \draw[->] (1.55,1.55) |- (2.25,\y);
+}
+\draw (apd) -- (1.55,1.55);
+\node[b,fill=blue!8,minimum height=28mm,text width=1.55cm] (sel) at (6.3,1.55) {takes the highest gain whose count is below 4080};
+\foreach \g in {12,6,1} \draw[->] (adc\g) -- (adc\g -| sel.west);
+\node[hd] at (2.7,3.35) {three amplifiers};
+\node[hd] at (6.3,3.35) {one choice per sample};
+\draw[->,thick] (sel.east) -- ++(0.45,0);
+% the rulers
+\node[hd,anchor=west] at (8.6,3.35) {what each gain can write (barrel): from one count to the last};
+\fill[green!45] (8.850,2.3) rectangle (15.669,2.92); \draw[black!55] (8.850,2.3) rectangle (15.669,2.92);
+\node[font=\scriptsize,anchor=west] at (8.930,2.61) {$\times12$, bits \texttt{01}: $34\MeV$ per count};
+\node[font=\scriptsize,anchor=east] at (15.589,2.61) {up to $132\GeV$};
+\fill[orange!55] (9.422,1.25) rectangle (16.238,1.87); \draw[black!55] (9.422,1.25) rectangle (16.238,1.87);
+\node[font=\scriptsize,anchor=west] at (9.502,1.56) {$\times6$, bits \texttt{10}: $68\MeV$ per count};
+\node[font=\scriptsize,anchor=east] at (16.158,1.56) {up to $263\GeV$};
+\fill[red!40] (10.898,0.2) rectangle (17.721,0.82); \draw[black!55] (10.898,0.2) rectangle (17.721,0.82);
+\node[font=\scriptsize,anchor=west] at (10.978,0.51) {$\times1$, bits \texttt{11}: $407\MeV$ per count};
+\node[font=\scriptsize,anchor=east] at (17.641,0.51) {up to $1.59\TeV$};
+\draw[very thick,green!45!black] (8.850,-0.5) -- (15.669,-0.5); \draw[very thick,orange!85!black] (15.669,-0.5) -- (16.238,-0.5); \draw[very thick,red!70!black] (16.238,-0.5) -- (17.721,-0.5);
+\node[font=\scriptsize,anchor=east,text=black!70] at (8.750,-0.5) {the gain in use};
+\draw[->,black!60] (8.596,-1.0) -- (18.128,-1.0) node[anchor=west,font=\scriptsize]{$E$};
+\draw[black!60] (9.740,-1.0) -- ++(0,-0.1) node[anchor=north,font=\scriptsize,inner sep=1.5pt]{$0.1$};
+\draw[black!60] (11.640,-1.0) -- ++(0,-0.1) node[anchor=north,font=\scriptsize,inner sep=1.5pt]{$1$};
+\draw[black!60] (13.540,-1.0) -- ++(0,-0.1) node[anchor=north,font=\scriptsize,inner sep=1.5pt]{$10$};
+\draw[black!60] (15.440,-1.0) -- ++(0,-0.1) node[anchor=north,font=\scriptsize,inner sep=1.5pt]{$100\GeV$};
+\draw[black!60] (17.340,-1.0) -- ++(0,-0.1) node[anchor=north,font=\scriptsize,inner sep=1.5pt]{$1\TeV$};
+\draw[blue!70!black,thick] (12.926,-1.0) -- (12.926,-0.12);
+\fill[blue!70!black] (12.926,-0.5) circle (1.6pt);
+\node[font=\scriptsize,text=blue!70!black,anchor=west,inner sep=1pt] at (13.026,-0.14) {our hottest crystal, $4.75\GeV$: 94 counts at $\times12$};
+\end{tikzpicture}

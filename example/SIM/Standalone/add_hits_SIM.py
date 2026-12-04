@@ -189,9 +189,12 @@ def numbers(S, M, st) -> dict:
                     fates={str(n): int((sg["prim_fate"][jm] == i).sum()) for i, n in enumerate(sg["fate_names"])})
     acc = np.zeros(2)
     N["circle_ledger"] = []
+    seen = np.zeros(len(M["E"]), bool)          # cells of the circle with a deposit from any origin added so far ("cells" counts one origin alone)
     for o in ("signal", "intime", "early", "late"):
         acc += np.array([circ[o]["px"], circ[o]["py"]])
-        N["circle_ledger"].append(dict(origin=o, pt=float(np.hypot(*acc)), scalar=circ[o]["ecal_et"] + circ[o]["hcal_et"], cells=circ[o]["ecal_cells"] + circ[o]["hcal_cells"]))
+        seen |= inc & (ecal | hcal) & (M["E"][:, ORIGINS.index(o)] > 0)
+        N["circle_ledger"].append(dict(origin=o, pt=float(np.hypot(*acc)), scalar=circ[o]["ecal_et"] + circ[o]["hcal_et"], cells=circ[o]["ecal_cells"] + circ[o]["hcal_cells"],
+                                       cells_cum=int(seen.sum())))
     N["stages"] = J["signal"]["stages"]
     N["budget"] = budget(S)
     N["geant4"] = {s: dict(version=J[s]["version"], physics=J[s]["physics"], geometry=J[s].get("geometry"), birks=J[s].get("birks"),

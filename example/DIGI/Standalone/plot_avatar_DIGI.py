@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """The hits and their digital avatar, side by side: three small windows of the detector inside the circle of our jet.
 
-  python3 plot_avatar_DIGI.py                 # avatar_DIGI.pdf (the figure of the chapter) and plot_avatar_DIGI.json
+  python3 plot_avatar_DIGI.py                 # avatar_DIGI.pdf (three pages, one per window) and plot_avatar_DIGI.json
 
-Each row is one window, each column one stage:
+Each page is one window (the chapter shows it at the end of the subsection of its subdetector), each column one stage,
+and under the panels a few of the written numbers are spelled out bit by bit, as the electronics store them:
 
   left     what Geant4 left there (chapter 10): the hits of the family, in physical units
   middle   the avatar: what the electronics write for the family digitised alone, in integers
   right    the avatar when the sixteen bunch crossings of the crowd are digitised with the family
 
-  row 1    1.3 mm x 1.35 mm of the first layer of the barrel pixel detector, where most particles of our jet cross it:
+  page 1   1.3 mm x 1.35 mm of the first layer of the barrel pixel detector, where most particles of our jet cross it:
            the hits with their energy loss in keV; the pixels written with their 8-bit count
-  row 2    9 x 9 barrel crystals in the circle of our jet, at the edge of the towers read in full (the window of
+  page 2   9 x 9 barrel crystals in the circle of our jet, at the edge of the towers read in full (the window of
            the circle in which the family leaves most in crystals that are not written): the energy in GeV; the sixth of
            the ten samples (the one at the peak, pedestal of 200 counts included) of every frame that is written
-  row 3    the HCAL towers of one azimuth through the hottest tile of our jet, tower index against depth: the shower
+  page 3   the HCAL towers of one azimuth through the hottest tile of our jet, tower index against depth: the shower
            energy in GeV; the QIE11 code of the slice of interest of every frame that is kept
 
 A cell left empty in the middle and right columns is a channel that is not written. Nothing is recomputed for the
@@ -36,6 +37,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.backends.backend_pdf import PdfPages
 
 import release_DIGI as rel
 import standalone_DIGI as dg
@@ -286,22 +288,69 @@ COLUMNS = [("hits", "hits of the family (chapter 10)"), ("signal", "avatar: the 
 ROWS = [("pixel", "pixels, barrel layer 1"), ("crystal", "barrel crystals"), ("tile", "HCAL tiles")]
 
 
+# ---------------------------------------------------------------------------------------------------- the bits
+def bits(value: int, n: int) -> str:
+    """A whole number as the n bits the electronics store, most significant first."""
+    return format(int(value) & ((1 << n) - 1), f"0{n}b")
+
+
+def bit_examples(A) -> dict:
+    """A few numbers of each window as bits: (label, [(text of a group of bits, kind)], value). The pixel count is 8
+    bits; a sample of a crystal is a word of 14 bits, two for the gain (01: x12, 10: x6, 11: x1) and twelve for the
+    count; a code of the QIE11 is 8 bits, two for the range and six for the step."""
+    out = {}
+    adc = np.array(A["pixel"]["signal"]["adc"])
+    v = np.sort(adc[adc > 0])
+    pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
+    out["pixel"] = [dict(value=c, groups=[(bits(c, 8), "value")]) for c in pick]
+    pk, wr = np.array(A["crystal"]["signal"]["peak"]), np.array(A["crystal"]["signal"]["written"])
+    v = np.sort(pk[wr])
+    pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
+    out["crystal"] = [dict(value=c, groups=[("01", "head"), (bits(c, 12), "value")]) for c in pick]
+    v = np.sort([c["code"] for c in A["tile"]["signal"]["cells"] if c["kept"]])
+    pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
+    out["tile"] = [dict(value=c, groups=[(bits(c >> 6, 2), "head"), (bits(c & 63, 6), "value")]) for c in pick]
+    return out
+
+
+BIT_TEXT = {"pixel": "as bits, 8 per pixel:",
+            "crystal": "as bits, 2 (gain) + 12 (count):",
+            "tile": "as bits, 2 (range) + 6 (step):"}
+
+
+def bit_strip(fig, name, examples, y, th, x0=0.075, fs=8.0):
+    """One line under the panels: three of the written numbers as 0s and 1s, one under each panel."""
+    fig.text(x0, y, BIT_TEXT[name], fontsize=fs, color=th["fg"], va="center")
+    for k, ex in enumerate(examples[:3]):
+        x = 0.365 + 0.215 * k
+        fig.text(x, y, f"{ex['value']} =", fontsize=fs, color=th["fg"], va="center", ha="right")
+        xx = x + 0.012
+        for txt, kind in ex["groups"]:
+            fig.text(xx, y, txt, fontsize=fs, family="monospace", va="center", color="#c1121f" if kind == "head" else th["fg"],
+                     bbox=dict(fc="#fde8e8" if kind == "head" else th["empty"], ec=th["dim"], lw=0.4, pad=1.6))
+            xx += 0.0091 * len(txt) + 0.013
+
+
 def figure(A, out: Path):
+    """Three pages: pixels, crystals, tiles. Each has the hits, the avatar of the family alone and the avatar with the crowd,
+    and under them three of the written numbers bit by bit."""
     th = THEMES["paper"]
-    fig = plt.figure(figsize=(7.6, 8.3))
-    for r, (name, rowlab) in enumerate(ROWS):
-        for c, (stage, collab) in enumerate(COLUMNS):
-            ax = fig.add_axes([0.075 + 0.315 * c, 0.70 - 0.325 * r, 0.265, 0.245])
-            DRAW[name](ax, A[name], stage, th, collab if r == 0 else "")
-            if c == 0:
-                unit = {"pixel": "energy loss [keV]", "crystal": "energy received [GeV]", "tile": "shower energy [GeV]"}[name]
+    B = bit_examples(A)
+    with PdfPages(out) as pdf:
+        for name, rowlab in ROWS:
+            fig = plt.figure(figsize=(7.6, 3.25))
+            for c, (stage, collab) in enumerate(COLUMNS):
+                ax = fig.add_axes([0.075 + 0.315 * c, 0.275, 0.265, 0.615])
+                DRAW[name](ax, A[name], stage, th, collab)
+                if c == 0:
+                    unit = {"pixel": "energy loss [keV]", "crystal": "energy received [GeV]", "tile": "shower energy [GeV]"}[name]
+                else:
+                    unit = {"pixel": "8-bit count", "crystal": "sample 6 of 10 [counts]", "tile": "QIE11 code, slice 6 of 10"}[name]
                 ax.text(0.02, 0.975, unit, transform=ax.transAxes, fontsize=6.5, va="top", color="0.25", bbox=dict(fc="white", ec="none", pad=1.0, alpha=0.8), zorder=9)
-            else:
-                unit = {"pixel": "8-bit count", "crystal": "sample 6 of 10 [counts]", "tile": "QIE11 code, slice 6 of 10"}[name]
-                ax.text(0.02, 0.975, unit, transform=ax.transAxes, fontsize=6.5, va="top", color="0.25", bbox=dict(fc="white", ec="none", pad=1.0, alpha=0.8), zorder=9)
-        fig.text(0.012, 0.70 - 0.325 * r + 0.1225, rowlab, rotation=90, fontsize=9, va="center", ha="center", weight="bold")
-    fig.savefig(out)
-    plt.close(fig)
+            fig.text(0.012, 0.275 + 0.3075, rowlab, rotation=90, fontsize=9, va="center", ha="center", weight="bold")
+            bit_strip(fig, name, B[name], 0.055, th)
+            pdf.savefig(fig)
+            plt.close(fig)
 
 
 def main():
@@ -309,6 +358,7 @@ def main():
     ap.add_argument("-o", "--output", type=Path, default=HERE / "avatar_DIGI.pdf")
     a = ap.parse_args()
     A = prepare()
+    A["bits"] = bit_examples(A)
     (HERE / "plot_avatar_DIGI.json").write_text(json.dumps(A, indent=None, separators=(",", ":")))
     figure(A, a.output)
     n, w = A["numbers"], A["pixel"]["where"]

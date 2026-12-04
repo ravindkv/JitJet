@@ -11,8 +11,8 @@ pixels &  & 390\,438 & 32\,612 & 6\,072 & 87\,492 & 2\,200 & 0 & 0 & 95\,764 & 2
 strips &  & 1\,662\,507 & 457\,437 & 28\,299 & 357\,844 & 114\,506 & 7\,450 & 6\,884 & 514\,983 & 2.81 \\
 tracker &  & 2\,052\,945 & 490\,049 & 34\,371 & 445\,336 & 116\,706 & 7\,450 & 6\,884 & 610\,747 & 2.82 \\}
 \newcommand{\digiEcalRows}{%
-EB & 61\,200 & 61\,200 & 181.0 & 980.1 & 7\,831.0 & 2\,186.2 & $+177.1$ & $+946.7$ & $-1\,158.6$ & $+722.7$ & 1\,096 \\
-EE & 17\,376 & 16\,497 & 457.0 & 3\,163.8 & 28\,327.7 & 7\,766.3 & $+450.3$ & $+3\,094.3$ & $-4\,491.3$ & $+2\,984.9$ & 331 \\}
+EB & 61\,200 & 61\,200 & 181.0 & 980.1 & 7\,831.0 & 2\,186.2 & $+177.1$ & $+946.7$ & $-1\,158.6$ & $+722.7$ & 1\,837 \\
+EE & 17\,376 & 16\,497 & 457.0 & 3\,163.8 & 28\,327.7 & 7\,766.3 & $+450.3$ & $+3\,094.3$ & $-4\,491.3$ & $+2\,984.9$ & 832 \\}
 \newcommand{\digiHcalRows}{%
 HB & 9\,072 & 8\,632 & 107.1 & 493.2 & 3\,801.2 & 1\,040.8 & $+92.7$ & $+385.6$ & $+333.6$ & $+128.0$ & 1\,932 \\
 HE & 6\,768 & 6\,147 & 502.7 & 3\,314.3 & 34\,456.3 & 9\,387.7 & $+463.8$ & $+3\,031.6$ & $+2\,127.3$ & $+1\,948.5$ & 3\,805 \\
@@ -20,7 +20,8 @@ HF & 1\,728 & 1\,671 & 4\,462 & 63\,751 & 570\,968 & 157\,638 & $+4\,494$ & $+63
 \newcommand{\digiLedgerRows}{%
 pileup collisions & 0 & 63 & 960 \\
 tracker hits offered & 12\,623 & 175\,766 & 2\,052\,945 \\
-deposits in calorimeter cells offered & 58\,651 & 491\,234 & 5\,424\,418 \\\midrule
+deposits in calorimeter cells offered & 58\,651 & 491\,234 & 5\,424\,418 \\
+hits in muon chambers offered & 82 & 220 & 1\,402 \\\midrule
 PXB pixels & 4\,204 & 64\,847 & 66\,454 \\
 PXF pixels & 1\,887 & 29\,055 & 29\,310 \\
 TIB strips & 8\,423 & 85\,953 & 114\,031 \\
@@ -30,15 +31,20 @@ TEC strips & 17\,432 & 190\,407 & 235\,930 \\
 \quad tracker digis & 44\,252 & 491\,089 & 610\,747 \\
 \quad of them linked to the family & 35\,010 & 34\,776 & 34\,371 \\
 \quad of them noise & 9\,242 & 8\,633 & 6\,884 \\\midrule
-EB trigger towers above zero / read in full & 144 / 19 & 353 / 24 & 247 / 27 \\
-EB frames written, of $61\,200$ & 516 & 845 & 1\,096 \\
-EE frames written, of $17\,376$ & 89 & 253 & 331 \\
+EB trigger towers above zero / read in full & 427 / 22 & 734 / 64 & 593 / 58 \\
+EB frames written, of $61\,200$ & 589 & 1\,816 & 1\,837 \\
+EE frames written, of $17\,376$ & 306 & 724 & 832 \\
 ES strips written, of $135\,271$ & 1\,904 & 13\,446 & 24\,680 \\
 HB frames kept, of $9\,072$ & 1\,193 & 1\,492 & 1\,932 \\
 HE frames kept, of $6\,768$ & 1\,585 & 2\,825 & 3\,805 \\
 HF frames (all are written) & 1\,728 & 1\,728 & 1\,728 \\
-\midrule all digis & 51\,267 & 511\,678 & 644\,319 \\
-energy in the written ECAL frames [GeV] & 465 & 990 & 1\,190 \\
+\midrule DT wires with a time & 0 & 1 & 132 \\
+CSC strips read (boards of 16) / wire groups & 64 / 5 & 1\,344 / 71 & 7\,856 / 321 \\
+RPC / GEM strips & 9 / 0 & 12 / 11 & 38 / 165 \\
+\midrule all digis & 51\,635 & 514\,559 & 654\,073 \\
+trigger primitives sent (towers above zero) & 682 & 2\,310 & 2\,099 \\
+\quad their summed $E_T$ [GeV] & 558.5 & 2\,900.5 & 2\,964.0 \\
+energy in the written ECAL frames [GeV] & 494 & 1\,427 & 1\,248 \\
 energy in the kept HB, HE frames [GeV] & 843 & 4\,097 & 8\,348 \\}
 \newcommand{\digiCircleRows}{%
 the family & 36.9 & $+36.6$ & 33.2 & $+30.2$ & 70.1 & $+66.8$ \\
@@ -47,18 +53,20 @@ early crowd, \bx $-12\ldots-1$ & 115.5 & $-18.2$ & 104.0 & $+7.6$ & 219.6 & $-10
 late crowd, \bx $+1\ldots+3$ & 33.5 & $+10.9$ & 28.4 & $+2.0$ & 61.9 & $+12.9$ \\
 \midrule sum & 199.2 & $+42.2$ & 177.1 & $+49.2$ & 376.4 & $+91.4$ \\
 with noise and rounding, every channel & & 45.8 & & 49.0 & & 94.8 \\
-in the frames that are written & & 34.9 & & 48.2 & & 83.1 \\
-channels in the circle / written & \multicolumn{2}{r}{1\,404 / 269} & \multicolumn{2}{r}{286 / 130} & & \\}
+in the frames that are written & & 36.2 & & 48.2 & & 84.4 \\
+channels in the circle / written & \multicolumn{2}{r}{1\,404 / 302} & \multicolumn{2}{r}{286 / 130} & & \\}
 \newcommand{\digiJetRows}{%
 \ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
 \ledgerrow{what the cells of its circle received from the family (chapter 10)}{68.28}{--}{1\,316}{--}
-\ledgerrow{\quad from the family and all sixteen crossings (chapter 10)}{364.35}{--}{1\,579}{$+296.07$}
+\ledgerrow{\quad from the family and all sixteen crossings (chapter 10)}{364.35}{--}{1\,625}{$+296.07$}
 \ledgerrow{read back by the electronics: the family}{66.15}{--}{--}{--}
 \ledgerrow{\quad with the in-time crowd}{87.96}{--}{--}{$+21.81$}
 \ledgerrow{\quad with the early crowd, $\bx=-12\ldots-1$}{77.54}{--}{--}{$-10.42$}
 \ledgerrow{\quad with the late crowd, $\bx=+1\ldots+3$}{90.14}{--}{--}{$+12.60$}
 \ledgerrow{\quad with noise, pedestals and rounding to counts}{93.53}{--}{1\,690}{$+3.39$}
-\ledgerrow{the frames that are written}{82.12}{--}{399}{$-11.41$}}
+\ledgerrow{the frames that are written}{83.35}{--}{432}{$-10.18$}
+\ledgerrow{trigger primitives of the $9\times9$ towers at its axis, alone}{46.5}{--}{--}{--}
+\ledgerrow{\quad with the $960$ collisions of sixteen crossings}{56.0}{--}{--}{$+9.5$}}
 \newcommand{\digiNumbersRows}{%
 pixels written per hit of the family & $2.88$ & -- & $2.52$ \\
 strips written per hit of the family & $2.81$ & -- & $2.32$ \\
@@ -74,12 +82,34 @@ family's share of the tracker digis & $5.6\,\%$ & -- & $5.4\,\%$ \\ \midrule
 ECAL primitive, weight of twelve early crossings & -- & $-1.997$ & $-1.997$ \\
 \quad of three late crossings & -- & $+1.056$ & $+1.056$ \\
 \quad a crowd equal in all sixteen & -- & $0.060$ & $0.059$ \\
-EB frames written, family alone / with crowd & $516$ / $1\,096$ & -- & $156$ / $766$ \\
-EE frames written & $89$ / $331$ & -- & $384$ / $623$ \\
-EB towers read in full & $19$ / $27$ & -- & $4$ / $18$ \\
-empty EB towers that send a primitive & -- & $5\,\%$ & $13\,\%$ \\ \midrule
+EB frames written, family alone / with crowd & $589$ / $1\,837$ & -- & $156$ / $766$ \\
+EE frames written & $306$ / $832$ & -- & $384$ / $623$ \\
+EB towers read in full & $22$ / $58$ & -- & $4$ / $18$ \\
+empty EB towers that send a primitive & -- & $16\,\%$ & $13\,\%$ \\
+ECAL primitives from towers below 0.25\,GeV & $454$, $259$\,GeV & -- & $467$, $280$\,GeV \\
+\quad sent / received in the towers above it & $0.94$ & -- & $0.96$ \\ \midrule
 HB, HE pulse in the slice of interest / the next & -- & $0.64$ / $0.25$ & $0.63$ / $0.27$ \\
 HB, HE frames kept, family alone / with crowd & $2\,778$ / $5\,737$ & $2\,333$ (empty) & $4\,459$ / $7\,075$ \\
-all digis, family alone / with crowd & $51\,267$ / $644\,319$ & -- & $44\,172$ / $475\,110$ \\}
+HB, HE primitive, a pulse of $\bx=-1$ / $-2$ & -- & $-0.08$ / $-0.09$ & set to zero \\
+trigger primitives sent, family alone / with crowd & $682$ / $2\,099$ & -- & $620$ / $1\,715$ \\
+\quad in the $9\times9$ towers of the jet [GeV] & $46.5$ / $56.0$ & -- & $51.5$ / $60.0$ \\ \midrule
+muon digis, family with crowd & $8\,512$ & -- & $7\,611$ \\
+\quad CSC strips with a pulse & $1\,506$ & -- & $1\,655$ \\
+all digis, family alone / with crowd & $51\,635$ / $654\,073$ & -- & $44\,172$ / $475\,110$ \\}
+\newcommand{\digiTpRows}{%
+ECAL barrel (EB) & 2\,448 & 427 & 284.5 & 9.0 & 593 & 462.0 & 10.5 & 368 & 215.0 & 428 & 292.0 \\
+ECAL endcap (EE) & 1\,584 & 97 & 68.5 & 9.0 & 145 & 122.0 & 10.0 & 131 & 113.5 & 167 & 136.5 \\
+HCAL barrel (HB) & 2\,304 & 74 & 56.5 & 3.5 & 228 & 218.5 & 8.0 & 69 & 35.5 & 190 & 155.0 \\
+HCAL endcap (HE) & 1\,728 & 34 & 31.5 & 4.5 & 365 & 276.5 & 4.0 & 12 & 24.0 & 225 & 156.0 \\
+forward (HF) & 792 & 50 & 117.5 & 29.5 & 768 & 1\,885.0 & 31.5 & 40 & 148.5 & 705 & 1\,064.5 \\
+\midrule
+all & 8\,856 & 682 & 558.5 & 29.5 & 2\,099 & 2\,964.0 & 31.5 & 620 & 536.5 & 1\,715 & 1\,804.0 \\}
+\newcommand{\digiMuonRows}{%
+DT, a wire and a drift time & 209 & 0 & 1 & 103 & 28 & -- & 132 & 24 \\
+CSC, a strip with 8 samples & 938 & 15 & 206 & 1\,001 & 284 & 6\,350 & 7\,856 & 7\,216 \\
+CSC, a wire group with a time bin & 789 & 5 & 66 & 179 & 71 & -- & 321 & 263 \\
+RPC, a strip and a crossing & 35 & 0 & 5 & 24 & 2 & 7 & 38 & 7 \\
+GEM, a strip and a crossing & 220 & 0 & 11 & 104 & 50 & -- & 165 & 101 \\
+\midrule all & 1\,402 & & & & & & 8\,512 & 7\,611 \\}
 \newcommand{\digiChainHits}{2\,052\,945 tracker hits\\5\,424\,418 cell deposits}
-\newcommand{\digiChainDigis}{610\,747 pixels and strips\\1\,427 crystals, 5\,737 tiles}
+\newcommand{\digiChainDigis}{610\,747 pixels and strips\\2\,669 crystals, 5\,737 tiles}

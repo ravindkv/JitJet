@@ -1,5 +1,38 @@
 
 --------------------------------------------
+2026-12-03| P44_MoreCommentsOnCh11DIGI
+--------------------------------------------
+A few more comments for DIGI chapter:
+
+(1) Split the table "The hits and their digital avatar ..." in to three and show those
+tables in the end of respective sub-sections.
+
+(2) Since this is the "DIGI" chapter, we should show bits "0" and "1" at some places to
+feel the digis. Maybe be can convert the corresponding metric in the respective n-bits 
+binary at appropriate places. Also show few bits in the film.
+
+(3) In general, enlarge the caption of each figure in the theory section "Let us dive  ..."
+a bit where we also explain what is happnening in those figures.
+
+(4) The "digi of a crystal is a frame ...". Show a schematic diagram of one such frame.
+
+(5) Show schematic diagram of the gain 12, 6, 1 (IIRC, they cover different pT ranges) 
+
+(6) Though we have less muons, show the DIGI making steps from muon detectors as well
+
+(7) In this chapter, have one section where we prepare trigger primitives for signal+pileup 
+from calorimeters and say that the trigger primitives are passed to the L1T in the next 
+chapter which says yes are no. We can show the eta-phi plot of the trigger primitives (the 
+hits and corresponding digital avatar) . In the film also, we can briefly mention in the 
+begining of the video where we show the L1T. We can have few more pages if the budget goes
+up. 
+
+(8) In the video "MeV" is spelled as "Mev", spell it "Yam..E..V"
+
+(9) Also carefully recheck all numbers in this chapter and fix any bug or pitfalls 
+
+
+--------------------------------------------
 2026-12-02| P43_GeneralCommentsOnCh11DIGI
 --------------------------------------------
 A few comments below for DIGI chapter:

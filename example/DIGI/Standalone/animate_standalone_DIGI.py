@@ -68,6 +68,7 @@ COL = {"signal": "#ff5555", "intime": "#6699ff", "early": "#cccc33", "late": "#f
 SCENE_NAMES = {1: "recap", 2: "p5", 3: "pixel", 4: "strip", 5: "crystal", 6: "filter", 7: "tile", 8: "avatar", 9: "clock"}
 # a word of electronics, said once, when the narration first uses it
 WORDS = {"p5_frontend": ("front end", "the first electronics, on the detector itself"),
+         "p5_primitive": ("trigger primitive", "8 bits per calorimeter tower and bunch crossing, sent to the level-1 trigger"),
          "p5_fed": ("FED", "front-end driver: the board behind the wall that collects a piece of the detector"),
          "pixel_module": ("readout chip", "one cell per pixel: amplifier, threshold, memory"),
          "pixel_count": ("threshold", "the cut a channel must pass to be written"),
@@ -147,6 +148,20 @@ def counter(fig, x, y, value, label, color=TXT):
 def ease(u):
     u = min(max(u, 0.0), 1.0)
     return u * u * (3 - 2 * u)
+
+
+def bitline(fig, x, y, label, groups, note="", fs=13, alpha=1.0):
+    """A number as the bits that travel: a label, then one boxed group of bits per field (the first field of two in
+    red: the gain of a crystal, the range of a QIE code), then a note."""
+    fig.text(x, y, label, fontsize=fs - 1.5, color=TXT, va="center", alpha=alpha)
+    xb = x + 0.0088 * (fs / 13) * (len(label) + 1.5)
+    for j, g in enumerate(groups):
+        head = len(groups) > 1 and j == 0
+        fig.text(xb, y, g, fontsize=fs, color="#ff8888" if head else COL["gold"], va="center", family="monospace", weight="bold", alpha=alpha,
+                 bbox=dict(boxstyle="square,pad=0.22", facecolor="#1a2030", edgecolor="#ff8888" if head else COL["gold"], lw=0.8, alpha=alpha))
+        xb += 0.0102 * (fs / 13) * (len(g) + 1.6)
+    if note:
+        fig.text(xb + 0.004, y, note, fontsize=fs - 3, color=TXT2, va="center", alpha=alpha)
 
 
 class Scene:
@@ -256,7 +271,7 @@ class P5Scene(Scene):
     S, X0, Y0 = 0.225, -1.72, -0.78                                # the drawing of chapter/tikz/digi_p5.tex, in screen units
 
     def __init__(self, W):
-        super().__init__(W, [("cavern", 0, 1, 8.0), ("frontend", 0, 1, 11.0), ("fed", 0, 1, 10.0), ("surface", 0, 1, 10.0)])
+        super().__init__(W, [("cavern", 0, 1, 8.0), ("frontend", 0, 1, 11.0), ("primitive", 0, 1, 12.0), ("fed", 0, 1, 10.0), ("surface", 0, 1, 10.0)])
 
     def xy(self, x, y):
         return self.X0 + self.S * x, self.Y0 + self.S * y
@@ -276,9 +291,10 @@ class P5Scene(Scene):
 
     def render(self, fig, key, u):
         ax = stage(fig)
-        i = self.order(key)
+        i = {"cavern": 0, "frontend": 1, "primitive": 1, "fed": 2, "surface": 3}[key]
         cap = {"cavern": "Point 5 of the LHC, Cessy: the detector stands in a cavern about 100 m underground (schematic, not to scale)",
                "frontend": "on the detector, charge becomes numbers that wait in a memory; the level-1 trigger has 4 microseconds to say yes",
+               "primitive": "at every crossing each calorimeter tower sends 8 bits to the level-1 trigger: the trigger primitives, prepared at this stop",
                "fed": "on a yes the numbers cross 7 m of concrete on optical fibres; the front-end drivers (FEDs) write the raw data",
                "surface": "up the shaft: event builder, high-level trigger, then the computing centre of CERN"}[key]
         chrome(fig, self.number, self.title, cap, key)
@@ -337,6 +353,25 @@ class P5Scene(Scene):
             fig.text(0.765, 0.765 - 0.105 * j, b, fontsize=10, color=TXT2)
         if key == "surface" and u > 0.5:
             fig.text(0.765, 0.24, "the DIGI step of the simulation:\nfrom the sensor to the FED", fontsize=12, color=COL["gold"], va="top")
+        if key == "primitive":
+            tp, ex = self.W.M["tp"], self.W.M["examples"]["tp_ecal"]
+            g = ease(u * 2.2)
+            a, b = self.xy(6.3, 4.05)
+            ax.add_patch(plt.Rectangle((a, b), self.S * 2.3, self.S * 1.38, facecolor="#1a2030", edgecolor="#ffaa44", lw=1.2, zorder=9, alpha=g))
+            ax.text(*self.xy(7.45, 5.23), "one tower, one crossing: 8 bits", color=TXT, fontsize=9, ha="center", va="center", zorder=10, alpha=g)
+            nb = int(round(8 * ease((u - 0.15) / 0.35)))
+            ax.text(*self.xy(7.45, 4.82), ex["bits"][:nb].ljust(8, "·"), color="#ffaa44", fontsize=19, ha="center", va="center", zorder=10, family="monospace", weight="bold", alpha=g)
+            if u > 0.5:
+                ax.text(*self.xy(7.45, 4.38), f"= {ex['count']} × 0.5 GeV = {ex['et']:.1f} GeV", color=TXT, fontsize=9.5, ha="center", va="center", zorder=10)
+                ax.text(*self.xy(7.45, 4.17), "the hottest ECAL tower of our jet", color=TXT2, fontsize=8, ha="center", va="center", zorder=10)
+            ax.annotate("", self.xy(9.72, 2.6), self.xy(8.3, 4.05), arrowprops=dict(arrowstyle="->", color="#ffaa44", lw=1.6), zorder=10)
+            fig.text(0.765, 0.50, f"{tp['all']['towers']:,} trigger towers", fontsize=13, color="#ffaa44", weight="bold")
+            fig.text(0.765, 0.465, "8 bits each, 40 million times a second", fontsize=10, color=TXT2)
+            if u > 0.55:
+                fig.text(0.765, 0.40, f"our crossing: {tp['all']['n']:,} towers above zero", fontsize=11, color=TXT)
+                fig.text(0.765, 0.365, f"{tp['all']['sum']:,.0f} GeV of transverse energy", fontsize=10, color=TXT2)
+            if u > 0.75:
+                fig.text(0.765, 0.29, "on these bits the trigger says\nyes or no: the next stop", fontsize=12, color=COL["gold"], va="top")
 
 
 def card(fig, x, y, lines, title=None):
@@ -421,7 +456,7 @@ class PixelScene(Scene):
         cap = {"module": "the pixels apply their cut on the detector itself, in the chip under the sensor",
                "track": "a cut through half a millimetre of the sensor: one electron-hole pair for every 3.61 eV the particle loses",
                "drift": "the electrons drift to the pixels, pushed sideways by the magnetic field: the Lorentz angle",
-               "count": "a pixel above 1600 electrons is written, with an 8-bit count"}[key]
+               "count": "a pixel above 1600 electrons is written, with an 8-bit count: eight zeros and ones leave the chip"}[key]
         chrome(fig, self.number, self.title, cap, key)
         if key == "module":
             self.module(fig, ax, u)
@@ -453,11 +488,13 @@ class PixelScene(Scene):
             cols = [COL["gold"] if s >= 1600 else "#666666" for s in share]
             a.bar(np.arange(1, 6), show, color=cols, width=0.7)
             a.axhline(1600, color=COL["signal"], lw=1.5); a.text(5.45, 1900, "threshold 1600 e", color=COL["signal"], fontsize=9, ha="right")
-            a.set_ylim(0, max(share) * 1.3); a.set_xticks(range(1, 6)); a.set_xticklabels([f"pixel {j}" for j in range(1, 6)], color=TXT2, fontsize=8.5)
+            a.set_ylim(0, max(share) * 1.42); a.set_xticks(range(1, 6)); a.set_xticklabels([f"pixel {j}" for j in range(1, 6)], color=TXT2, fontsize=8.5)
             if u > 0.55:
                 for j, s in enumerate(share):
                     if s >= 1600:
                         a.text(j + 1, s + max(share) * 0.04, f"count {int(rel.pixel_adc(s))}", color=TXT, fontsize=11, ha="center", weight="bold")
+                        if u > 0.7:
+                            a.text(j + 1, s + max(share) * 0.16, av.bits(int(rel.pixel_adc(s)), 8), color=COL["gold"], fontsize=10, ha="center", family="monospace", weight="bold")
             t = self.W.S["tracker"]
             counter(fig, 0.60, 0.07, f"{t['pixels']['link']['signal']:,}", f"pixels written for the {t['pixels']['in_window_by']['signal']:,} pixel hits of the family", COL["gold"])
 
@@ -608,6 +645,10 @@ class CrystalScene(Scene):
             if g > 0.9:
                 for k_ in range(10):
                     a.text(ts[k_], yy[k_] + 0.07 * pk, str(int(adc[k_])), color=TXT, fontsize=10.5, ha="center", weight="bold")
+            if u > 0.62:
+                pk6 = int(adc[rel.ECAL_SOI])
+                bitline(fig, 0.04, 0.125, f"sample 6 on the fibre: {pk6} =", ["01", av.bits(pk6, 12)], fs=12.5)
+                fig.text(0.04, 0.08, "2 bits for the gain (01: the finest of three), 12 for the count: 140 bits a frame", color=TXT2, fontsize=10)
 
 
 # ---------------------------------------------------------------------------------------------------- 6 the filter
@@ -737,7 +778,7 @@ class TileScene(Scene):
         dk = self.dark[int(u * 39) % 40]
         ax.scatter(px[dk], py[dk], s=8, color="#ff6644", marker="s", lw=0, zorder=3)
         ax.text(x0, y0 + sz + 0.06, f"SiPM of an {nm} channel of our jet (1600 of its 27 370 cells drawn)", color=TXT2, fontsize=10)
-        ax.text(x0, y0 - 0.07, f"yellow: {pe_sig} cells fired by light in one slice   red: dark counts, {r['dark_pe_per_slice']:.1f} per slice", color=TXT2, fontsize=10)
+        ax.text(x0, y0 - 0.04, f"yellow: {pe_sig} cells fired by light in one slice\nred: dark counts, {r['dark_pe_per_slice']:.1f} per slice", color=TXT2, fontsize=10, va="top")
         fig.text(0.42, 0.80, f"{F['e_in']['signal']:.1f} GeV of shower energy × 40 = {F['e_in']['signal'] * 40:.0f} photoelectrons", color=COL["gold"], fontsize=13, weight="bold")
         if i >= 1:
             a = panel(fig, [0.44, 0.44 if i == 2 else 0.17, 0.52, 0.30 if i == 2 else 0.56], "time after the slice of interest opens [ns]", "", "the pulse of a tile")
@@ -759,6 +800,10 @@ class TileScene(Scene):
                 for k_, c in enumerate(codes):
                     b.text(k_ + 1, c + codes.max() * 0.05, str(int(c)), color=TXT, fontsize=10, ha="center")
                 fig.text(0.42, 0.86, f"two slices → {F['e_read']:.2f} GeV read back", color=COL["hcal"], fontsize=13, weight="bold")
+            if u > 0.6:
+                c6 = int(codes[rel.HCAL_SOI])
+                b.text(0.02, 0.80, f"slice 6:  {c6} = {av.bits(c6 >> 6, 2)} {av.bits(c6 & 63, 6)}", transform=b.transAxes, color=COL["gold"], fontsize=11.5, family="monospace", weight="bold")
+                b.text(0.02, 0.58, f"range {c6 >> 6}, step {c6 & 63}", transform=b.transAxes, color=TXT2, fontsize=9.5)
 
 
 # ---------------------------------------------------------------------------------------------------- 8 the avatar
@@ -788,7 +833,13 @@ class AvatarScene(Scene):
             ax.tick_params(labelsize=7.5)
             ax.xaxis.label.set_fontsize(9); ax.yaxis.label.set_fontsize(9)
             if alpha > 0.05 or c == 0:
-                fig.text(0.05 + 0.32 * c, 0.105, self.ROW[key][1 if c == 0 else 2], fontsize=9.5, color=COL["gold"] if c else TXT2)
+                fig.text(0.05 + 0.32 * c, 0.105 if key != "tile" else 0.165, self.ROW[key][1 if c == 0 else 2], fontsize=9.5, color=COL["gold"] if c else TXT2)
+        gb = ease((u - 0.42) / 0.15)
+        if gb > 0.02:
+            lab = {"pixel": "on the fibre, 8 bits a pixel:", "crystal": "on the fibre, gain + count:", "tile": "on the fibre, range + step:"}[key]
+            fig.text(0.05, 0.072 if key != "tile" else 0.115, lab, fontsize=10.5, color=TXT, va="center", alpha=gb)
+            for j, e in enumerate(A["bits"][key]):
+                bitline(fig, 0.27 + 0.235 * j, 0.072 if key != "tile" else 0.115, f"{e['value']} =", [g_[0] for g_ in e["groups"]], fs=11.5, alpha=gb)
 
 
 # ---------------------------------------------------------------------------------------------------- 9 the clock
@@ -856,6 +907,9 @@ def narration(W) -> Dict[str, str]:
         "p5_cavern": "First: where does this happen? CMS stands in a cavern, one hundred metres under the village of Cessy, at Point 5 of the Large Hadron Collider.",
         "p5_frontend": "The first electronics sit on the detector itself, right next to the sensors. They are called the front end. They turn charge into numbers, forty million times a second, "
                        "and keep them in a memory. Meanwhile the calorimeters send a rough sum to the level one trigger, which has a few microseconds to say yes or no.",
+        "p5_primitive": f"That rough sum has a name: the trigger primitives. At every crossing, every tower of the calorimeters sends eight bits: its transverse energy, in steps of half a GeV. "
+                        f"Here is the hottest tower of our jet: zero, zero, zero, one. Zero, one, zero, one. That is twenty-one: ten and a half GeV. "
+                        f"We prepare these bits at this stop. The next stop decides on them, and on nothing else.",
         "p5_fed": "On a yes, the numbers of that crossing leave on optical fibres, through seven metres of concrete, to the service cavern. "
                   "There, several hundred boards called front-end drivers, or FEDs, collect them. What a FED writes is the raw data.",
         "p5_surface": "The raw data go up the shaft to the surface, to the high-level trigger, and from there to the computing centre of CERN. "
@@ -866,7 +920,7 @@ def narration(W) -> Dict[str, str]:
                        f"For every three point six electron volts it loses, it frees one electron and one hole: about {K(Q['pixel']['q_perp'])} pairs.",
         "pixel_drift": "The electric field pulls the electrons to the pixels. The magnetic field pushes them sideways on the way, by the Lorentz angle, "
                        "so the charge is shared by neighbouring pixels.",
-        "pixel_count": f"A pixel that collects more than sixteen hundred electrons is written, as an address and an eight-bit count: a whole number from zero to two hundred and fifty-five. "
+        "pixel_count": f"A pixel that collects more than sixteen hundred electrons is written, as an address and an eight-bit count: a whole number from zero to two hundred and fifty-five, which leaves the chip as eight zeros and ones. "
                        f"The family alone gives {K(ts['pixels']['link']['signal'])} of them. And the pixels listen for one bunch crossing only.",
         "strip_module": "The strip tracker is the same silicon, cut into long strips. This module has seven hundred and sixty-eight of them, twelve centimetres long, read by six chips at one end. "
                         "A long strip is a large capacitor, and that means noise. The cure is patience: an amplifier that averages for a longer time.",
@@ -880,6 +934,7 @@ def narration(W) -> Dict[str, str]:
         "crystal_samples": "The pulse rises in fifty nanoseconds and falls slowly. The clock takes ten samples of it, twenty-five nanoseconds apart, with the peak in the sixth.",
         "crystal_counts": f"Each sample is rounded to a count of thirty-four MeV, on a pedestal of two hundred counts. The pedestal is simply the reading of an empty channel, "
                           f"set above zero so that the noise can swing below it. These ten numbers are the digi of the crystal. "
+                          f"On the fibre each of them is fourteen bits: two for the gain, twelve for the count. "
                           f"Read back, they say {F['e_read']:.1f} GeV.",
         "filter_train": f"But a pulse lasts longer than ten crossings. So every crystal carries the crossings before ours. The barrel received {K(sum(eb['e_in'].values()))} GeV in all, "
                         f"and only {eb['e_in']['signal']:.0f} of them from the family.",
@@ -894,10 +949,11 @@ def narration(W) -> Dict[str, str]:
                      f"Heat fires cells too: these dark counts are the noise of the calorimeter.",
         "tile_slices": "The light of a tile takes fifty nanoseconds to arrive. The electronics integrate it in slices of twenty-five. "
                        "Two thirds fall in the slice of our crossing, a quarter in the next.",
-        "tile_code": "Each slice is written as an eight-bit code, with small steps for small charges and large steps for large ones, like a number written with an exponent. "
-                     "Ten codes are the digi of the tile.",
+        "tile_code": "Each slice is written as an eight-bit code, with small steps for small charges and large steps for large ones, like a number written with an exponent: "
+                     "two bits for the range, six for the step. Ten codes are the digi of the tile.",
         "avatar_pixel": f"Now put the hits and their avatar side by side. A square millimetre of the first pixel layer, inside our jet. On the left, {n['pixel_hits']} particles of the family, "
-                        f"and the energy each one lost. In the middle, what is written: {n['pixel_digis_signal']} pixels, each with a whole number. On the right, the same with the crowd.",
+                        f"and the energy each one lost. In the middle, what is written: {n['pixel_digis_signal']} pixels, each with a whole number. On the right, the same with the crowd. "
+                        f"And below, three of the numbers as they travel: bits.",
         "avatar_crystal": f"Eighty-one crystals at the edge of our jet. The family left a little energy in almost every one. Only {n['crystal_written_signal']} are written, "
                           f"and they hold {n['crystal_gev_written_signal']:.1f} of its {n['crystal_gev']:.1f} GeV. Every number sits on the pedestal of two hundred.",
         "avatar_tile": f"And the tiles behind them, tower by tower and depth by depth. The shower becomes {n['tile_kept_signal']} frames. "
@@ -910,7 +966,8 @@ def narration(W) -> Dict[str, str]:
         "clock_alone": f"And this is the event as the detector writes it. The family alone: {K(S['totals']['digis'])} digis, "
                        f"and {K(ts['total']['noise'])} of them are strips that nobody crossed.",
         "clock_event": f"With its crowd: {K(M['totals']['digis'])} digis. In the tracker the family owns {100 * T['signal_share']:.0f} percent of them.",
-        "outro": "Energy has become numbers. Nothing in them says whose they are. The next stop reads these numbers in a hurry: the first checkpoint.",
+        "outro": "Energy has become numbers, and the numbers are bits. Nothing in them says whose they are. "
+                 "The trigger primitives have gone ahead. The next stop reads them in a hurry: the first checkpoint.",
     }
     return lines
 
@@ -925,7 +982,7 @@ def draw(fig, sc, k, t):
         _LAST[id(fig)] = key
 
 
-STILLS = [(1, "numbers", 1.0), (2, "surface", 1.0), (3, "module", 1.0), (4, "window", 1.0), (5, "counts", 1.0), (6, "weights", 1.0), (7, "code", 1.0), (8, "crystal", 1.0),
+STILLS = [(1, "numbers", 1.0), (2, "primitive", 1.0), (3, "count", 1.0), (4, "window", 1.0), (5, "counts", 1.0), (6, "weights", 1.0), (7, "code", 1.0), (8, "crystal", 1.0),
           (9, "read", 1.0), (9, "event", 1.0)]
 
 

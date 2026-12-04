@@ -60,7 +60,9 @@ SPOKEN = {"JitJet": "Jit Jet",          # "JitJet" comes out as "J-I-T Jet"
           "Geant4": "Jee-antt-four",
           "Geant 4": "Jee-antt-four",
           "Ampere": "Am-pee-ar", "ampere": "am-pee-ar",   # not "am-pair"
-          "looper": "loo-per", "Looper": "Loo-per"}        # not "lopper"
+          "looper": "loo-per", "Looper": "Loo-per",        # not "lopper"
+          # the units of energy are spelled, letter by letter: "MeV" comes out as the word "mev", "keV" as "kev"
+          "MeV": "M E V", "keV": "kay E V"}
 # Patterns. A lone "4" or "four" is swallowed to an unstressed "for" by the voices; "fore" is the same sound and is
 # never swallowed ("fourteen", "forty", "0.4" and "ak4" are left alone). Large numbers are written short in the
 # script, 13K and 1.4M, so that the subtitle stays short, and spoken as thousand and million.

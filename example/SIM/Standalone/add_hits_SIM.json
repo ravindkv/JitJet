@@ -916,25 +916,29 @@
    "origin": "signal",
    "pt": 68.27624469900988,
    "scalar": 68.98957601592073,
-   "cells": 1316
+   "cells": 1316,
+   "cells_cum": 1316
   },
   {
    "origin": "intime",
    "pt": 92.21032776631083,
    "scalar": 24.513892613166874,
-   "cells": 1485
+   "cells": 1485,
+   "cells_cum": 1570
   },
   {
    "origin": "early",
    "pt": 304.09143311688075,
    "scalar": 216.43327687981133,
-   "cells": 1611
+   "cells": 1611,
+   "cells_cum": 1622
   },
   {
    "origin": "late",
    "pt": 364.3473698637642,
    "scalar": 61.36863942788211,
-   "cells": 1579
+   "cells": 1579,
+   "cells_cum": 1625
   }
  ],
  "stages": [

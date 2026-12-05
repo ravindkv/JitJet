@@ -1,5 +1,48 @@
 
 --------------------------------------------
+2026-12-04| P46_RefactorCh12L1TAddedCh13FED
+--------------------------------------------
+
+I am thinking of keeping a separate chapter for FED so that the L1T is pure decision 
+making chapter (as we know) and FED would assemble the digi with zero suppression. In 
+the FED, we can also cover the DIGI2RAW part that is passed/used at HLT:
+Ch11 DIGI: hits to digi making (as it stands now) -> minimal loss in energy from the event
+Ch12 L1T: decision making -> no loss in energy
+Ch13 FED: assembler -> loss in energy
+Ch14 HLT: decision making -> no loss in energy
+
+what do you say?
+
+--------------------------------------------
+2026-12-04| P45_RefactoredCh11DIGI
+--------------------------------------------
+For a more natural flow, I am thinking of major refactor of the 
+chapter/chapter_11_DIGI.tex where in the
+refactored  version, we will cover just the digitisation part. The trigger primitive part
+and FED storage can be moved to the next chapter which is on the L1Trigger. In the next 
+chapter, once  the L1T accepts the event, the FED can apply zerro suppression and then the
+event will be passed to the HLT.
+
+In the current version, we are covering the FED assuming the L1T already said "yes" and
+then going to describe the L1T next. We can also think of "U-turn" at L1T in our journey.
+However, the refactoring looks a better choice. What is your take?
+
+Followups (1):
++ Let us refactor chapter 11 following your suggestions on zero suppression (from Pixels 
+stays in chapter 11, Strips, ECAL, HCAL moves in 12)
++ I have refactored the corresponding chapters from CMSSW (example/DIGI/CMSSW/README.md)
++ Let us also complete the next chapter (L1T) so that we can keep the moved part in L1T.
+Offcourse, the L1T will also follow the Constitution.md. The corresponding updated CMSSW 
+chapter lives in the example/L1T/CMSSW/README.md
+
+Followups (2):
++ Update the smpost/SMPost.md for DIGI chapter for now
++ Create a smpost/thumbnail
++ In the film example/DIGI/Standalone/animate_standalone_DIGI.mp4, also briefly show the 
+digitization process from the muon sub detectors
+
+
+--------------------------------------------
 2026-12-03| P44_MoreCommentsOnCh11DIGI
 --------------------------------------------
 A few more comments for DIGI chapter:

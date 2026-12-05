@@ -9,22 +9,23 @@ the algorithm of the release with the parameters of release_DIGI.py:
   pixels   charge = energy loss / 3.61 eV, drifted with the Lorentz angle and diffusion, shared among pixels of
            100 x 150 um2; accepted within +-12.5 ns; noise, smeared threshold, 8-bit count.
   strips   the same charge, shared among strips and their neighbours (cross-talk), weighted with the APV25 pulse in
-           deconvolution mode at the arrival time; noise on every strip; zero suppression of the FED (5 and 2 sigma).
+           deconvolution mode at the arrival time; noise on every strip. No cut: the chips hold every strip.
   ECAL     photoelectrons (Poisson), the light a crystal still gives, the pulse sampled ten times 25 ns apart with
-           the peak in sample 6, correlated noise, pedestal, 12 bits and three gains; trigger primitives per tower;
-           selective readout (full readout of the towers the primitives flag, zero suppression elsewhere).
-           Preshower: three samples, a threshold on the second.
+           the peak in sample 6, correlated noise, pedestal, 12 bits and three gains: a frame for every crystal.
+           Preshower: three samples.
   HCAL     HB, HE: photoelectrons in a SiPM (Poisson, dark counts, cross-talk), the pulse of shape 206 integrated in
-           ten slices of 25 ns, the non-linear 8-bit code of the QIE11, zero suppression on the slice of interest.
-           HF: photomultipliers, three slices, QIE10, no suppression.
+           ten slices of 25 ns, the non-linear 8-bit code of the QIE11: a frame for every channel.
+           HF: photomultipliers, three slices, QIE10.
 
   muons    DT: the drift time to the wire as a TDC count; CSC: the charge induced on the cathode strips, eight
            samples 50 ns apart on 12 bits, read board by board, and the time bin of each wire group; RPC and GEM: a
            strip and a bunch crossing. Short ports on ideal chambers (the family leaves 82 hits there, the crowd 1320).
-  trigger  the message of the calorimeters to the first checkpoint of chapter 12: one transverse energy per trigger
-           tower on 8 bits of 0.5 GeV. ECAL: the five weights on every strip of five crystals, negative set to zero,
-           a peak finder, the sum of five strips. HB, HE: the depths of a tower added, the slice of our crossing
-           minus 120/256 of the slice before. HF: two slices of the long and short fibres.
+
+The script stops where the front ends stop: every channel has its numbers and they wait in a memory for the answer
+of the first checkpoint. Only the pixels have already cut, in their readout chip. The message of the calorimeters to
+the checkpoint (the trigger primitives), its answer, and what the electronics behind the wall then write (the rule
+of the strip FED, the selective readout of the crystals, the zero suppression of the tiles) are chapter 12:
+../../L1T/Standalone/standalone_L1T.py reads the file this script writes.
 
 The HO is not digitised.
 
@@ -42,7 +43,7 @@ read back of each.
   python3 standalone_DIGI.py -v                 # learning mode: narrates every digitiser with the numbers of the event
   python3 standalone_DIGI.py -vv                # ... and prints the frames of the hottest channels of our jet
 
-Output: ../digis_<sample>.npz (every digi) and standalone_DIGI_<sample>.json (every number), with <sample> = signal,
+Output: ../digis_<sample>.npz (what the front ends hold) and standalone_DIGI_<sample>.json (every number), with <sample> = signal,
 intime or mixed; the log with --log. A run with --bx, --no-noise, --no-ageing or another --seed adds a suffix to
 <sample>, so that it never overwrites the files of the record.
 Dependencies: numpy; ../../SIM/Standalone/standalone_SIM.py for the cell codes.
@@ -304,22 +305,21 @@ def strip_rows(T, m, name, d, rng):
     return dict(lay=lay, pitch=pitch, thick=thick, row=row, u0=u0, k=k, scale=scale, tu=tu, side=(z > 0).astype(np.int64), soft=soft)
 
 
-def fed_zero_suppression(keys, a, sigma):
-    """FED algorithm 4: a strip is written if it is above 5 sigma, or above 2 sigma with a neighbour above 2 sigma."""
-    left = np.zeros(len(a)); right = np.zeros(len(a))
-    if len(a) > 1:
-        adj = keys[1:] == keys[:-1] + 1
-        left[1:][adj] = a[:-1][adj]
-        right[:-1][adj] = a[1:][adj]
-    lo, hi = rel.STRIP_LOW * sigma, rel.STRIP_HIGH * sigma
-    return (a >= hi) | ((a >= lo) & ((left >= lo) | (right >= lo)))
+def clear_strips(a, sigma):
+    """Not a cut of the detector: the strips that stand five times above their noise, the ones a display shows.
+    What is written is decided behind the wall, by the FED, after the first checkpoint has said yes (chapter 12)."""
+    return a >= rel.STRIP_HIGH * sigma
 
 
 def digitise_strips(T, rng, noise=True, say=None):
+    """The strips as the APV25 chips hold them in their pipelines: for every strip that received charge the height of
+    its deconvoluted pulse, noise included, in the counts the FED will measure (247 electrons each). Nothing is cut
+    here. Of the nine million strips nobody crossed, only those above twice their noise are kept in the file, since
+    no rule of the FED can write the others."""
     det = T["det"]
     res = {}
-    out = dict(key=[], adc=[], link=[], hit=[])
-    noise_out = {}
+    out = dict(key=[], amp=[], link=[], hit=[], det=[], ebx=[], lbx=[])
+    cand = {}
     for name, d in (("TIB", sim.TIB), ("TID", sim.TID), ("TOB", sim.TOB), ("TEC", sim.TEC)):
         m0 = np.flatnonzero(det == d)
         rr = np.sqrt(T["x"][m0].astype(float) ** 2 + T["y"][m0].astype(float) ** 2 + T["z"][m0].astype(float) ** 2)
@@ -353,40 +353,38 @@ def digitise_strips(T, rng, noise=True, say=None):
         hit = hit2[first]
         sigma = (rel.STRIP_NOISE_E[0] + rel.STRIP_NOISE_E[1] * rel.STRIP_LENGTH[name]) / rel.STRIP_E_PER_ADC
         a = Qs.sum(axis=1) + (sigma * rng.standard_normal(len(uk2)) if noise else 0.0)
-        keep = fed_zero_suppression(uk2, a, sigma)
         link = np.argmax(np.abs(Qs), axis=1)
-        nlink = np.bincount(link[keep], minlength=4)
-        adc = rel.strip_adc(a)
-        # clusters of the family: runs of adjacent written strips
-        ks = uk2[keep & (link == O_SIG)]
-        ncl = int(1 + (np.diff(ks) != 1).sum()) if len(ks) else 0
-        # strips nobody crossed: pure noise through the same zero suppression, 128 strips of one APV at a time
+        clear = clear_strips(a, sigma)
+        nclear = np.bincount(link[clear], minlength=4)
+        # strips nobody crossed: pure noise, 128 strips of one APV at a time; those above twice the noise are kept
         nfree = max(rel.STRIP_N[name] - len(uk2), 0)
-        n_noise, noise_adc = 0, np.zeros(0, np.int32)
+        c_blk, c_pos, c_amp = np.zeros(0, np.int32), np.zeros(0, np.uint8), np.zeros(0, np.float32)
+        n_two, n_five = 0, 0
         if noise:
             nb = nfree // 128
             z = sigma * rng.standard_normal((nb, 128)).astype(np.float32)
-            lo, hi = rel.STRIP_LOW * sigma, rel.STRIP_HIGH * sigma
-            ab = z >= lo
-            nei = np.zeros_like(ab); nei[:, 1:] |= ab[:, :-1]; nei[:, :-1] |= ab[:, 1:]
-            kn = (z >= hi) | (ab & nei)
-            n_noise = int(kn.sum())
-            noise_adc = rel.strip_adc(z[kn])
+            ab = z >= rel.STRIP_LOW * sigma
+            bi, pi = np.nonzero(ab)
+            c_blk, c_pos, c_amp = bi.astype(np.int32), pi.astype(np.uint8), z[ab]
+            n_two, n_five = int(ab.sum()), int((z >= rel.STRIP_HIGH * sigma).sum())
         sig_hits = int((T["origin"][m] == O_SIG).sum())
-        lk = keep & (link == O_SIG)
+        lk = link == O_SIG
         res[name] = dict(offered={o: int(offered[i]) for i, o in enumerate(ORIGINS)}, offered_all=int(len(m0)),
                          in_window={o: int((T["origin"][m] == i).sum()) for i, o in enumerate(ORIGINS)}, in_window_all=int(n),
-                         digis=int(keep.sum()) + n_noise, link={o: int(nlink[i]) for i, o in enumerate(ORIGINS)}, noise=n_noise,
-                         strips=rel.STRIP_N[name], sigma_adc=float(sigma), soft_hits=int(g["soft"].sum()), per_hit_signal=float(nlink[O_SIG] / max(sig_hits, 1)),
-                         clusters_signal=ncl, cluster_width_signal=float(lk.sum() / max(ncl, 1)),
-                         adc_median_signal=float(np.median(adc[lk])) if lk.any() else 0.0,
-                         adc_median_noise=float(np.median(noise_adc)) if n_noise else 0.0, adc_max_noise=int(noise_adc.max()) if n_noise else 0,
-                         saturated_signal=int((adc[lk] >= 254).sum()),
-                         early_by_bx=early_late_by_bx(Qc, keep & (link == O_EARLY)), late_by_bx=early_late_by_bx(Qc, keep & (link == O_LATE), early=False))
-        out["key"].append(uk2[keep]); out["adc"].append(adc[keep]); out["link"].append(link[keep].astype(np.int8)); out["hit"].append(hit[keep])
-        noise_out[name] = noise_adc
+                         strips=rel.STRIP_N[name], sigma_adc=float(sigma), soft_hits=int(g["soft"].sum()),
+                         charged=int(len(uk2)), charged_by={o: int((link == i).sum()) for i, o in enumerate(ORIGINS)},
+                         clear=int(clear.sum()), clear_by={o: int(nclear[i]) for i, o in enumerate(ORIGINS)},
+                         charged_per_hit_signal=float(lk.sum() / max(sig_hits, 1)), clear_per_hit_signal=float((lk & clear).sum() / max(sig_hits, 1)),
+                         amp_median_signal=float(np.median(a[lk & clear])) if (lk & clear).any() else 0.0,
+                         free=int(nfree), free_above_two=n_two, free_above_five=n_five,
+                         early_by_bx=early_late_by_bx(Qc, clear & (link == O_EARLY)), late_by_bx=early_late_by_bx(Qc, clear & (link == O_LATE), early=False))
+        out["key"].append(uk2); out["amp"].append(a.astype(np.float32)); out["link"].append(link.astype(np.int8)); out["hit"].append(hit)
+        out["det"].append(np.full(len(uk2), d, np.int8))
+        out["ebx"].append((np.argmax(np.abs(Qc[:, 1:13]), axis=1) - 12).astype(np.int8))        # the early crossing that gave most: -12 .. -1
+        out["lbx"].append((np.argmax(np.abs(Qc[:, 14:17]), axis=1) + 1).astype(np.int8))        # the late one: +1 .. +3
+        cand[name] = dict(blk=c_blk, pos=c_pos, amp=c_amp, sigma=float(sigma))
     D = {k: np.concatenate(v) for k, v in out.items()}
-    D["noise"] = noise_out
+    D["free"] = cand
     return D, res
 
 
@@ -482,99 +480,28 @@ def digitise_ecal(Cal, cells, rng, noise=True, ageing=True):
             adc[:, k], gid[:, k] = np.clip(val, 0, rel.ECAL_ADC_MAX), g
         gain_of = gains[gid]
         lin = (adc - rel.ECAL_PEDESTAL) * 12.0 / gain_of                           # linearised, in gain-12 counts
-        # the trigger tower of every crystal, and the strip of five crystals it shares inside the tower. Barrel: a tower is
-        # 5 x 5 crystals, a strip five crystals along phi at one eta. Endcap: the towers of the trigger grid, |ieta| = 18..28,
-        # cut in (eta, phi); a strip is five crystals of a tower in order of azimuth (the cabling map is not at hand).
-        i = codes % sim.CODE
-        if name == "EB":
-            ie, ip = i // 360, i % 360
-            te, tp = ie // 5, ip // 5
-            tt = te * 72 + tp
-            ntt = 34 * 72
-            strip = ie * 72 + tp
-            strip_tt = (np.arange(170 * 72) // 72 // 5) * 72 + np.arange(170 * 72) % 72
-            tt_ieta = np.repeat(np.where(np.arange(34) < 17, np.arange(34) - 17, np.arange(34) - 16), 72)
-            tt_iphi = np.tile(np.arange(72), 34)
-        else:
-            side, ix, iy = i // (sim.NX_EE * sim.NX_EE), (i // sim.NX_EE) % sim.NX_EE, i % sim.NX_EE
-            ring = np.clip(rel.tt_index(np.abs(eta)), 18, 28) - 18
-            tp = np.floor((phi + math.pi) / (2 * math.pi / 72)).astype(np.int64) % 72
-            tt = (side * 11 + ring) * 72 + tp
-            ntt = 2 * 11 * 72
-            order = np.lexsort((phi, tt))
-            first = np.searchsorted(tt[order], tt[order], side="left")
-            strip = np.empty(len(codes), np.int64)
-            strip[order] = tt[order] * 32 + (np.arange(len(codes)) - first) // rel.ECAL_STRIP
-            strip_tt = np.arange(ntt * 32) // 32
-            sc = (side * 24 + ix // 5) * 24 + iy // 5                              # the supercrystal: the unit of the readout
-            tt_ieta = np.repeat(np.concatenate([-(18 + np.arange(11)), 18 + np.arange(11)]), 72)
-            tt_iphi = np.tile(np.arange(72), 22)
-        # the primitive (the FENIX chips): every sample is turned into transverse energy by the table of its crystal (a
-        # baseline taken off, negative set to zero, the light the crystal lost given back); five crystals make a strip; the
-        # five weights act on the strip and a negative result is set to zero; a strip keeps its result only where it is
-        # larger than in both neighbouring crossings; five strips make the tower; 8 bits of 0.5 GeV
-        et_c = np.maximum(lin + rel.ECAL_TP_BASE, 0.0) * lsb / np.cosh(eta)[:, None] / np.maximum(light, rel.ECAL_TP_LIGHT_MIN)[:, None]
-        et_strip = np.zeros((len(strip_tt), 10))
-        for k in s:
-            et_strip[:, k] = np.bincount(strip, weights=et_c[:, k], minlength=len(strip_tt))
-        f0 = rel.ECAL_TP_FIRST
-        filt = lambda sh: np.maximum(et_strip[:, f0 + sh:f0 + sh + 5] @ rel.ECAL_TP_W, 0.0)
-        fm, fc, fp = filt(-1), filt(0), filt(1)
-        amp_strip = np.where((fc > fm) & (fc > fp), fc, 0.0)
-        tp_raw = np.bincount(strip_tt, weights=amp_strip, minlength=ntt)
-        tp_count = np.clip(np.floor(tp_raw / rel.TP_LSB), 0, rel.TP_MAX).astype(np.int32)
-        tp_et = tp_count * rel.TP_LSB
-        exists = np.bincount(tt, minlength=ntt) > 0
-        tt_et_in = np.stack([np.bincount(tt, weights=E_in[:, o] / np.cosh(eta), minlength=ntt) for o in range(4)], axis=1)
-        # the selective readout: the flag of a tower from its primitive; a tower of high interest takes its eight neighbours along
-        high = (tp_et >= rel.ECAL_TT_HIGH) & exists
-        mid = (tp_et >= rel.ECAL_TT_MID) & ~high & exists
-        full = mid | high
-        hi2 = high.reshape((34, 72) if name == "EB" else (2, 11, 72))
-        nb = np.zeros_like(hi2)
-        for de_ in (-1, 0, 1):
-            for dp in (-1, 0, 1):
-                sh = np.roll(hi2, dp, axis=-1)
-                if de_ == -1:
-                    sh = np.concatenate([sh[..., 1:, :], np.zeros_like(sh[..., :1, :])], axis=-2)
-                elif de_ == 1:
-                    sh = np.concatenate([np.zeros_like(sh[..., :1, :]), sh[..., :-1, :]], axis=-2)
-                nb |= sh
-        full = (full | nb.ravel()) & exists
-        if name == "EB":
-            full_cr = full[tt]
-            n_full = int(full.sum())
-        else:                                                                      # a supercrystal is read in full if one of its crystals is in such a tower
-            sc_full = np.bincount(sc, weights=full[tt].astype(float), minlength=2 * 24 * 24) > 0
-            full_cr = sc_full[sc]
-            n_full = int(sc_full.sum())
-        z0 = rel.ECAL_ZS_FIRST
-        a_zs = lin[:, z0:z0 + 6] @ rel.ECAL_ZS_W
-        written = full_cr | (a_zs >= rel.ECAL_ZS_ADC[name])
-        # what the frames say, in GeV: the amplitude of the readout filter, corrected for the light of the crystal
-        r0 = rel.filter_response(rel.ECAL_ZS_W, z0, name)[1]
-        cal = lsb / light / r0
-        e_read = a_zs * cal
-        e_org = np.stack([(S[:, o, z0:z0 + 6] @ rel.ECAL_ZS_W) / light / r0 for o in range(4)], axis=1)
+        # what the frames hold. No amplitude is computed in the detector at this point: the ten samples wait in the
+        # pipeline. To put a number on a frame we read its tallest sample above the mean of the first three (the
+        # "amplitude above pedestal" of a display), and, by origin, the sample of interest, where an in-time pulse peaks.
+        base = lin[:, :3].mean(axis=1)
+        amp = lin.max(axis=1) - base
+        soi = rel.ECAL_SOI
+        cal = lsb / light                                                          # GeV per count, the lost light given back
+        e_soi = lin[:, soi] * cal                                                  # the pedestal is known; noise averages to zero
+        e_org = np.stack([S[:, o, soi] / light for o in range(4)], axis=1)
         e_tot_in = E_in.sum(axis=1)
-        sig_in = E_in[:, O_SIG]
+        vis = amp >= rel.DISPLAY_ECAL_ADC
         res[name] = dict(cells=int(len(codes)), cells_hit={o: int((E_in[:, i] > 0).sum()) for i, o in enumerate(ORIGINS)}, cells_hit_all=int((e_tot_in > 0).sum()),
                          e_in={o: float(E_in[:, i].sum()) for i, o in enumerate(ORIGINS)},
-                         e_read={o: float(e_org[:, i].sum()) for i, o in enumerate(ORIGINS)},
-                         towers=int(exists.sum()), towers_mid=int((mid & exists).sum()), towers_high=int((high & exists).sum()), towers_full=n_full,
-                         tp_n=int((tp_et > 0).sum()), tp_sum=float(tp_et.sum()), tp_max=float(tp_et.max()),
-                         tp_n_empty=int(((tp_et > 0) & (tt_et_in.sum(axis=1) < 0.25)).sum()), tp_sum_empty=float(tp_et[tt_et_in.sum(axis=1) < 0.25].sum()),
-                         frames=int(written.sum()), frames_full=int(full_cr.sum()), frames_zs=int((written & ~full_cr).sum()),
-                         frames_empty=int((written & (e_tot_in <= 0)).sum()),
-                         e_written=float(e_read[written].sum()), e_written_signal_in=float(sig_in[written].sum()),
-                         signal_above={f"{thr:g}": [int((written & (sig_in > thr)).sum()), int((sig_in > thr).sum())] for thr in (0.1, 0.3325, 1.0)},
-                         gain_ids={int(g): int(c) for g, c in zip(*np.unique(gid[written], return_counts=True))},
-                         noise_gev=float(rel.ECAL_NOISE[name] * lsb), zs_gev=float(rel.ECAL_ZS_ADC[name] * lsb),
-                         noise_filter_adc=float(np.sqrt(rel.ECAL_ZS_W @ rel.ecal_noise_cholesky(name)[1][z0:z0 + 6, z0:z0 + 6] @ rel.ECAL_ZS_W) * rel.ECAL_NOISE[name]),
+                         e_soi={o: float(e_org[:, i].sum()) for i, o in enumerate(ORIGINS)}, e_soi_all=float(e_soi.sum()),
+                         frames=int(len(codes)), frames_visible=int(vis.sum()), amp_visible=float(amp[vis].sum()),
+                         frames_visible_empty=int((vis & (e_tot_in <= 0)).sum()), frames_visible_signal=int((vis & (E_in[:, O_SIG] >= 0.5 * e_tot_in) & (e_tot_in > 0)).sum()),
+                         gain_ids={int(g): int(c) for g, c in zip(*np.unique(gid, return_counts=True))},
+                         frames_switched=int((gid != 1).any(axis=1).sum()), adc_max=int(adc.max()),
+                         presample_width=float(lin[:, :3].std()), noise_gev=float(rel.ECAL_NOISE[name] * lsb),
                          light={"min": float(light.min()), "max": float(light.max()), "mean": float(light.mean())})
-        out[name] = dict(codes=codes, adc=adc.astype(np.int16), gid=gid, written=written, a_zs=a_zs, e_read=e_read, e_org=e_org, E_in=E_in, S=S,
-                         eta=eta, phi=phi, light=light, tt=tt, tp_et=tp_et, full_tt=full, full_cr=full_cr, cal=cal,
-                         tp_count=tp_count, tt_ieta=tt_ieta, tt_iphi=tt_iphi, tt_et_in=tt_et_in, tt_exists=exists)
+        out[name] = dict(codes=codes, adc=adc.astype(np.int16), gid=gid, amp=amp, e_soi=e_soi, e_org=e_org, E_in=E_in, S=S,
+                         eta=eta, phi=phi, light=light, cal=cal)
     return out, res
 
 
@@ -595,19 +522,20 @@ def digitise_es(Cal, rng, noise=True):
         for k, ts in enumerate(rel.ES_TIMES):
             S[:, o, k] = np.bincount(inv[mo], weights=e[mo] / rel.ES_MIP_GEV * rel.ES_MIP_ADC * rel.es_shape(ts - jit[mo]), minlength=len(codes))
     adc = np.floor(rel.ES_PEDESTAL + S.sum(axis=1) + (rel.ES_NOISE * rng.standard_normal((len(codes), 3)) if noise else 0.0) + 0.5)
-    keep = adc[:, 1] - rel.ES_PEDESTAL >= rel.ES_THR_ADC
-    # the strips nobody crossed
+    # the strips nobody crossed: how many of them stand above the threshold the readout will ask for (chapter 12)
     r_in, r_out = sim.Z_ES1 / math.sinh(sim.ETA_ES[1]), sim.Z_ES1 / math.sinh(sim.ETA_ES[0])
     n_strips = int(4 * math.pi * (r_out ** 2 - r_in ** 2) / (0.19 * 6.1))
     n_noise = 0
     if noise:
         p = 0.5 * math.erfc((rel.ES_THR_ADC - 0.5) / rel.ES_NOISE / math.sqrt(2.0))
         n_noise = int(rng.binomial(max(n_strips - len(codes), 0), p))
-    amp = (adc[:, 1] - rel.ES_PEDESTAL)[keep]
+    amp = adc.max(axis=1) - adc[:, 0]
+    vis = amp >= rel.DISPLAY_ECAL_ADC
     res = dict(strips=n_strips, cells_hit={o: int((E_in[:, i] > 0).sum()) for i, o in enumerate(ORIGINS)}, cells_hit_all=int(len(codes)),
-               e_in={o: float(E_in[:, i].sum()) for i, o in enumerate(ORIGINS)}, frames=int(keep.sum()) + n_noise, frames_hit=int(keep.sum()), noise=n_noise,
-               adc_sum=float(amp.sum()), response_by_bx={int(b): float(rel.es_shape(rel.ES_TIMES[1] - rel.BX_NS * b)) for b in range(-4, 2)})
-    return dict(codes=codes, adc=adc.astype(np.int16), keep=keep, E_in=E_in), res
+               e_in={o: float(E_in[:, i].sum()) for i, o in enumerate(ORIGINS)}, frames=int(len(codes)), free_above_threshold=n_noise,
+               frames_visible=int(vis.sum()), amp_visible=float(amp[vis].sum()),
+               response_by_bx={int(b): float(rel.es_shape(rel.ES_TIMES[1] - rel.BX_NS * b)) for b in range(-4, 2)})
+    return dict(codes=codes, adc=adc.astype(np.int16), E_in=E_in, free_above_threshold=n_noise), res
 
 
 # ---------------------------------------------------------------------------------------------------- the HCAL
@@ -648,29 +576,30 @@ def digitise_hbhe(Cal, cells, rng, noise=True):
         ped = rel.HCAL_PED_FC + (rel.HCAL_PED_WIDTH * rng.standard_normal((len(codes), 10)) if noise else 0.0)
         fc = fired * rel.HCAL_FC_PE + ped
         code = rel.qie_code(fc, rel.QIE11_EDGES)
+        # the level the back end will ask of the slice of interest after a yes of the trigger (chapter 12): a condition of
+        # the channel, an integer code, 25.4 (HB) and 9.0 (HE) on average. It is drawn here and travels with the frames.
         level = np.floor(rel.HCAL_ZS[name]) + (rng.random(len(codes)) < (rel.HCAL_ZS[name] % 1.0))
-        kept = code[:, rel.HCAL_SOI] >= level
-        # what the frames say, in GeV: two slices minus the known pedestal, divided by their share of the pulse
+        # what the frames hold, in GeV: two slices minus the known pedestal, divided by their share of the pulse
         ped_fc = rel.HCAL_PED_FC + dark_mean / (1.0 - lam) * rel.HCAL_FC_PE
         q2 = (rel.qie_charge(code[:, rel.HCAL_SOI:rel.HCAL_SOI + 2], rel.QIE11_EDGES) - ped_fc).sum(axis=1)
         gev_fc = 1.0 / (rel.HCAL_FC_PE * rel.HCAL_PE_GEV)
         e_read = q2 * gev_fc / contain
         e_org = pe_x[:, :, rel.HCAL_SOI:rel.HCAL_SOI + 2].sum(axis=2) / rel.HCAL_PE_GEV / contain
-        # for the trigger primitive: every slice of the channel as transverse energy in steps of 1/16 GeV on 10 bits, the known
-        # pedestal taken off and negative set to zero; one slice holds 64 % of a pulse and the table corrects for it
-        et_lin = (rel.qie_charge(code, rel.QIE11_EDGES) - ped_fc) * gev_fc / contain1 / np.cosh(eta)[:, None]
-        tp_lin = np.clip(np.floor(et_lin / rel.HCAL_TP_LIN_LSB), 0, rel.HCAL_TP_LIN_MAX).astype(np.int64)
+        # the amplitude of a display, in codes: two slices from the slice of interest above the mean of the five before
+        amp = code[:, rel.HCAL_SOI:rel.HCAL_SOI + 2].sum(axis=1) - 2.0 * code[:, :rel.HCAL_SOI].mean(axis=1)
+        vis = amp >= rel.DISPLAY_HCAL_ADC
         sig_dark = math.sqrt(dark_mean) / (1.0 - lam) ** 1.5 * rel.HCAL_FC_PE if noise else 0.0
         res[name] = dict(cells=int(len(codes)), cells_hit={o: int((E_in[:, k] > 0).sum()) for k, o in enumerate(ORIGINS)}, cells_hit_all=int((E_in.sum(axis=1) > 0).sum()),
                          e_in={o: float(E_in[:, k].sum()) for k, o in enumerate(ORIGINS)}, e_read={o: float(e_org[:, k].sum()) for k, o in enumerate(ORIGINS)},
-                         frames=int(kept.sum()), frames_empty=int((kept & (E_in.sum(axis=1) <= 0)).sum()),
-                         e_written=float(e_read[kept].sum()), dark_pe_per_slice=float(dark_mean), dark_fc_width=float(sig_dark),
-                         pedestal_fc=float(ped_fc), pedestal_code=float(np.median(code[:, :3])), contain=contain,
-                         noise_gev_2ts=float(math.sqrt(2.0) * sig_dark * gev_fc / contain),
-                         zs_level=float(rel.HCAL_ZS[name]), zs_gev=float((float(rel.qie_low(int(math.ceil(rel.HCAL_ZS[name])))) - ped_fc) * gev_fc),
+                         e_read_all=float(e_read.sum()),
+                         frames=int(len(codes)), frames_visible=int(vis.sum()), amp_visible=float(amp[vis].sum()),
+                         frames_visible_empty=int((vis & (E_in.sum(axis=1) <= 0)).sum()),
+                         dark_pe_per_slice=float(dark_mean), dark_fc_width=float(sig_dark),
+                         pedestal_fc=float(ped_fc), pedestal_code=float(np.median(code[:, :3])), contain=contain, contain1=contain1,
+                         noise_gev_2ts=float(math.sqrt(2.0) * sig_dark * gev_fc / contain), gev_per_fc=float(gev_fc),
                          code_max=int(code.max()))
-        out[name] = dict(codes=codes, code=code.astype(np.uint8), kept=kept, e_read=e_read, e_org=e_org, E_in=E_in, eta=eta, phi=phi, pe=pe_x,
-                         tp_lin=tp_lin, ieta=ieta, side=i // (72 * 8 * 32), ip=i % 72)
+        out[name] = dict(codes=codes, code=code.astype(np.uint8), level=level.astype(np.uint8), amp=amp, e_read=e_read, e_org=e_org, E_in=E_in, eta=eta, phi=phi,
+                         pe=pe_x, ped_fc=float(ped_fc))
     return out, res
 
 
@@ -701,101 +630,13 @@ def digitise_hf(Cal, cells, rng, noise=True):
     # read back in the unit of chapter 10, photoelectrons of the fibres, and in GeV with the release's 0.37 per GeV
     q = (rel.qie_charge(code[:, rel.HF_SOI], rel.QIE10_EDGES) - rel.HF_PED_FC) / fcpe / 6.0 / rel.HF_FRACTIONS[rel.HF_SOI]
     pe_org = pe[:, :, rel.HF_SOI] / 6.0 / rel.HF_FRACTIONS[rel.HF_SOI]
-    # for the trigger primitive: the slice of interest as transverse energy in steps of 1/16 GeV, negative set to zero
-    tp_lin = np.clip(np.floor(q / 0.37 / np.cosh(eta) / rel.HCAL_TP_LIN_LSB), 0, rel.HCAL_TP_LIN_MAX).astype(np.int64)
+    amp = code[:, rel.HF_SOI:rel.HF_SOI + 2].sum(axis=1) - 2.0 * code[:, 0]
+    vis = amp >= rel.DISPLAY_HCAL_ADC
     res = dict(cells=int(len(codes)), cells_hit={o: int((E_in[:, k] > 0).sum()) for k, o in enumerate(ORIGINS)}, cells_hit_all=int((E_in.sum(axis=1) > 0).sum()),
                pe_in={o: float(E_in[:, k].sum()) for k, o in enumerate(ORIGINS)}, pe_read={o: float(pe_org[:, k].sum()) for k, o in enumerate(ORIGINS)},
-               frames=int(len(codes)), pe_read_all=float(q.sum()), code_max=int(code.max()), gev_per_pe=1.0 / 0.37)
-    return dict(codes=codes, code=code.astype(np.uint8), pe_read=q, pe_org=pe_org, E_in=E_in, eta=eta, phi=phi, tp_lin=tp_lin), res
-
-
-# ---------------------------------------------------------------------------------------------------- the trigger primitives
-def tp_stats(count, et_in):
-    """Of a list of towers: how many send a primitive, what they send, and how that compares with what they received."""
-    tp = count * rel.TP_LSB
-    rec = et_in[:, O_SIG] + et_in[:, O_IN]                                     # what our own bunch crossing left in the tower
-    seen = rec >= 0.25
-    return dict(towers=int(len(count)), n=int((count > 0).sum()), sum=float(tp.sum()), max=float(tp.max()) if len(tp) else 0.0,
-                et_in={o: float(et_in[:, i].sum()) for i, o in enumerate(ORIGINS)}, et_in_all=float(et_in.sum()), et_in_own=float(rec.sum()),
-                n_received=int((rec > 0).sum()), n_quarter=int(seen.sum()),
-                n_matched=int((seen & (count > 0)).sum()), et_in_matched=float(rec[seen & (count > 0)].sum()), tp_matched=float(tp[seen & (count > 0)].sum()),
-                n_missed=int((seen & (count == 0)).sum()), et_in_missed=float(rec[seen & (count == 0)].sum()),
-                n_empty=int((~seen & (count > 0)).sum()), tp_empty=float(tp[~seen & (count > 0)].sum()),
-                et_in_below=float(rec[~seen].sum()), n_below=int((~seen & (rec > 0)).sum()))
-
-
-def trigger_primitives(E, H, HF, axis):
-    """The message of the calorimeters to the first checkpoint: per subdetector a list of trigger towers with their signed
-    ieta, their iphi (0..71, the tower starts at -pi + iphi x 5 degrees), their width in iphi, the 8-bit count of 0.5 GeV
-    and the transverse energy the tower received, by origin."""
-    out = {}
-    for name in ("EB", "EE"):
-        P = E[name]
-        ok = P["tt_exists"]
-        out[name] = dict(ieta=P["tt_ieta"][ok], iphi=P["tt_iphi"][ok], wphi=np.ones(int(ok.sum()), np.int64), count=P["tp_count"][ok], et_in=P["tt_et_in"][ok])
-    # HB, HE: the depths of a tower added slice by slice; a cell 10 degrees wide (|ieta| > 20) feeds two towers, half each
-    S = np.zeros((2, 28, 72, 10), np.int64)
-    Ein = np.zeros((2, 28, 72, 4))
-    for name in ("HB", "HE"):
-        P = H[name]
-        it = np.minimum(P["ieta"], 28) - 1
-        wide = P["ieta"] > rel.HCAL_TP_IETA_SPLIT
-        et4 = P["E_in"] / np.cosh(P["eta"])[:, None]
-        ip0 = np.where(wide, 2 * P["ip"], P["ip"])
-        np.add.at(S, (P["side"], it, ip0), P["tp_lin"])
-        np.add.at(Ein, (P["side"], it, ip0), et4 * np.where(wide, 0.5, 1.0)[:, None])
-        np.add.at(S, (P["side"][wide], it[wide], 2 * P["ip"][wide] + 1), P["tp_lin"][wide])
-        np.add.at(Ein, (P["side"][wide], it[wide], 2 * P["ip"][wide] + 1), et4[wide] * 0.5)
-    ia = np.arange(1, 29)
-    w = np.where(ia <= rel.HCAL_TP_IETA_SPLIT, rel.HCAL_TP_WEIGHT[0], rel.HCAL_TP_WEIGHT[1])[None, :, None]
-    alg = np.maximum((S[..., rel.HCAL_SOI] * 256 - S[..., rel.HCAL_SOI - 1] * w) // 256, 0)        # "PFA1 prime"
-    alg = np.where((ia > rel.HCAL_TP_IETA_SPLIT)[None, :, None], alg // 2, alg)
-    cnt = np.minimum(alg // 8, rel.TP_MAX)                                                          # 1/16 GeV -> 0.5 GeV, 8 bits
-    plain = np.minimum(np.where((ia > rel.HCAL_TP_IETA_SPLIT)[None, :, None], S[..., rel.HCAL_SOI] // 2, S[..., rel.HCAL_SOI]) // 8, rel.TP_MAX)
-    side_g, it_g, ip_g = np.meshgrid(np.arange(2), np.arange(28), np.arange(72), indexing="ij")
-    sign = np.where(side_g == 0, -1, 1)
-    for name, sel in (("HB", it_g < 16), ("HE", it_g >= 16)):
-        out[name] = dict(ieta=(sign * (it_g + 1))[sel], iphi=ip_g[sel], wphi=np.ones(int(sel.sum()), np.int64), count=cnt[sel], et_in=Ein[sel], plain=plain[sel])
-    # HF: long and short fibres of a tower in the slice of interest; the ring |ieta| = 29 goes with the tower 30
-    P = HF
-    i = P["codes"] % sim.CODE
-    side, ring, ip = i // (16 * 2 * 36), (i // 72) % 16, i % 36
-    tow = np.maximum(ring, 1) - 1
-    Sf = np.zeros((2, 12, 36), np.int64); Ef = np.zeros((2, 12, 36, 4))
-    np.add.at(Sf, (side, tow, ip), P["tp_lin"])
-    np.add.at(Ef, (side, tow, ip), P["E_in"] / 0.37 / np.cosh(P["eta"])[:, None])
-    side_g, it_g, ip_g = np.meshgrid(np.arange(2), np.arange(12), np.arange(36), indexing="ij")
-    nphi = np.where(it_g >= 10, 18, 36)
-    sel = ip_g < nphi
-    out["HF"] = dict(ieta=(np.where(side_g == 0, -1, 1) * (it_g + 30))[sel], iphi=(ip_g * (72 // nphi))[sel], wphi=(72 // nphi)[sel],
-                     count=np.minimum(Sf // 8, rel.TP_MAX)[sel], et_in=Ef[sel])
-    res = {name: tp_stats(T["count"], T["et_in"]) for name, T in out.items()}
-    names = list(out)
-    res["all"] = dict(towers=sum(res[n]["towers"] for n in names), n=sum(res[n]["n"] for n in names), sum=sum(res[n]["sum"] for n in names),
-                      max=max(res[n]["max"] for n in names))
-    res["ECAL"] = tp_stats(np.concatenate([out["EB"]["count"], out["EE"]["count"]]), np.concatenate([out["EB"]["et_in"], out["EE"]["et_in"]]))
-    res["HBHE"] = tp_stats(np.concatenate([out["HB"]["count"], out["HE"]["count"]]), np.concatenate([out["HB"]["et_in"], out["HE"]["et_in"]]))
-    res["HBHE"]["sum_no_subtraction"] = float(rel.TP_LSB * (out["HB"]["plain"].sum() + out["HE"]["plain"].sum()))
-    # the towers around the axis of our jet: 9 x 9 of them are the size of a jet of the first checkpoint
-    eta0, phi0 = axis
-    i0 = int(np.sign(eta0)) * int(rel.tt_index(abs(eta0)))
-    p0 = int(math.floor((phi0 + math.pi) / (2 * math.pi / 72))) % 72
-    lin = lambda ie: np.where(ie > 0, ie - 1, ie)                                                    # no tower 0: -1 and +1 are neighbours
-    win = {}
-    for grp, parts in (("ecal", ("EB", "EE")), ("hcal", ("HB", "HE"))):
-        cnt9 = np.zeros((9, 9), np.int64); et9 = np.zeros((9, 9, 4))
-        for name in parts:
-            T = out[name]
-            de_ = lin(T["ieta"]) - lin(np.array(i0)); dp = (T["iphi"] - p0 + 36) % 72 - 36
-            ok = (np.abs(de_) <= 4) & (np.abs(dp) <= 4)
-            np.add.at(cnt9, (de_[ok] + 4, dp[ok] + 4), T["count"][ok])
-            np.add.at(et9, (de_[ok] + 4, dp[ok] + 4), T["et_in"][ok])
-        k = int(np.argmax(cnt9))
-        win[grp] = dict(count=cnt9, et_in=et9, sum=float(rel.TP_LSB * cnt9.sum()), et_in_sum=[float(v) for v in et9.sum(axis=(0, 1))],
-                        hottest=dict(deta=k // 9 - 4, dphi=k % 9 - 4, count=int(cnt9.ravel()[k]), bits=rel.bits(cnt9.ravel()[k], 8),
-                                     et_in=[float(v) for v in et9.reshape(81, 4)[k]]))
-    res["jet"] = dict(ieta=i0, iphi=p0, ecal=win["ecal"], hcal=win["hcal"], sum=win["ecal"]["sum"] + win["hcal"]["sum"])
-    return out, res
+               frames=int(len(codes)), frames_visible=int(vis.sum()), amp_visible=float(amp[vis].sum()),
+               pe_read_all=float(q.sum()), code_max=int(code.max()), gev_per_pe=1.0 / 0.37)
+    return dict(codes=codes, code=code.astype(np.uint8), amp=amp, pe_read=q, pe_org=pe_org, E_in=E_in, eta=eta, phi=phi), res
 
 
 # ---------------------------------------------------------------------------------------------------- the muon chambers
@@ -953,32 +794,29 @@ def digitise_muons(U, rng, noise=True):
 
 # ---------------------------------------------------------------------------------------------------- our jet
 def jet_circle(E, H, axis):
-    """The circle of our jet, Delta R < 0.4: what the cells received and what the frames give back, by origin."""
+    """The circle of our jet, Delta R < 0.4: what the cells received and what the frames hold, by origin. For a crystal
+    "holds" is its sample of interest above the pedestal, for a tile the two slices from the slice of interest."""
     eta0, phi0 = axis
     px = np.zeros((4, 2)); py = np.zeros((4, 2))
     T = {"ecal": {}, "hcal": {}}
-    rows = {}
-    acc = dict(read_px=0.0, read_py=0.0, wr_px=0.0, wr_py=0.0)
-    for grp, parts, written_key in (("ecal", [E["EB"], E["EE"]], "written"), ("hcal", [H["HB"], H["HE"]], "kept")):
-        t = dict(cells=0, hit=0, written=0, et_in=np.zeros(4), et_read=np.zeros(4), et_all=0.0, et_written=0.0, et_lost_signal=0.0, e_in_signal=0.0)
+    acc = dict(px=0.0, py=0.0)
+    for grp, parts, all_key in (("ecal", [E["EB"], E["EE"]], "e_soi"), ("hcal", [H["HB"], H["HE"]], "e_read")):
+        t = dict(cells=0, hit=0, visible=0, et_in=np.zeros(4), et_held=np.zeros(4), et_all=0.0, e_in_signal=0.0)
         for P in parts:
             dphi = (P["phi"] - phi0 + math.pi) % (2 * math.pi) - math.pi
             inc = (P["eta"] - eta0) ** 2 + dphi ** 2 < R_JET ** 2
             ch = np.cosh(P["eta"][inc])
-            w = P[written_key][inc]
-            t["cells"] += int(inc.sum()); t["hit"] += int((P["E_in"][inc].sum(axis=1) > 0).sum()); t["written"] += int(w.sum())
+            cutv = rel.DISPLAY_ECAL_ADC if grp == "ecal" else rel.DISPLAY_HCAL_ADC
+            t["cells"] += int(inc.sum()); t["hit"] += int((P["E_in"][inc].sum(axis=1) > 0).sum()); t["visible"] += int((P["amp"][inc] >= cutv).sum())
             t["et_in"] += (P["E_in"][inc] / ch[:, None]).sum(axis=0)
-            t["et_read"] += (P["e_org"][inc] / ch[:, None]).sum(axis=0)
-            t["et_all"] += float((P["e_read"][inc] / ch).sum())
-            t["et_written"] += float((P["e_read"][inc] / ch)[w].sum())
-            t["et_lost_signal"] += float((P["e_org"][inc][:, O_SIG] / ch)[~w].sum())
+            t["et_held"] += (P["e_org"][inc] / ch[:, None]).sum(axis=0)
+            t["et_all"] += float((P[all_key][inc] / ch).sum())
             t["e_in_signal"] += float(P["E_in"][inc][:, O_SIG].sum())
-            c, s = np.cos(P["phi"][inc]), np.sin(P["phi"][inc])
+            c, s_ = np.cos(P["phi"][inc]), np.sin(P["phi"][inc])
             for o in range(4):
-                px[o, 0] += (P["E_in"][inc][:, o] / ch * c).sum(); py[o, 0] += (P["E_in"][inc][:, o] / ch * s).sum()
-                px[o, 1] += (P["e_org"][inc][:, o] / ch * c).sum(); py[o, 1] += (P["e_org"][inc][:, o] / ch * s).sum()
-            acc["read_px"] += float((P["e_read"][inc] / ch * c).sum()); acc["read_py"] += float((P["e_read"][inc] / ch * s).sum())
-            acc["wr_px"] += float((P["e_read"][inc] / ch * c)[w].sum()); acc["wr_py"] += float((P["e_read"][inc] / ch * s)[w].sum())
+                px[o, 0] += (P["E_in"][inc][:, o] / ch * c).sum(); py[o, 0] += (P["E_in"][inc][:, o] / ch * s_).sum()
+                px[o, 1] += (P["e_org"][inc][:, o] / ch * c).sum(); py[o, 1] += (P["e_org"][inc][:, o] / ch * s_).sum()
+            acc["px"] += float((P[all_key][inc] / ch * c).sum()); acc["py"] += float((P[all_key][inc] / ch * s_).sum())
         T[grp] = {k: ([float(x) for x in v] if isinstance(v, np.ndarray) else v) for k, v in t.items()}
     order = [O_SIG, O_IN, O_EARLY, O_LATE]
     cum_in, cum_rd = [], []
@@ -986,14 +824,13 @@ def jet_circle(E, H, axis):
         sel = order[:j]
         cum_in.append(float(math.hypot(px[sel, 0].sum(), py[sel, 0].sum())))
         cum_rd.append(float(math.hypot(px[sel, 1].sum(), py[sel, 1].sum())))
-    rows = dict(order=[ORIGINS[o] for o in order], pt_received=cum_in, pt_read=cum_rd,
-                pt_frames=float(math.hypot(acc["read_px"], acc["read_py"])), pt_written=float(math.hypot(acc["wr_px"], acc["wr_py"])))
+    rows = dict(order=[ORIGINS[o] for o in order], pt_received=cum_in, pt_held=cum_rd, pt_frames=float(math.hypot(acc["px"], acc["py"])))
     return dict(eta=eta0, phi=phi0, **T, rows=rows)
 
 
 def jet_by_bx(Cal, cells, E, H, axis):
     """Transverse energy the cells of the circle receive from each bunch crossing, and the weight with which the
-    electronics read it: the ECAL readout filter and the two HCAL slices."""
+    electronics read it: the ECAL sample of our crossing and the two HCAL slices."""
     eta0, phi0 = axis
     out = {}
     for name, P in (("EB", E["EB"]), ("EE", E["EE"]), ("HB", H["HB"]), ("HE", H["HE"])):
@@ -1036,68 +873,65 @@ def narrate(N, say, vv, E, H, F):
         if r["early_by_bx"]:
             say("       early digis by bunch crossing: " + ", ".join(f"{b:+d}: {n}" for b, n in sorted(r["early_by_bx"].items())))
     say("")
-    say("[2] THE STRIPS: charge x APV pulse (deconvolution) at the arrival time, accepted within +-50 ns; noise on every strip;")
-    say("    the FED writes a strip above 5 sigma, or above 2 sigma next to another above 2 sigma")
+    say("[2] THE STRIPS: charge x APV pulse (deconvolution) at the arrival time, accepted within +-50 ns; noise on every strip.")
+    say("    Nothing is cut here: the chips hold the pulse height of every strip, and the FED decides after the trigger (chapter 12).")
+    say("    'clear' = a strip five times above its noise, the cut of a display")
     for nm in ("TIB", "TID", "TOB", "TEC"):
         r = t[nm]
-        say(f"  {nm}: {r['offered_all']:,} hits offered, {r['in_window_all']:,} inside the window -> {r['digis']:,} digis"
-            f" (family {r['link']['signal']:,}, in time {r['link']['intime']:,}, early {r['link']['early']:,}, late {r['link']['late']:,}, noise {r['noise']:,})")
-        say(f"       noise of a strip {r['sigma_adc']:.2f} ADC; family: {r['per_hit_signal']:.2f} strips per accepted hit, clusters of {r['cluster_width_signal']:.2f} strips,"
-            f" median count {r['adc_median_signal']:.0f}; noise strips: median {r['adc_median_noise']:.0f}, largest {r['adc_max_noise']}")
-    tot = t["total"]
-    say(f"  tracker: {tot['digis']:,} digis = family {tot['link']['signal']:,} + in time {tot['link']['intime']:,} + early {tot['link']['early']:,}"
-        f" + late {tot['link']['late']:,} + noise {tot['noise']:,}")
+        say(f"  {nm}: {r['offered_all']:,} hits offered, {r['in_window_all']:,} inside the window -> charge on {r['charged']:,} of {r['strips']:,} strips; clear {r['clear']:,}"
+            f" (family {r['clear_by']['signal']:,}, in time {r['clear_by']['intime']:,}, early {r['clear_by']['early']:,}, late {r['clear_by']['late']:,})")
+        say(f"       noise of a strip {r['sigma_adc']:.2f} counts; family: charge on {r['charged_per_hit_signal']:.2f} strips per accepted hit, {r['clear_per_hit_signal']:.2f} of them clear,"
+            f" median height {r['amp_median_signal']:.0f} counts; of the {r['free']:,} strips nobody crossed {r['free_above_two']:,} are above twice the noise, {r['free_above_five']} above five times")
+    st = t["strips"]
+    say(f"  strips: charge on {st['charged']:,}; clear {st['clear']:,} = family {st['clear_by']['signal']:,} + in time {st['clear_by']['intime']:,} + early {st['clear_by']['early']:,}"
+        f" + late {st['clear_by']['late']:,}; nobody crossed {st['free']:,}, above twice the noise {st['free_above_two']:,}, above five times {st['free_above_five']:,}")
     eb = t["strips_early_by_bx"]
     if eb:
-        say("  strip digis of early crossings by bunch crossing: " + ", ".join(f"{b:+d}: {n:,}" for b, n in sorted(eb.items())))
+        say("  clear strips of early crossings by bunch crossing: " + ", ".join(f"{b:+d}: {n:,}" for b, n in sorted(eb.items())))
     say("")
     say("[3] THE ECAL: Poisson(E x 2250 [1800]) photoelectrons, times the light the crystal still gives; pulse sampled 10 times; pedestal 200;")
-    say("    one count = 34 [58] MeV at gain 12; selective readout driven by the trigger primitives")
+    say("    one count = 34 [58] MeV at gain 12. A frame for every crystal: ten samples of 14 bits wait for the trigger.")
+    say("    'visible' = tallest sample 15 counts above the first three, the cut of a display; 'holds' = the sample of interest above the pedestal")
     for nm in ("EB", "EE"):
         r = N["ecal"][nm]
         say(f"  {nm}: {r['cells_hit_all']:,} of {r['cells']:,} crystals with a deposit; received {sum(r['e_in'].values()):.1f} GeV"
             f" (family {r['e_in']['signal']:.1f}, in time {r['e_in']['intime']:.1f}, early {r['e_in']['early']:.1f}, late {r['e_in']['late']:.1f})")
-        say(f"       the readout filter gives back: family {r['e_read']['signal']:.1f}, in time {r['e_read']['intime']:.1f}, early {r['e_read']['early']:+.1f},"
-            f" late {r['e_read']['late']:+.1f} GeV")
-        say(f"       light left: {r['light']['min']:.3f} .. {r['light']['max']:.3f}; noise of one sample {1e3 * r['noise_gev']:.0f} MeV, of the filter {r['noise_filter_adc']:.2f} counts;"
-            f" zero suppression at {rel.ECAL_ZS_ADC[nm]} counts = {r['zs_gev']:.3f} GeV")
-        say(f"       trigger primitives: {r['tp_n']} above zero, sum {r['tp_sum']:.1f} GeV, largest {r['tp_max']:.1f}; towers flagged mid {r['towers_mid']}, high {r['towers_high']},"
-            f" read in full {r['towers_full']} of {r['towers']}")
-        say(f"       frames written: {r['frames']:,} ({r['frames_full']:,} in full-readout towers, {r['frames_zs']:,} through the zero suppression, {r['frames_empty']:,} with no deposit);"
-            f" they hold {r['e_written']:.1f} GeV")
-        sa = r["signal_above"]
-        say("       crystals of the family written / all, by deposit: " + ", ".join(f"> {k} GeV: {v[0]} / {v[1]}" for k, v in sa.items()))
+        say(f"       the sample of interest holds: family {r['e_soi']['signal']:.1f}, in time {r['e_soi']['intime']:.1f}, early {r['e_soi']['early']:+.1f},"
+            f" late {r['e_soi']['late']:+.1f} GeV")
+        say(f"       light left: {r['light']['min']:.3f} .. {r['light']['max']:.3f}; noise of one sample {1e3 * r['noise_gev']:.0f} MeV ({r['presample_width']:.2f} counts in the first three samples)")
+        say(f"       frames: {r['frames']:,}, visible {r['frames_visible']:,} with {r['amp_visible']:,.0f} counts ({r['frames_visible_empty']} of them in crystals with no deposit);"
+            f" {r['frames_switched']} frames left gain 12; largest count {r['adc_max']}")
     r = N["es"]
-    say(f"  ES: {r['cells_hit_all']:,} strips with a deposit of {r['strips']:,}; {r['frames']:,} written ({r['noise']} of them noise); a pulse of bx -1 is read at"
+    say(f"  ES: {r['cells_hit_all']:,} strips with a deposit of {r['strips']:,}, a frame of three samples each; visible {r['frames_visible']:,}; a pulse of bx -1 is read at"
         f" {r['response_by_bx'].get(-1, 0):.2f} of its height, of bx -2 at {r['response_by_bx'].get(-2, 0):.2f}")
     say("")
     say("[4] THE HCAL: light of the scintillator x sampling factor = shower energy; 40 photoelectrons per GeV; SiPM with dark counts and cross-talk;")
-    say("    ten slices of 25 ns (64 % / 25 % / 6 % of a pulse in the first three); QIE11 code; zero suppression on the slice of interest")
+    say("    ten slices of 25 ns (64 % / 25 % / 6 % of a pulse in the first three); QIE11 code. A frame for every channel.")
+    say("    'visible' = two slices from the slice of interest 20 codes above the slices before")
     for nm in ("HB", "HE"):
         r = N["hcal"][nm]
         say(f"  {nm}: {r['cells_hit_all']:,} of {r['cells']:,} channels with a deposit; received {sum(r['e_in'].values()):.1f} GeV of shower energy"
             f" (family {r['e_in']['signal']:.1f}, in time {r['e_in']['intime']:.1f}, early {r['e_in']['early']:.1f}, late {r['e_in']['late']:.1f})")
-        say(f"       two slices give back: family {r['e_read']['signal']:.1f}, in time {r['e_read']['intime']:.1f}, early {r['e_read']['early']:.1f}, late {r['e_read']['late']:.1f} GeV")
-        say(f"       dark counts {r['dark_pe_per_slice']:.2f} per slice, width {r['dark_fc_width']:.0f} fC = {1e3 * r['noise_gev_2ts'] / math.sqrt(2):.0f} MeV per slice; pedestal {r['pedestal_fc']:.0f} fC, code {r['pedestal_code']:.0f};"
-            f" level {r['zs_level']} = {r['zs_gev']:.2f} GeV above it")
-        say(f"       frames kept: {r['frames']:,} of {r['cells']:,} ({r['frames_empty']:,} with no deposit); they hold {r['e_written']:.1f} GeV; largest code {r['code_max']}")
+        say(f"       two slices hold: family {r['e_read']['signal']:.1f}, in time {r['e_read']['intime']:.1f}, early {r['e_read']['early']:.1f}, late {r['e_read']['late']:.1f} GeV; with noise and rounding {r['e_read_all']:.1f} GeV")
+        say(f"       dark counts {r['dark_pe_per_slice']:.2f} per slice, width {r['dark_fc_width']:.0f} fC = {1e3 * r['noise_gev_2ts'] / math.sqrt(2):.0f} MeV per slice; pedestal {r['pedestal_fc']:.0f} fC, code {r['pedestal_code']:.0f}")
+        say(f"       frames: {r['frames']:,}, visible {r['frames_visible']:,} with {r['amp_visible']:,.0f} codes ({r['frames_visible_empty']} in channels with no deposit); largest code {r['code_max']}")
     r = N["hf"]
     say(f"  HF: {r['cells_hit_all']:,} of {r['cells']:,} channels with light; received {sum(r['pe_in'].values()):.0f} photoelectrons"
         f" (family {r['pe_in']['signal']:.0f}, in time {r['pe_in']['intime']:.0f}, early {r['pe_in']['early']:.0f}, late {r['pe_in']['late']:.0f});"
-        f" the slice of interest gives back family {r['pe_read']['signal']:.0f}, in time {r['pe_read']['intime']:.0f}, early {r['pe_read']['early']:.0f}, late {r['pe_read']['late']:.0f}")
+        f" the slice of interest holds family {r['pe_read']['signal']:.0f}, in time {r['pe_read']['intime']:.0f}, early {r['pe_read']['early']:.0f}, late {r['pe_read']['late']:.0f};"
+        f" visible {r['frames_visible']:,} frames")
     say("")
     j = N["jet"]
     say(f"[5] OUR JET, the circle Delta R < 0.4 around (eta, phi) = ({j['eta']:.2f}, {j['phi']:.2f})")
     for grp, lab in (("ecal", "crystals"), ("hcal", "HB/HE channels")):
         g = j[grp]
-        say(f"  {lab}: {g['cells']} in the circle, {g['hit']} with a deposit, {g['written']} written")
+        say(f"  {lab}: {g['cells']} in the circle, {g['hit']} with a deposit, {g['visible']} visible")
         say("       transverse energy received: " + ", ".join(f"{o} {g['et_in'][i]:.1f}" for i, o in enumerate(ORIGINS)) + " GeV")
-        say("       read back by the electronics: " + ", ".join(f"{o} {g['et_read'][i]:+.1f}" for i, o in enumerate(ORIGINS)) + " GeV")
-        say(f"       with noise, all frames {g['et_all']:.1f} GeV; written frames {g['et_written']:.1f} GeV; of the family, {g['et_lost_signal']:.1f} GeV sit in frames not written")
+        say("       held by the frames: " + ", ".join(f"{o} {g['et_held'][i]:+.1f}" for i, o in enumerate(ORIGINS)) + f" GeV; with noise and rounding, all frames {g['et_all']:.1f} GeV")
     rw = j["rows"]
     say("  vector pT of the circle, cumulative (family, + in time, + early, + late): received " + " / ".join(f"{v:.2f}" for v in rw["pt_received"])
-        + "; read back " + " / ".join(f"{v:.2f}" for v in rw["pt_read"]))
-    say(f"  with noise and quantisation {rw['pt_frames']:.2f} GeV; in the frames that are written {rw['pt_written']:.2f} GeV")
+        + "; held " + " / ".join(f"{v:.2f}" for v in rw["pt_held"]))
+    say(f"  with noise and rounding {rw['pt_frames']:.2f} GeV")
     if "et_bx" in j:
         say("  crowd in the circle by bunch crossing, transverse energy received [GeV] (ECAL / HCAL):")
         ec = np.array(j["et_bx"]["EB"]) + np.array(j["et_bx"]["EE"]); hc = np.array(j["et_bx"]["HB"]) + np.array(j["et_bx"]["HE"])
@@ -1124,31 +958,9 @@ def narrate(N, say, vv, E, H, F):
         f" bunch crossings {r['bx_min']:+d} .. {r['bx_max']:+d}")
     say(f"  muon chambers: {mu['total']['digis']:,} digis from {mu['total']['hits']:,} hits")
     say("")
-    tp = N["tp"]
-    say("[7] THE TRIGGER PRIMITIVES: one transverse energy per trigger tower and bunch crossing, 8 bits of 0.5 GeV, sent to the first checkpoint")
-    say("    ECAL: five weights on each strip of five crystals, negative -> 0, kept at a peak, five strips added;")
-    say("    HB, HE: depths added, slice of our crossing - 120/256 (110/256 beyond |ieta| 20) of the slice before; HF: long + short fibres")
-    for nm in ("EB", "EE", "HB", "HE", "HF"):
-        r = tp[nm]
-        say(f"  {nm}: {r['n']:>4} of {r['towers']:>4} towers send a primitive, sum {r['sum']:7.1f} GeV, largest {r['max']:5.1f} GeV;"
-            f" the towers received {r['et_in_own']:6.1f} GeV from our crossing (family {r['et_in']['signal']:.1f}, in time {r['et_in']['intime']:.1f}, early {r['et_in']['early']:.1f}, late {r['et_in']['late']:.1f})")
-    say(f"  all: {tp['all']['n']:,} of {tp['all']['towers']:,} towers, {tp['all']['sum']:.1f} GeV, largest {tp['all']['max']:.1f} GeV")
-    for nm, lab in (("ECAL", "ECAL"), ("HBHE", "HB+HE")):
-        r = tp[nm]
-        say(f"  {lab}, from our own crossing (family and in-time crowd): {r['n_quarter']} towers received >= 0.25 GeV; {r['n_matched']} of them send a primitive: received {r['et_in_matched']:.1f} GeV, sent {r['tp_matched']:.1f} GeV;"
-            f" {r['n_missed']} with {r['et_in_missed']:.1f} GeV send none")
-        say(f"        {r['n_below']} towers received less than 0.25 GeV each, {r['et_in_below']:.1f} GeV together; {r['n_empty']} primitives, {r['tp_empty']:.1f} GeV, come from towers that received less than 0.25 GeV")
-    say(f"  HB+HE without the subtraction of the slice before: {tp['HBHE']['sum_no_subtraction']:.1f} GeV")
-    jt = tp["jet"]
-    say(f"  our jet: axis in tower (ieta, iphi) = ({jt['ieta']}, {jt['iphi']}); the 9 x 9 towers around it send {jt['ecal']['sum']:.1f} (ECAL) + {jt['hcal']['sum']:.1f} (HCAL) = {jt['sum']:.1f} GeV;")
-    say(f"           they received ECAL " + ", ".join(f"{o} {jt['ecal']['et_in_sum'][i]:.1f}" for i, o in enumerate(ORIGINS))
-        + "; HCAL " + ", ".join(f"{o} {jt['hcal']['et_in_sum'][i]:.1f}" for i, o in enumerate(ORIGINS)) + " GeV")
-    for grp in ("ecal", "hcal"):
-        h = jt[grp]["hottest"]
-        say(f"           hottest {grp.upper()} tower ({h['deta']:+d}, {h['dphi']:+d}) from the axis: received {sum(h['et_in']):.2f} GeV, sends {h['count']} x 0.5 = {0.5 * h['count']:.1f} GeV, the 8 bits {h['bits']}")
     if vv:
         say("")
-        say("[8] FRAMES of the hottest channels of our jet, and what they are on the wire: bits")
+        say("[7] FRAMES of the hottest channels of our jet, and what they are on the wire: bits")
         for line in F:
             say("  " + line)
         for line in N["examples"]["lines"]:
@@ -1169,7 +981,7 @@ def frames_of_jet(E, H, axis):
         lines.append(f"{name} crystal at (eta, phi) = ({P['eta'][j]:.3f}, {P['phi'][j]:.3f}): received " + ", ".join(f"{o} {P['E_in'][j, i]:.3f}" for i, o in enumerate(ORIGINS)) + " GeV")
         lines.append(f"   ten samples: {' '.join(str(int(v)) for v in P['adc'][j])}   gain ids {' '.join(str(int(v)) for v in P['gid'][j])}")
         lines.append("   as 14 bits each (2 of the gain, 12 of the count): " + " | ".join(rel.ecal_word(v, g) for v, g in zip(P['adc'][j], P['gid'][j])))
-        lines.append(f"   filter amplitude {P['a_zs'][j]:.1f} counts -> {P['e_read'][j]:.3f} GeV (light left {P['light'][j]:.3f}); written: {bool(P['written'][j])}")
+        lines.append(f"   tallest sample {P['amp'][j]:.1f} counts above the first three; the sample of interest holds {P['e_soi'][j]:.3f} GeV (light left {P['light'][j]:.3f})")
         lines.append("   samples by origin above pedestal [counts]: " + "; ".join(f"{o}: " + " ".join(f"{v:.1f}" for v in P['S'][j, i] / rel.ECAL_LSB[name]) for i, o in enumerate(ORIGINS)))
     for name in ("HB", "HE"):
         P = H[name]
@@ -1183,11 +995,11 @@ def frames_of_jet(E, H, axis):
         lines.append("   as 8 bits each (2 of the range, 6 of the step): " + " | ".join(rel.qie11_word(v) for v in P['code'][j]))
         lines.append(f"   charge [fC]: {' '.join(f'{v:.0f}' for v in rel.qie_charge(P['code'][j]))}")
         lines.append("   photoelectrons by origin: " + "; ".join(f"{o}: " + " ".join(str(int(v)) for v in P['pe'][j, i]) for i, o in enumerate(ORIGINS)))
-        lines.append(f"   two slices -> {P['e_read'][j]:.2f} GeV; kept: {bool(P['kept'][j])}")
+        lines.append(f"   two slices -> {P['e_read'][j]:.2f} GeV; the back end will ask the slice of interest for code {int(P['level'][j])}")
     return lines
 
 
-def examples(U, MU, PX, E, H, TP, rtp, axis):
+def examples(U, MU, PX, E, H, axis):
     """A handful of digis written out as the bits the electronics store, for the text, the figures and the film."""
     ex, lines = {}, []
     # a pixel of the family: the largest and the median count
@@ -1196,9 +1008,6 @@ def examples(U, MU, PX, E, H, TP, rtp, axis):
         med = int(np.median(sig))
         ex["pixel"] = dict(median=med, bits=rel.bits(med, 8), max=int(sig.max()), bits_max=rel.bits(int(sig.max()), 8))
         lines.append(f"a pixel of the family: median count {med} = {rel.bits(med, 8)} (8 bits); the largest, {int(sig.max())} = {rel.bits(int(sig.max()), 8)}")
-    for grp in ("ecal", "hcal"):
-        h = rtp["jet"][grp]["hottest"]
-        ex[f"tp_{grp}"] = dict(count=h["count"], bits=h["bits"], et=0.5 * h["count"], et_in=float(sum(h["et_in"])))
     # the muon chambers: prefer a digi of our own crossing, of a muon
     x, y, z = U["x"].astype(float), U["y"].astype(float), U["z"].astype(float)
     def pick(hit, link):
@@ -1268,23 +1077,27 @@ def run(a, say=lambda s: None):
     PX, rp = digitise_pixels(T, r_pix, noise)
     ST, rs = digitise_strips(T, r_str, noise)
     trk = {**rp, **rs}
-    tot = dict(digis=sum(v["digis"] for v in trk.values()), noise=sum(v["noise"] for v in trk.values()),
-               offered=sum(v["offered_all"] for v in trk.values()), in_window=sum(v["in_window_all"] for v in trk.values()),
-               link={o: sum(v["link"][o] for v in trk.values()) for o in ORIGINS})
-    for grp, names in (("pixels", ("PXB", "PXF")), ("strips", ("TIB", "TID", "TOB", "TEC"))):
-        trk[grp] = dict(digis=sum(trk[n]["digis"] for n in names), noise=sum(trk[n]["noise"] for n in names),
-                        offered=sum(trk[n]["offered_all"] for n in names), in_window=sum(trk[n]["in_window_all"] for n in names),
-                        offered_by={o: sum(trk[n]["offered"][o] for n in names) for o in ORIGINS},
-                        in_window_by={o: sum(trk[n]["in_window"][o] for n in names) for o in ORIGINS},
-                        link={o: sum(trk[n]["link"][o] for n in names) for o in ORIGINS})
-    trk["total"] = tot
+    PN, SN = ("PXB", "PXF"), ("TIB", "TID", "TOB", "TEC")
+    trk["pixels"] = dict(digis=sum(trk[n]["digis"] for n in PN), offered=sum(trk[n]["offered_all"] for n in PN), in_window=sum(trk[n]["in_window_all"] for n in PN),
+                         offered_by={o: sum(trk[n]["offered"][o] for n in PN) for o in ORIGINS},
+                         in_window_by={o: sum(trk[n]["in_window"][o] for n in PN) for o in ORIGINS},
+                         link={o: sum(trk[n]["link"][o] for n in PN) for o in ORIGINS})
+    trk["strips"] = dict(offered=sum(trk[n]["offered_all"] for n in SN), in_window=sum(trk[n]["in_window_all"] for n in SN),
+                         offered_by={o: sum(trk[n]["offered"][o] for n in SN) for o in ORIGINS},
+                         in_window_by={o: sum(trk[n]["in_window"][o] for n in SN) for o in ORIGINS},
+                         strips=sum(trk[n]["strips"] for n in SN), charged=sum(trk[n]["charged"] for n in SN), clear=sum(trk[n]["clear"] for n in SN),
+                         charged_by={o: sum(trk[n]["charged_by"][o] for n in SN) for o in ORIGINS},
+                         clear_by={o: sum(trk[n]["clear_by"][o] for n in SN) for o in ORIGINS},
+                         free=sum(trk[n]["free"] for n in SN), free_above_two=sum(trk[n]["free_above_two"] for n in SN),
+                         free_above_five=sum(trk[n]["free_above_five"] for n in SN))
+    trk["total"] = dict(offered=trk["pixels"]["offered"] + trk["strips"]["offered"], in_window=trk["pixels"]["in_window"] + trk["strips"]["in_window"])
     eb = {}
-    for n in ("TIB", "TID", "TOB", "TEC"):
+    for n in SN:
         for b, c in trk[n]["early_by_bx"].items():
             eb[b] = eb.get(b, 0) + c
     trk["strips_early_by_bx"] = eb
     pb = {}
-    for n in ("PXB", "PXF"):
+    for n in PN:
         for b, c in trk[n]["early_by_bx"].items():
             pb[b] = pb.get(b, 0) + c
     trk["pixels_early_by_bx"] = pb
@@ -1297,51 +1110,54 @@ def run(a, say=lambda s: None):
     circ = json.loads((SIMDIR / "add_hits_SIM.json").read_text())["circle"]
     axis = (circ["eta"], circ["phi"])
     jet = jet_circle(E, H, axis)
-    TP, rtp = trigger_primitives(E, H, HF, axis)
     if a.mix == "all":
         jet["et_bx"] = jet_by_bx(Cal, cells, E, H, axis)
+    frames = re["EB"]["frames"] + re["EE"]["frames"] + res_es["frames"] + rh["HB"]["frames"] + rh["HE"]["frames"] + rhf["frames"]
+    held = trk["pixels"]["digis"] + trk["strips"]["charged"] + trk["strips"]["free_above_two"] + frames + rmu["total"]["digis"]
     N = dict(mix=dict(mix=a.mix, bx=list(a.bx), collisions=int(sum(M["ncol"].values())), per_bx=M["ncol"], seed=a.seed, noise=noise, ageing=not a.no_ageing,
                       trk_hits=int(len(T["det"])), cal_hits=int(len(Cal["code"])), mu_hits=int(len(M["mu"]["det"]))),
-             tracker=trk, ecal=re, es=res_es, hcal=rh, hf=rhf, jet=jet, muon=rmu, tp=rtp,
-             totals=dict(digis=tot["digis"] + re["EB"]["frames"] + re["EE"]["frames"] + res_es["frames"] + rh["HB"]["frames"] + rh["HE"]["frames"] + rhf["frames"]
-                         + rmu["total"]["digis"],
-                         digis_no_muon=tot["digis"] + re["EB"]["frames"] + re["EE"]["frames"] + res_es["frames"] + rh["HB"]["frames"] + rh["HE"]["frames"] + rhf["frames"],
-                         primitives=rtp["all"]["n"]),
+             tracker=trk, ecal=re, es=res_es, hcal=rh, hf=rhf, jet=jet, muon=rmu,
+             totals=dict(pixels=trk["pixels"]["digis"], strips_charged=trk["strips"]["charged"], strips_clear=trk["strips"]["clear"],
+                         calo_frames=frames, muon=rmu["total"]["digis"], in_file=held),
              seconds=time.time() - t0)
-    N["examples"] = examples(M["mu"], MU, PX, E, H, TP, rtp, axis)
+    N["examples"] = examples(M["mu"], MU, PX, E, H, axis)
     F = frames_of_jet(E, H, axis) if a.verbose >= 2 else []
     if a.verbose:
         narrate(N, say, a.verbose >= 2, E, H, F)
-    return N, dict(T=T, PX=PX, ST=ST, E=E, ES=ES, H=H, HF=HF, MU=MU, TP=TP, U=M["mu"], axis=axis)
+    return N, dict(T=T, PX=PX, ST=ST, E=E, ES=ES, H=H, HF=HF, MU=MU, U=M["mu"], axis=axis)
 
 
 def save(path: Path, N, R):
+    """The digi file: what the front ends hold when the first checkpoint is asked. Arrays named truth_* are the
+    privilege of a simulation (who deposited what) and are used only for book-keeping."""
     T = R["T"]
-    d = {}
-    for nm, D in (("pix", R["PX"]), ("str", R["ST"])):
-        h = D["hit"]
-        d[f"{nm}_det"] = T["det"][h]; d[f"{nm}_lay"] = T["lay"][h]
-        d[f"{nm}_x"] = T["x"][h]; d[f"{nm}_y"] = T["y"][h]; d[f"{nm}_z"] = T["z"][h]
-        d[f"{nm}_adc"] = D["adc"].astype(np.int16); d[f"{nm}_link"] = D["link"]; d[f"{nm}_bx"] = T["bx"][h]
-    for nm in ("TIB", "TID", "TOB", "TEC"):
-        d[f"noise_{nm}"] = R["ST"]["noise"][nm].astype(np.int16)
+    d = dict(axis=np.array(R["axis"]), mix_bx=np.array(N["mix"]["bx"]), seed=np.array(N["mix"]["seed"]))
+    D = R["PX"]; h = D["hit"]
+    d["pix_det"] = T["det"][h]; d["pix_lay"] = T["lay"][h]
+    d["pix_x"] = T["x"][h]; d["pix_y"] = T["y"][h]; d["pix_z"] = T["z"][h]
+    d["pix_adc"] = D["adc"].astype(np.int16); d["pix_link"] = D["link"]; d["pix_bx"] = T["bx"][h]
+    D = R["ST"]; h = D["hit"]                                       # every strip with charge: pulse height in counts, not yet cut
+    d["str_det"] = D["det"]; d["str_lay"] = T["lay"][h]; d["str_key"] = D["key"]
+    d["str_x"] = T["x"][h]; d["str_y"] = T["y"][h]; d["str_z"] = T["z"][h]
+    d["str_amp"] = D["amp"]; d["str_link"] = D["link"]; d["str_bx"] = T["bx"][h]; d["truth_str_early_bx"] = D["ebx"]; d["truth_str_late_bx"] = D["lbx"]
+    for nm in ("TIB", "TID", "TOB", "TEC"):                         # strips nobody crossed, above twice their noise: APV block, strip in it, height
+        F = D["free"][nm]
+        d[f"free_{nm}_blk"] = F["blk"]; d[f"free_{nm}_pos"] = F["pos"]; d[f"free_{nm}_amp"] = F["amp"]; d[f"free_{nm}_sigma"] = np.array(F["sigma"])
     for nm in ("EB", "EE"):
         P = R["E"][nm]
-        d[f"{nm}_code"] = P["codes"]; d[f"{nm}_adc"] = P["adc"]; d[f"{nm}_gid"] = P["gid"]; d[f"{nm}_written"] = P["written"]
-        d[f"{nm}_e_read"] = P["e_read"].astype(np.float32); d[f"{nm}_e_org"] = P["e_org"].astype(np.float32); d[f"{nm}_e_in"] = P["E_in"].astype(np.float32)
-        d[f"{nm}_tp"] = P["tp_et"].astype(np.float32); d[f"{nm}_tt"] = P["tt"].astype(np.int32); d[f"{nm}_full"] = P["full_tt"]
-        d[f"{nm}_a_zs"] = P["a_zs"].astype(np.float32); d[f"{nm}_light"] = P["light"].astype(np.float32)
-    d["ES_code"] = R["ES"]["codes"]; d["ES_adc"] = R["ES"]["adc"]; d["ES_keep"] = R["ES"]["keep"]
+        d[f"{nm}_code"] = P["codes"]; d[f"{nm}_adc"] = P["adc"]; d[f"{nm}_gid"] = P["gid"]; d[f"{nm}_light"] = P["light"].astype(np.float32)
+        d[f"{nm}_amp"] = P["amp"].astype(np.float32); d[f"{nm}_e_soi"] = P["e_soi"].astype(np.float32)
+        d[f"truth_{nm}_e_in"] = P["E_in"].astype(np.float32); d[f"truth_{nm}_samples"] = P["S"].astype(np.float32)
+    d["ES_code"] = R["ES"]["codes"]; d["ES_adc"] = R["ES"]["adc"]; d["ES_free_above_threshold"] = np.array(R["ES"]["free_above_threshold"])
+    d["truth_ES_e_in"] = R["ES"]["E_in"].astype(np.float32)
     for nm in ("HB", "HE"):
         P = R["H"][nm]
-        d[f"{nm}_code"] = P["codes"]; d[f"{nm}_qie"] = P["code"]; d[f"{nm}_kept"] = P["kept"]
-        d[f"{nm}_e_read"] = P["e_read"].astype(np.float32); d[f"{nm}_e_org"] = P["e_org"].astype(np.float32); d[f"{nm}_e_in"] = P["E_in"].astype(np.float32)
+        d[f"{nm}_code"] = P["codes"]; d[f"{nm}_qie"] = P["code"]; d[f"{nm}_level"] = P["level"]; d[f"{nm}_ped_fc"] = np.array(P["ped_fc"])
+        d[f"{nm}_amp"] = P["amp"].astype(np.float32); d[f"{nm}_e_read"] = P["e_read"].astype(np.float32)
+        d[f"truth_{nm}_e_in"] = P["E_in"].astype(np.float32); d[f"truth_{nm}_e_org"] = P["e_org"].astype(np.float32)
     P = R["HF"]
-    d["HF_code"] = P["codes"]; d["HF_qie"] = P["code"]; d["HF_pe_read"] = P["pe_read"].astype(np.float32); d["HF_pe_org"] = P["pe_org"].astype(np.float32)
-    d["HF_pe_in"] = P["E_in"].astype(np.float32)
-    for nm, P in R["TP"].items():                                   # the trigger primitives, tower by tower
-        d[f"tp_{nm}_ieta"] = P["ieta"].astype(np.int8); d[f"tp_{nm}_iphi"] = P["iphi"].astype(np.int8); d[f"tp_{nm}_wphi"] = P["wphi"].astype(np.int8)
-        d[f"tp_{nm}_count"] = P["count"].astype(np.uint8); d[f"tp_{nm}_et_in"] = P["et_in"].astype(np.float32)
+    d["HF_code"] = P["codes"]; d["HF_qie"] = P["code"]; d["HF_amp"] = P["amp"].astype(np.float32); d["HF_pe_read"] = P["pe_read"].astype(np.float32)
+    d["truth_HF_pe_org"] = P["pe_org"].astype(np.float32); d["truth_HF_pe_in"] = P["E_in"].astype(np.float32)
     U, MU = R["U"], R["MU"]                                         # the muon digis, with the position of the hit behind each
     for nm in ("DT", "CSC", "CSCwire", "RPC", "GEM"):
         h = MU[nm]["hit"]
@@ -1354,6 +1170,7 @@ def save(path: Path, N, R):
     d["mu_DT_tdc"] = MU["DT"]["tdc"].astype(np.int32); d["mu_DT_dist"] = MU["DT"]["dist"].astype(np.float32)
     d["mu_CSC_adc"] = MU["CSC"]["adc"]; d["mu_CSC_key"] = MU["CSC"]["key"]; d["mu_CSC_chamber"] = MU["CSC"]["chamber"].astype(np.int32)
     d["mu_CSCwire_word"] = MU["CSCwire"]["word"]; d["mu_CSCwire_key"] = MU["CSCwire"]["key"]
+    d["mu_RPC_noise_bx"] = MU["RPC"]["noise_bx"]                  # noise strips: a crossing, no position
     d["mu_RPC_bx"] = MU["RPC"]["bx"]; d["mu_GEM_bx"] = MU["GEM"]["bx"]; d["mu_GEM_strip"] = MU["GEM"]["strip"].astype(np.int16)
     np.savez_compressed(path, **d)
 
@@ -1389,11 +1206,10 @@ def main():
         save(HERE.parent / f"digis_{name}.npz", N, R)
     if a.log:
         a.log.write_text("\n".join(lines) + "\n")
-    t = N["tracker"]["total"]
-    print(f"standalone_DIGI {name}: {t['digis']:,} tracker digis (family {t['link']['signal']:,}, noise {t['noise']:,}), "
-          f"ECAL frames {N['ecal']['EB']['frames']} + {N['ecal']['EE']['frames']}, HB/HE frames {N['hcal']['HB']['frames']} + {N['hcal']['HE']['frames']}, "
-          f"muon digis {N['muon']['total']['digis']:,}, {N['tp']['all']['n']:,} trigger primitives ({N['tp']['all']['sum']:.1f} GeV); "
-          f"{N['seconds']:.0f} s")
+    t, c = N["tracker"], N["totals"]
+    print(f"standalone_DIGI {name}: {t['pixels']['digis']:,} pixel digis (family {t['pixels']['link']['signal']:,}); charge on {t['strips']['charged']:,} strips,"
+          f" {t['strips']['clear']:,} clear; a frame for each of {N['ecal']['EB']['frames'] + N['ecal']['EE']['frames']:,} crystals, {N['hcal']['HB']['frames'] + N['hcal']['HE']['frames']:,} tiles,"
+          f" {N['hf']['frames']:,} HF channels; {c['muon']:,} muon digis; {N['seconds']:.0f} s")
 
 
 if __name__ == "__main__":

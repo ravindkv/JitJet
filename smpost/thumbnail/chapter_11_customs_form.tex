@@ -1,0 +1,54 @@
+%% smpost/thumbnail/chapter_11_customs_form.tex : thumbnail of video 11/30,
+%% "Chapter-11 | The Digital Avatar at the Crossings: The Hits Become Digis". Motif:
+%% the hottest crystal of our jet becoming its digi. The pulse of the crystal
+%% (white, the shape of the release, example/DIGI/Standalone/release_DIGI.py) is
+%% read at the ten ticks of the 40 MHz clock (gold dots); under each tick the
+%% count that is held (standalone_DIGI.log, block [7]: 201 198 200 200 271 294
+%% 282 257 238 222); and under the sixth the fourteen bits that sit in the
+%% memory, two of the gain (red) and twelve of the count (gold): 01 000100100110.
+%% Compile: make thumbnails-youtube   (or: pdflatex chapter_11_customs_form)
+\documentclass[tikz,border=0pt]{standalone}
+\input{thumbnail_common}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\thumbbackground
+\thumbtext{11}{Chapter 11}{11 / 30}{The Digital Avatar\\at the Crossings}{Digitisation: the hits become whole numbers, and the numbers wait}
+
+%% the motif is squeezed towards the right edge, to stay clear of the title
+\begin{scope}[shift={(1.098,0)}, xscale=0.94]
+%% the clock: ten ticks 25 ns apart, and the pedestal
+\draw[trackcol, line width=0.9pt, opacity=0.8] (10.95,4.6) -- (18.3,4.6);
+\foreach \k in {0,...,9}
+  \draw[pu, line width=0.5pt, opacity=0.55, dash pattern=on 2pt off 2pt] ({11.4+0.72*\k},4.6) -- ({11.4+0.72*\k},7.75);
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=south east, inner sep=1pt] at (18.3,4.66) {pedestal: 200};
+%% the pulse of the crystal
+\draw[white, line width=2.6pt, line cap=round, line join=round] plot coordinates {
+(10.968,4.600) (13.272,4.600) (13.387,4.601) (13.502,4.616) (13.618,4.699) (13.733,4.913) (13.848,5.251) (13.963,5.690) (14.078,6.184) (14.194,6.576) (14.309,6.901) (14.424,7.121) (14.539,7.280) (14.654,7.370) (14.770,7.436) (14.885,7.465) (15.000,7.479) (15.115,7.474) (15.230,7.436) (15.346,7.396) (15.461,7.328) (15.576,7.255) (15.691,7.168) (15.806,7.076) (15.922,6.976) (16.037,6.881) (16.152,6.766) (16.267,6.669) (16.382,6.571) (16.498,6.472) (16.613,6.381) (16.728,6.284) (16.843,6.191) (16.958,6.097) (17.074,6.018) (17.189,5.932) (17.304,5.854) (17.419,5.779) (17.534,5.707) (17.650,5.636) (17.765,5.572) (17.880,5.510) (17.995,5.454) (18.110,5.397) (18.226,5.344)};
+%% the ten samples and their counts (count - 200, 94 counts = 3 cm)
+\foreach \k/\c in {0/201, 1/198, 2/200, 3/200, 4/271, 5/294, 6/282, 7/257, 8/238, 9/222}{
+  \pgfmathsetmacro{\yy}{4.6+3.0*(\c-200)/94}
+  \ifnum\k=5
+    \node[circle, fill=gold, draw=white, line width=1.2pt, inner sep=0pt, minimum size=11pt] at ({11.4+0.72*\k},\yy) {};
+    \node[gold, font=\sffamily\bfseries\normalsize, inner sep=1pt] (six) at ({11.4+0.72*\k},4.2) {\c};
+  \else
+    \node[circle, fill=gold, draw=navy, line width=0.6pt, inner sep=0pt, minimum size=8pt] at ({11.4+0.72*\k},\yy) {};
+    \node[trackcol, font=\sffamily\bfseries\footnotesize, inner sep=1pt] at ({11.4+0.72*\k},4.2) {\c};
+  \fi}
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=west, align=left, inner sep=2pt, fill=navytop, fill opacity=0.9, text opacity=1] at (10.95,6.1) {ten counts,\\25 ns apart: the\\digi of the crystal};
+%% the sixth sample as the memory keeps it: 2 bits of gain, 12 of count
+\draw[arrowg] (six.south) -- (15.0,3.3);
+\foreach \b [count=\i from 0] in {0,1}
+  \node[draw=bred, fill=navy, text=bred, line width=1pt, minimum width=0.375cm, minimum height=0.56cm, inner sep=0pt, font=\ttfamily\bfseries\normalsize] at ({11.72+0.42*\i},2.95) {\b};
+\foreach \b [count=\i from 0] in {0,0,0,1,0,0,1,0,0,1,1,0}
+  \node[draw=gold, fill=navy, text=gold, line width=1pt, minimum width=0.375cm, minimum height=0.56cm, inner sep=0pt, font=\ttfamily\bfseries\normalsize] at ({12.78+0.42*\i},2.95) {\b};
+\node[bred, font=\sffamily\scriptsize\bfseries, anchor=north, inner sep=1pt] at (11.93,2.58) {gain};
+\node[gold, font=\sffamily\scriptsize\bfseries, anchor=north, inner sep=1pt] at (15.09,2.58) {294, in twelve bits};
+\node[trackcol, font=\sffamily\scriptsize\itshape, anchor=north west, inner sep=1pt] at (11.5,2.05) {waiting in a memory on the detector, for 4 microseconds};
+\end{scope}
+%% the numbers to take away
+\node[yellow, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (18.3,9.05)
+  {4.7 GeV of our jet in one crystal};
+\node[pu!40!white, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (18.3,8.45)
+  {held as ten counts: 140 bits};
+\end{tikzpicture}
+\end{document}

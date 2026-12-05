@@ -1,61 +1,56 @@
-== the tracker, family and crowd: hits offered, inside the time window, digis by link ==
-            offered  in window   family   in time    early    late   noise     digis  per hit
-PXB         231,578     19,292    4,234    60,566    1,654       0       0    66,454     3.22
-PXF         158,860     13,320    1,838    26,926      546       0       0    29,310     2.33
-TIB         336,792     91,826    6,576    77,258   26,788   2,174   1,235   114,031     3.02
-TID         176,185     47,703    2,392    31,980    8,116     871     311    43,670     2.41
-TOB         341,176     93,706    6,195    76,120   34,539   1,919   2,579   121,352     3.01
-TEC         808,354    224,202   13,136   172,486   45,063   2,486   2,759   235,930     2.72
-pixels      390,438     32,612    6,072    87,492    2,200       0       0    95,764     2.88
-strips    1,662,507    457,437   28,299   357,844  114,506   7,450   6,884   514,983     2.81
-total     2,052,945    490,049   34,371   445,336  116,706   7,450   6,884   610,747     2.82
+== the tracker, family and crowd: hits offered, inside the time window, strips holding charge; pixels above threshold and strips above 5 sigma by link ==
+            offered  in window    charged   family   in time    early    late       all  per hit
+PXB         231,578     19,292         --    4,234    60,566    1,654       0    66,454     3.22
+PXF         158,860     13,320         --    1,838    26,926      546       0    29,310     2.33
+TIB         336,792     91,826    516,744    4,541    54,047   12,874     435    71,897     2.06
+TID         176,185     47,703    234,077    1,722    22,881    4,119     161    28,883     1.72
+TOB         341,176     93,706    487,112    4,356    53,465   18,723     348    76,892     2.09
+TEC         808,354    224,202  1,128,554    9,033   118,986   21,794     300   150,113     1.85
+pixels      390,438     32,612         --    6,072    87,492    2,200       0    95,764     2.88
+strips    1,662,507    457,437  2,366,487   19,652   249,379   57,510   1,244   327,785     1.93
+total     2,052,945    490,049         --   25,724   336,871   59,710   1,244   423,549     2.09
 
-== the calorimeters, family and crowd: energy received and read back by origin [GeV; HF: GeV at 0.37 p.e. per GeV] ==
-       cells     hit | received:   family   in time     early      late | read back:   family   in time     early      late |  frames
-EB    61,200  61,200 |               181.0     980.1   7,831.0   2,186.2 |               +177.1    +946.7   -1158.6    +722.7 |   1,837
-EE    17,376  16,497 |               457.0   3,163.8  28,327.7   7,766.3 |               +450.3   +3094.3   -4491.3   +2984.9 |     832
-HB     9,072   8,632 |               107.1     493.2   3,801.2   1,040.8 |                +92.7    +385.6    +333.6    +128.0 |   1,932
-HE     6,768   6,147 |               502.7   3,314.3  34,456.3   9,387.7 |               +463.8   +3031.6   +2127.3   +1948.5 |   3,805
-HF     1,728   1,671 |               4,462    63,751   570,968   157,638 |                +4494    +63646     +6742      +765 |   1,728
+== the calorimeters, family and crowd: energy received and held by the frames, by origin [GeV; HF: GeV at 0.37 p.e. per GeV] ==
+   (held: ECAL the sample of interest above the pedestal; HB, HE two slices; HF the slice of interest; before noise)
+       cells     hit | received:   family   in time     early      late | held:        family   in time     early      late |  frames  clear
+EB    61,200  61,200 |               181.0     980.1   7,831.0   2,186.2 |               +177.5    +950.7   +2026.2    +539.1 |  61,200    410
+EE    17,376  16,497 |               457.0   3,163.8  28,327.7   7,766.3 |               +442.7   +3034.7   +7757.7   +2174.8 |  17,376     67
+HB     9,072   8,632 |               107.1     493.2   3,801.2   1,040.8 |                +92.7    +385.6    +333.6    +128.0 |   9,072    350
+HE     6,768   6,147 |               502.7   3,314.3  34,456.3   9,387.7 |               +463.8   +3031.6   +2127.3   +1948.5 |   6,768  1,056
+HF     1,728   1,671 |               4,462    63,751   570,968   157,638 |                +4494    +63646     +6742      +765 |   1,728    468
 
 == the ledger of the digis: the family alone, with its own bunch crossing, with all sixteen ==
-collisions                  0           63          960
-trk_hits               12,623      175,766    2,052,945
-cal_hits               58,651      491,234    5,424,418
-PXB                     4,204       64,847       66,454
-PXF                     1,887       29,055       29,310
-TIB                     8,423       85,953      114,031
-TID                     2,983       34,942       43,670
-TOB                     9,323       85,885      121,352
-TEC                    17,432      190,407      235,930
-tracker                44,252      491,089      610,747
-tracker_family         35,010       34,776       34,371
-tracker_noise           9,242        8,633        6,884
-EB_tp                     427          734          593
-EB_full                    22           64           58
-EB                        589        1,816        1,837
-EE                        306          724          832
-ES                      1,904       13,446       24,680
-HB                      1,193        1,492        1,932
-HE                      1,585        2,825        3,805
-HF                      1,728        1,728        1,728
-DT                          0            1          132
-CSC                        64        1,344        7,856
-CSCwire                     5           71          321
-RPC                         9           12           38
-GEM                         0           11          165
-muon                       78        1,439        8,512
-all                    51,635      514,559      654,073
-primitives                682        2,310        2,099
-
-== the trigger primitives: towers above zero, summed ET and largest [GeV]; family alone | with its own crossing | with all sixteen ==
-EB     2448 |   427    284.5    9.0 |   734    563.0    9.5 |   593    462.0   10.5
-EE     1584 |    97     68.5    9.0 |   271    194.0   10.0 |   145    122.0   10.0
-HB     2304 |    74     56.5    3.5 |   196    190.5    8.0 |   228    218.5    8.0
-HE     1728 |    34     31.5    4.5 |   356    262.5    4.0 |   365    276.5    4.0
-HF      792 |    50    117.5   29.5 |   753   1690.5   30.5 |   768   1885.0   31.5
-all    8856 |   682    558.5   29.5 |  2310   2900.5   30.5 |  2099   2964.0   31.5
-9 x 9 towers around the axis of our jet, ECAL + HCAL: 27.5 + 19.0 | 35.5 + 23.5 | 33.5 + 22.5
+collisions                      0           63          960
+trk_hits                   12,623      175,766    2,052,945
+cal_hits                   58,651      491,234    5,424,418
+mu_hits                        82          220        1,402
+PXB                         4,204       64,847       66,454
+PXF                         1,887       29,055       29,310
+strips_charged             59,486      793,971    2,366,487
+strips_clear               19,878      268,694      327,785
+strips_clear_family        19,878       19,711       19,652
+free_two                  210,594      194,057      157,887
+free_five                       1            2            1
+EB                         61,200       61,200       61,200
+EB_vis                         31          133          410
+EE                         17,376       17,376       17,376
+EE_vis                          8           21           67
+ES                          1,611       14,390       82,682
+ES_vis                        879        7,957       12,016
+HB                          9,072        9,072        9,072
+HB_vis                        123          311          350
+HE                          6,768        6,768        6,768
+HE_vis                        355        1,622        1,056
+HF                          1,728        1,728        1,728
+HF_vis                         57        1,045          468
+DT                              0            1          132
+CSC                            64        1,344        7,856
+CSCwire                         5           71          321
+RPC                             9           12           38
+GEM                             0           11          165
+muon                           78        1,439        8,512
+in_file                   374,004    1,193,903    2,807,476
+visible                    27,500      375,124      446,428
 
 == the muon chambers, family and crowd: hits and digis by link ==
 DT       hits   209  digis    132  family    0  in time    1  early   103  late   28
@@ -64,12 +59,12 @@ CSCwire  hits   789  digis    321  family    5  in time   66  early   179  late 
 RPC      hits    35  digis     38  family    0  in time    5  early    24  late    2
 GEM      hits   220  digis    165  family    0  in time   11  early   104  late   50
 
-== the circle of our jet, Delta R < 0.4 around (-1.44, -2.71): transverse energy received / read back [GeV] ==
-signal   crystals    36.9 /   +36.6   HB, HE    33.2 /   +30.2
+== the circle of our jet, Delta R < 0.4 around (-1.44, -2.71): transverse energy received / held by the frames [GeV] ==
+signal   crystals    36.9 /   +36.5   HB, HE    33.2 /   +30.2
 intime   crystals    13.3 /   +12.9   HB, HE    11.5 /    +9.4
-early    crystals   115.5 /   -18.2   HB, HE   104.0 /    +7.6
-late     crystals    33.5 /   +10.9   HB, HE    28.4 /    +2.0
-with noise, every channel: crystals 45.8, HB, HE 49.0; written frames: 36.2, 48.2
-vector pT, cumulative (family, + in time, + early, + late): received 69.35 / 93.58 / 308.52 / 369.31; read back 66.15 / 87.96 / 77.54 / 90.14
-with noise 93.53; written frames 83.35
-take away: the circle received 369 GeV and the electronics read back 90; of the crowd's 306 GeV (scalar) they read 25; of the family's 70.1 they read 66.8, and 8.3 of that sits in frames not written
+early    crystals   115.5 /   +29.5   HB, HE   104.0 /    +7.6
+late     crystals    33.5 /    +7.6   HB, HE    28.4 /    +2.0
+with noise, every channel: crystals 91.5, HB, HE 49.0
+vector pT, cumulative (family, + in time, + early, + late): received 69.35 / 93.58 / 308.52 / 369.31; held 66.04 / 87.80 / 124.12 / 133.47
+with noise 138.28
+take away: the circle received 369 GeV, 69 from the family; the frames of our crossing hold 133 (138 with noise); of the crowd's 306 GeV (scalar) they hold 69, 22 of it from our own crossing; of the family's 70.1 they hold 66.7; family alone: 66.05, with noise 61.50

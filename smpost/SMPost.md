@@ -297,3 +297,40 @@ is the next film.
 Path:
 example/SIM/Standalone/animate_standalone_SIM.mp4
 chapter/chapter_10_SIM.tex
+
+
+### --------------------------------------
+(11/30) JitJet | Chapter-11 | The Digital Avatar at the Crossings: The Hits Become Digis
+
+The last film ended on energies: 12.6 thousand hits of our family in the
+silicon, 59 thousand deposits in the calorimeters. But no detector reads
+energy. It collects charge and holds whole numbers, and this stop is that
+translation: the numbers of one channel are a digi, the digital avatar of the
+hit. First the place: a cavern a hundred metres under Cessy, where the front
+end on the detector turns charge into numbers forty million times a second,
+and every channel keeps them in a memory while the Level-1 trigger takes its
+four microseconds to say yes or no. Then one sensor of each kind, first as a
+piece of hardware and then as a pulse. A pixel: 22 thousand electron-hole
+pairs drift at the Lorentz angle, and a pixel above 1600 electrons keeps an
+8-bit count, the only cut made before the trigger answers. A strip: a pulse
+twice as long as the clock, made short by deconvolution, and still 12 % of
+the crossing before ours in every reading. The hottest crystal of our jet:
+4.7 GeV become light, photoelectrons and ten samples, fourteen bits each,
+with sixteen bunch crossings lying under one pulse. A tile of the hadron
+calorimeter: a silicon photomultiplier with its dark counts and an 8-bit code
+written like an exponent and a mantissa. And the muon chambers outside the
+coil, where our family is a poor customer: a drift tube writes a time for a
+distance, a cathode strip chamber the eight samples of the three strips that
+share an avalanche, the wire groups, the GEM and the RPC just a strip and a
+bunch crossing; 8.5 thousand muon digis, most of them empty strips read
+along with a neighbour. Then the hits and their avatar side by side, down to
+the bits, and the circle of our jet on one clock: it received 70 GeV from
+the family and 306 from the crowd of sixteen crossings, and of the crowd's
+the frames still hold 69. Energy has become numbers, and nothing in them says
+whose they are. Nothing has been written either: 96 thousand pixels, charge
+on 2.4 million strips and a frame for every crystal and tile wait in their
+memories. Whether our family leaves the cavern at all is the next film.
+
+Path:
+example/DIGI/Standalone/animate_standalone_DIGI.mp4
+chapter/chapter_11_DIGI.tex

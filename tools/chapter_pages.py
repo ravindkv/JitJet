@@ -16,10 +16,11 @@ TARGET = 25               # a stop aims at this many pages ...
 TOLERANCE = 5             # ... and may exceed it by this much
 BUDGET = TARGET + TOLERANCE
 INTERLUDE_BUDGET = 8
-INTERLUDES = {3}          # chapters that are interludes (no standalone script)
+INTERLUDES = ("Whose Child Is It?",)   # interludes (no standalone script), by the start of their title: the chapter
+                                       # number changes with the draft set of JitJet.tex
 # Stops the author has allowed above the cap, by the start of their title (the chapter number changes with the
 # draft set of JitJet.tex): the cap that holds for them instead.
-ALLOWED = {"The Digital Avatar at the Crossings": 34}   # chapter 11: muon chambers and trigger primitives (2026-12-03)
+ALLOWED = {}
 
 ROOT = Path(__file__).resolve().parent.parent
 TOC = ROOT / "JitJet.toc"
@@ -60,10 +61,10 @@ def main():
             continue
         nxt = starts[i + 1][0] if i + 1 < len(starts) else total
         pages = (nxt - page) if nxt else None
-        interlude = int(number) in INTERLUDES
+        clean = re.sub(r"\\[a-zA-Z]+|[{}$]", "", title).strip()
+        interlude = clean.startswith(INTERLUDES)
         cap = INTERLUDE_BUDGET if interlude else BUDGET
         flag = ""
-        clean = re.sub(r"\\[a-zA-Z]+|[{}$]", "", title).strip()
         allowed = next((n for t, n in ALLOWED.items() if clean.startswith(t)), None)
         if allowed and not interlude:
             cap = allowed

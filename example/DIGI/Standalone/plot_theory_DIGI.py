@@ -6,13 +6,15 @@ seed as the record (standalone_DIGI.run), so that the samples of a channel can b
   python3 plot_theory_DIGI.py -o theory_DIGI.pdf     (half a minute; writes plot_theory_DIGI.json with the numbers the chapter quotes)
 
  page 1  the pixels: the count against the charge, and the counts of our family
- page 2  the strips: the APV25 pulse in peak and in deconvolution mode, and the strip digis by bunch crossing
+ page 2  the strips: the APV25 pulse in peak and in deconvolution mode, and the strips that stand clear of their noise, by bunch crossing
  page 3  the ECAL pulse and its ten samples; the frame of the hottest crystal of our jet, by origin
  page 4  the resolution of one channel: photostatistics, noise, quantisation, constant term
- page 5  the filter that forgets the past: its response by bunch crossing; what a threshold costs our jet
- page 6  the HCAL pulse in ten slices and the code of the QIE11
- page 7  the dark counts of the SiPMs and the zero suppression; the frame of the hottest tile of our jet
- page 8  one clock: what the circle of our jet received from each bunch crossing, and what the electronics read
+ page 5  the HCAL pulse in ten slices and the code of the QIE11
+ page 6  the dark counts of the SiPMs; the frame of the hottest tile of our jet
+ page 7  one clock: what the circle of our jet received from each bunch crossing, and what the frames hold of it
+
+The weights that make a crystal forget the past, the trigger primitives and everything that is decided after the
+first checkpoint has said yes are drawn in ../../L1T/Standalone.
 """
 from __future__ import annotations
 
@@ -101,19 +103,19 @@ def page_strip(pdf, N):
     for nm in ("TIB", "TID", "TOB", "TEC"):
         for k, v in tr[nm]["late_by_bx"].items():
             lb[int(k)] = lb.get(int(k), 0) + v
-    cnt = np.array([eb.get(int(x), 0) if x < 0 else (tr["strips"]["link"]["intime"] if x == 0 else lb.get(int(x), 0)) for x in BXS], float)
+    cnt = np.array([eb.get(int(x), 0) if x < 0 else (tr["strips"]["clear_by"]["intime"] if x == 0 else lb.get(int(x), 0)) for x in BXS], float)
     off = np.array([N["mix"]["per_bx"][str(int(x))] if isinstance(next(iter(N["mix"]["per_bx"])), str) else N["mix"]["per_bx"][int(x)] for x in BXS], float)
     col = [C["early"] if x < 0 else (C["intime"] if x == 0 else C["late"]) for x in BXS]
     b.bar(BXS, np.maximum(cnt, 0.5), color=col, width=0.8)
-    b.bar([-13.4], [tr["strips"]["link"]["signal"]], color=C["signal"], width=0.8)
-    b.bar([4.4], [tr["strips"]["noise"]], color=C["noise"], width=0.8)
-    for x, v in list(zip(BXS, cnt)) + [(-13.4, tr["strips"]["link"]["signal"]), (4.4, tr["strips"]["noise"])]:
+    b.bar([-13.4], [tr["strips"]["clear_by"]["signal"]], color=C["signal"], width=0.8)
+    b.bar([4.4], [max(tr["strips"]["free_above_five"], 0.5)], color=C["noise"], width=0.8)
+    for x, v in list(zip(BXS, cnt)) + [(-13.4, tr["strips"]["clear_by"]["signal"]), (4.4, tr["strips"]["free_above_five"])]:
         if v > 0:
             b.text(x, v * 1.25, f"{v:,.0f}", ha="center", fontsize=7, rotation=90)
     b.set_yscale("log"); b.set_ylim(10, 3e7)
-    b.set_xticks([-13.4] + list(BXS[::2]) + [4.4]); b.set_xticklabels(["family"] + [f"{x:+d}" for x in BXS[::2]] + ["noise"], fontsize=9)
-    b.set_xlabel("bunch crossing that gave most of the charge of the strip"); b.set_ylabel("strip digis written")
-    b.set_title(f"{tr['strips']['digis']:,} strip digis: the window in action")
+    b.set_xticks([-13.4] + list(BXS[::2]) + [4.4]); b.set_xticklabels(["family"] + [f"{x:+d}" for x in BXS[::2]] + ["nobody"], fontsize=9)
+    b.set_xlabel("bunch crossing that gave most of the charge of the strip"); b.set_ylabel("strips above five times their noise")
+    b.set_title(f"{tr['strips']['clear']:,} clear strips of {tr['strips']['charged']:,} holding charge")
     fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
     Q["strip"] = dict(w_m1=float(rel.apv_deco(25)), w_p1=float(rel.apv_deco(-25)), w_m2=float(rel.apv_deco(50)), w_p20=float(rel.apv_deco(20)), w_m30=float(rel.apv_deco(-30)),
                       early=int(sum(eb.values())), early_bx1=int(eb.get(-1, 0)), early_bx2=int(eb.get(-2, 0)), late=int(sum(lb.values())), late_bx1=int(lb.get(1, 0)),
@@ -150,14 +152,14 @@ def page_ecal_pulse(pdf, R):
         v = P["S"][j, dg.ORIGINS.index(o)] / lsb
         b.bar(s + 1, v, bottom=bot, color=C[o], width=0.7, label=f"{LAB[o]}: {P['E_in'][j, dg.ORIGINS.index(o)]:.3f} GeV received")
         bot = bot + v
-    b.plot(s + 1, P["adc"][j] - rel.ECAL_PEDESTAL, "ko", ms=6, label="what is written (minus the pedestal, 200)")
+    b.plot(s + 1, P["adc"][j] - rel.ECAL_PEDESTAL, "ko", ms=6, label="what the frame holds (minus the pedestal, 200)")
     b.set_xlabel("sample"); b.set_ylabel("counts above the pedestal (gain 12)"); b.set_xticks(s + 1)
     b.set_ylim(top=1.45 * float((P["adc"][j] - rel.ECAL_PEDESTAL).max()))
-    b.set_title(f"the hottest crystal of our jet: {P['e_read'][j]:.2f} GeV read back")
+    b.set_title(f"the hottest crystal of our jet: sample 6 says {P['e_soi'][j]:.2f} GeV")
     b.legend(fontsize=8.5, loc="upper left")
     fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
     Q["ecal_frame"] = dict(eta=float(P["eta"][j]), phi=float(P["phi"][j]), e_in={o: float(P["E_in"][j, i]) for i, o in enumerate(dg.ORIGINS)},
-                           samples=[int(x) for x in P["adc"][j]], a_zs=float(P["a_zs"][j]), e_read=float(P["e_read"][j]), light=float(P["light"][j]),
+                           samples=[int(x) for x in P["adc"][j]], e_soi=float(P["e_soi"][j]), e_soi_by={o: float(P["e_org"][j, i]) for i, o in enumerate(dg.ORIGINS)}, light=float(P["light"][j]),
                            peak_counts=float(P["S"][j, 0].max() / lsb), counts_per_gev=float(P["light"][j] / lsb),
                            shape=[float(x) for x in rel.ecal_shape("EB", ts)])
 
@@ -167,7 +169,7 @@ def page_resolution(pdf, N):
     e = np.logspace(-1, 2.5, 200)
     for ax, det, light, ttl in ((a, "EB", rel.ecal_light(0.5) ** 1.52, "one barrel crystal, 2025"),):
         lsb = rel.ECAL_LSB[det]
-        nfil = N["ecal"][det]["noise_filter_adc"] * lsb / light
+        nfil = N["ecal"][det]["noise_gev"] / light                      # the noise of one sample, with the lost light multiplied back
         terms = {"photostatistics, $1/\\sqrt{2250\\,E}$": 1 / np.sqrt(rel.ECAL_PE_GEV[det] * e),
                  f"noise, {1e3 * nfil:.0f} MeV$/E$": nfil / e,
                  "one count, $34\\,\\mathrm{MeV}/\\sqrt{12}/E$ (with the light lost)": lsb / math.sqrt(12) / light / e,
@@ -176,10 +178,9 @@ def page_resolution(pdf, N):
         for (k, v), col in zip(terms.items(), ("#3366cc", "#cc0000", "#999900", "0.5")):
             ax.plot(e, 100 * v, color=col, lw=1.5, label=k)
         ax.plot(e, 100 * tot, "k", lw=2.4, label="sum in quadrature")
-        ax.axvline(N["ecal"][det]["zs_gev"] / light, color="0.3", ls=":"); ax.text(N["ecal"][det]["zs_gev"] / light * 1.08, 60, "zero\nsuppression", fontsize=8.5)
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(0.05, 200); ax.set_xlabel("energy in the crystal [GeV]"); ax.set_ylabel(r"$\sigma_E/E$ [%]")
         ax.set_title(ttl); ax.legend(fontsize=8.5, loc="lower left")
-        Q["res_ecal"] = dict(light=float(light), noise_gev=float(nfil), zs_gev=float(N["ecal"][det]["zs_gev"] / light),
+        Q["res_ecal"] = dict(light=float(light), noise_gev=float(nfil),
                              photostat_1gev=float(1 / math.sqrt(rel.ECAL_PE_GEV[det])), lsb_gev=float(lsb), at_1gev=float(np.interp(1.0, e, tot)), at_50gev=float(np.interp(50.0, e, tot)))
     e = np.logspace(-0.7, 2.7, 200)
     r = N["hcal"]["HB"]
@@ -198,43 +199,6 @@ def page_resolution(pdf, N):
     b.set_title("one barrel HCAL channel, 2025"); b.legend(fontsize=8.5, loc="lower left")
     fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
     Q["res_hcal"] = dict(noise_gev=float(nz), photostat_1gev=float(math.sqrt((1 + lam) / (rel.HCAL_PE_GEV * r["contain"]))), at_10gev=float(np.interp(10.0, e, tot)))
-
-
-def page_filter(pdf, R, N):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 5.2))
-    rt, r0 = rel.filter_response(rel.ECAL_TP_W, rel.ECAL_TP_FIRST, "EB")
-    rz, _ = rel.filter_response(rel.ECAL_ZS_W, rel.ECAL_ZS_FIRST, "EB")
-    w = 0.38
-    a.bar(BXS - w / 2, [rt[int(x)] for x in BXS], width=w, color="#3366cc", label="trigger primitive: weights on samples 3-7")
-    a.bar(BXS + w / 2, [rz[int(x)] for x in BXS], width=w, color="#009900", label="readout zero suppression: samples 2-7")
-    a.axhline(0, color="k", lw=0.8)
-    e_, l_ = sum(v for k, v in rt.items() if k < 0), sum(v for k, v in rt.items() if k > 0)
-    a.text(-12.3, 0.72, f"primitive:\nearly crossings {e_:+.2f}\nlate crossings {l_:+.2f}\nall sixteen, equal: {1 + e_ + l_:.2f}", fontsize=9.5,
-           bbox=dict(boxstyle="round", fc="white", ec="0.6"))
-    a.set_xlabel("bunch crossing of the pulse"); a.set_ylabel("amplitude the filter returns, relative to bx 0")
-    a.set_title("weights that sum to zero: the past counts negative"); a.legend(fontsize=8.5, loc="lower right"); a.set_xticks(BXS[::2])
-    thr = np.linspace(0, 25, 51)
-    for det, col in (("EB", "#009900"), ("EE", "#66bb66")):
-        P = R["E"][det]
-        inc = in_circle(P, R["axis"])
-        et_sig = P["e_org"][inc, dg.O_SIG] / np.cosh(P["eta"][inc])
-        az = P["a_zs"][inc]
-        frac = np.array([et_sig[az >= x].sum() for x in thr]) / max(et_sig.sum(), 1e-9)
-        nwr = np.array([(P["a_zs"] >= x).sum() for x in thr])
-        a2 = b
-        a2.plot(thr, 100 * frac, color=col, lw=2, label=f"{det}: family's $E_T$ in the circle still written ({et_sig.sum():.1f} GeV at 0)")
-        a2.axvline(rel.ECAL_ZS_ADC[det], color=col, ls=":")
-        Q[f"zs_{det}"] = dict(et_signal=float(et_sig.sum()), kept_at_thr=float(np.interp(rel.ECAL_ZS_ADC[det], thr, frac)), frames_at_thr=int(np.interp(rel.ECAL_ZS_ADC[det], thr, nwr)),
-                              frames_at_3sigma=int(np.interp(3 * N["ecal"][det]["noise_filter_adc"], thr, nwr)), n=int(len(P["codes"])))
-    b.set_xlabel("threshold on the filter amplitude [counts]"); b.set_ylabel("share of the family's energy written [%]"); b.set_ylim(0, 105)
-    c = b.twinx()
-    for det, col in (("EB", "#009900"), ("EE", "#66bb66")):
-        P = R["E"][det]
-        c.plot(thr, [(P["a_zs"] >= x).sum() for x in thr], color=col, lw=1.2, ls="--")
-    c.set_yscale("log"); c.set_ylabel("crystals above the threshold, whole detector (dashed)"); c.grid(False)
-    b.set_title("what a threshold costs our jet (dotted: the thresholds of 2025)"); b.legend(fontsize=8.5, loc="lower left")
-    fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
-    Q["filter"] = dict(tp={int(k): float(v) for k, v in rt.items()}, zs={int(k): float(v) for k, v in rz.items()}, tp_early=float(e_), tp_late=float(l_))
 
 
 def page_hcal_pulse(pdf):
@@ -281,8 +245,7 @@ def page_hcal_noise(pdf, R, N):
         empty = P["E_in"].sum(axis=1) <= 0
         v = P["code"][:, :4].ravel()                         # the first slices hold no signal of ours
         a.hist(v, bins=bins, histtype="step", color=col, lw=1.6, density=True,
-               label=f"{nm}: {N['hcal'][nm]['dark_pe_per_slice']:.1f} dark counts per slice, level {N['hcal'][nm]['zs_level']}")
-        a.axvline(N["hcal"][nm]["zs_level"], color=col, ls=":")
+               label=f"{nm}: {N['hcal'][nm]['dark_pe_per_slice']:.1f} dark counts per slice, median code {np.median(v):.0f}")
     a.set_xlabel("QIE11 code of a slice before the slice of interest"); a.set_ylabel("share of the channels"); a.set_xlim(-1, 60)
     a.set_title("a channel with nothing in it: pedestal and dark counts"); a.legend(fontsize=9)
     P = R["H"]["HE"] if in_circle(R["H"]["HE"], R["axis"]).any() else R["H"]["HB"]
@@ -295,15 +258,15 @@ def page_hcal_noise(pdf, R, N):
         b.bar(s + 1, v, bottom=bot, color=C[o], width=0.7, label=f"{LAB[o]}: {P['E_in'][j, dg.ORIGINS.index(o)]:.2f} GeV received")
         bot = bot + v
     fc = rel.qie_charge(P["code"][j])
-    b.plot(s + 1, (fc - N["hcal"][nm]["pedestal_fc"]) / rel.HCAL_FC_PE, "ko", ms=6, label="what is written: charge of the code minus the pedestal, in photoelectrons")
+    b.plot(s + 1, (fc - N["hcal"][nm]["pedestal_fc"]) / rel.HCAL_FC_PE, "ko", ms=6, label="what the frame holds: charge of the code minus the pedestal, in photoelectrons")
     for k in s:
         b.text(k + 1, max(bot[k], (fc[k] - N["hcal"][nm]["pedestal_fc"]) / rel.HCAL_FC_PE) + 6, str(int(P["code"][j, k])), ha="center", fontsize=8.5)
-    b.set_xlabel("time slice (numbers: the code written)"); b.set_ylabel("fired SiPM pixels"); b.set_xticks(s + 1)
+    b.set_xlabel("time slice (numbers: the code)"); b.set_ylabel("fired SiPM pixels"); b.set_xticks(s + 1)
     b.set_ylim(0, 1.75 * bot.max())
-    b.set_title(f"the hottest {nm} channel of our jet: {P['e_read'][j]:.2f} GeV read back"); b.legend(fontsize=8, loc="upper left")
+    b.set_title(f"the hottest {nm} channel of our jet: two slices say {P['e_read'][j]:.2f} GeV"); b.legend(fontsize=8, loc="upper left")
     fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
     Q["hcal_frame"] = dict(det=nm, eta=float(P["eta"][j]), phi=float(P["phi"][j]), e_in={o: float(P["E_in"][j, i]) for i, o in enumerate(dg.ORIGINS)},
-                           codes=[int(x) for x in P["code"][j]], pe_signal=[int(x) for x in P["pe"][j, 0]], e_read=float(P["e_read"][j]), kept=bool(P["kept"][j]))
+                           codes=[int(x) for x in P["code"][j]], pe_signal=[int(x) for x in P["pe"][j, 0]], e_read=float(P["e_read"][j]), amp=float(P["amp"][j]))
 
 
 def page_clock(pdf, N):
@@ -317,20 +280,19 @@ def page_clock(pdf, N):
     a.axhline(fam, color="k", ls="--"); a.text(-12.4, fam + 1.5, f"the family: {fam:.0f} GeV", fontsize=9.5)
     a.set_xlabel("bunch crossing"); a.set_ylabel(r"$E_T$ received in the circle of our jet [GeV]"); a.set_xticks(BXS[::2])
     a.set_title("what the cells received from the crowd (chapter 10)"); a.legend(fontsize=9, loc="upper right"); a.set_ylim(0, fam * 1.2)
-    rz, _ = rel.filter_response(rel.ECAL_ZS_W, rel.ECAL_ZS_FIRST, "EB")
-    wz = np.array([rz[int(x)] for x in BXS])
+    wz = np.array([float(rel.ecal_shape("EB", -25.0 * x)) for x in BXS])      # height of a pulse of crossing bx at the sample of interest
     two = np.array([rel.hcal_slice_fractions(25.0 * x)[0][rel.HCAL_SOI:rel.HCAL_SOI + 2].sum() for x in BXS]) / N["hcal"]["HB"]["contain"]
-    b.bar(BXS - 0.2, ec * wz, color="#009900", width=0.4, label=f"crystals x filter weight: {np.sum(ec * wz):+.0f} GeV")
+    b.bar(BXS - 0.2, ec * wz, color="#009900", width=0.4, label=f"crystals x height of the pulse in sample 6: {np.sum(ec * wz):+.0f} GeV")
     b.bar(BXS + 0.2, hc * two, color="#cc3333", width=0.4, label=f"HB, HE x share in two slices: {np.sum(hc * two):+.0f} GeV")
     b.axhline(0, color="k", lw=0.8)
-    er = np.array(j["ecal"]["et_read"]); hr = np.array(j["hcal"]["et_read"])
+    er = np.array(j["ecal"]["et_held"]); hr = np.array(j["hcal"]["et_held"])
     top = max((ec * wz).max(), (hc * two).max())
     b.set_ylim(1.5 * min((ec * wz).min(), -1.0), 1.75 * top)
     b.text(-12.4, 1.68 * top,
            "as digitised, hit by hit:\n" + f"crystals: in time {er[2]:+.1f}, early {er[1]:+.1f}, late {er[3]:+.1f} GeV\n" + f"HB, HE:  in time {hr[2]:+.1f}, early {hr[1]:+.1f}, late {hr[3]:+.1f} GeV",
            fontsize=9, va="top", bbox=dict(boxstyle="round", fc="white", ec="0.6"))
-    b.set_xlabel("bunch crossing"); b.set_ylabel(r"$E_T$ the electronics read back [GeV]"); b.set_xticks(BXS[::2])
-    b.set_title("what the electronics make of it"); b.legend(fontsize=9, loc="upper right")
+    b.set_xlabel("bunch crossing"); b.set_ylabel(r"$E_T$ the frames hold [GeV]"); b.set_xticks(BXS[::2])
+    b.set_title("what the frames of our crossing hold of it"); b.legend(fontsize=8.5, loc="center left")
     fig.tight_layout(); pdf.savefig(fig); plt.close(fig)
     Q["clock"] = dict(ecal_bx=[float(x) for x in ec], hcal_bx=[float(x) for x in hc], w_ecal=[float(x) for x in wz], w_hcal=[float(x) for x in two],
                       per_bx_mean=float((ec + hc).mean()), hcal_w_m1=float(two[11]), hcal_w_p1=float(two[13]), hcal_w_m2=float(two[10]))
@@ -347,7 +309,6 @@ def main():
         page_strip(pdf, N)
         page_ecal_pulse(pdf, R)
         page_resolution(pdf, N)
-        page_filter(pdf, R, N)
         page_hcal_pulse(pdf)
         page_hcal_noise(pdf, R, N)
         page_clock(pdf, N)

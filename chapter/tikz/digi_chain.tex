@@ -10,14 +10,14 @@
 \node[st] (p) at (5.85,0)  {pulse\\{\scriptsize longer than $25\ns$}};
 \node[st] (s) at (8.55,0)  {samples\\{\scriptsize one per $25\ns$}};
 \node[st] (n) at (11.25,0) {counts\\{\scriptsize pedestal, noise, rounding}};
-\node[st,fill=red!10] (z) at (13.95,0) {written?\\{\scriptsize threshold, zero suppression}};
+\node[st,fill=red!10] (z) at (13.95,0) {held\\{\scriptsize in a memory, until the trigger answers}};
 \node[io,fill=green!15] (d) at (17.0,0) {\textbf{digis}\\\digiChainDigis};
 \foreach \a/\b in {h/c,c/p,p/s,s/n,n/z,z/d} \draw[->] (\a)--(\b);
 \node[note] at (3.15,-1.05) {fluctuates:\\$\sqrt{N}$};
 \node[note] at (5.85,-1.05) {the crossings\\before ours are\\still in it};
 \node[note] at (8.55,-1.05) {the window:\\which crossings\\are heard};
 \node[note] at (11.25,-1.05) {energy is added:\\noise};
-\node[note] at (13.95,-1.05) {energy is removed:\\what is small\\is not written};
+\node[note] at (13.95,-1.05) {nothing is cut,\\except by the\\pixel chip};
 % ---------------- the windows
 \begin{scope}[shift={(4.35,-7.15)},x=0.0245cm,y=0.62cm]
 \fill[orange!13] (-312.5,0.4) rectangle (87.5,6.6);

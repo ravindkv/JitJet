@@ -122,6 +122,7 @@ HF_FRACTIONS = (0.012, 0.848, 0.140)                            # [ours] share o
 # ----------------------------------------------------------------------------------------------- trigger primitives
 # The grid of the calorimeter trigger: towers |ieta| = 1..28 (barrel and endcaps, 72 in phi) and 30..41 (HF).
 TT_ETA = np.array([0.087 * i for i in range(21)] + [1.830, 1.930, 2.043, 2.172, 2.322, 2.500, 2.650, 3.000])     # edges of |ieta| = 1..28
+DISPLAY_ECAL_ADC, DISPLAY_HCAL_ADC = 15.0, 20.0                # [ours, as the companion] the cut of a display: no cut of the detector
 TP_LSB, TP_MAX = 0.5, 255                                       # 8 bits of 0.5 GeV of transverse energy: at most 127.5 GeV
 # ECAL [python] SimCalorimetry/EcalTrigPrimAlgos (the FENIX chips): a sample below the pedestal is set to zero
 # (EcalFenixLinearizer), the five crystals of a strip are added, the five weights ECAL_TP_W are applied to the strip

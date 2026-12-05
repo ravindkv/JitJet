@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The tables of chapter 11 and the record of the stop.
+"""The tables of chapter 11 and the record of the stop (the event as the front ends hold it; what is written after
+the first checkpoint has said yes is tabulated in ../../L1T/Standalone).
 
 Reads what standalone_DIGI.py wrote for the three samples (the family alone, with its own bunch crossing, with all
 sixteen: standalone_DIGI_{signal,intime,mixed}.json and ../digis_mixed.npz), the release-only numbers of
@@ -8,7 +9,7 @@ validate_DIGI.py and the hits of chapter 10 (add_hits_SIM.json), and writes
   digi_ledger.tex / .txt     the tables of the chapter as LaTeX macros and as text
   tables_DIGI.json           every number of those tables
   ../event_DIGI.lhe          the record of chapter 10 followed by the tables of this stop: a summary and one row
-                             per calorimeter channel in the circle of our jet, with its ten samples
+                             per calorimeter channel with a clear pulse in the circle of our jet, with its ten samples
 
   python3 tables_DIGI.py          # a second
   python3 tables_DIGI.py -v       # prints the text tables
@@ -54,38 +55,49 @@ def numbers(J, V, A):
     M, S = J["mixed"], J["signal"]
     t, ts = M["tracker"], S["tracker"]
     N = {}
-    N["tracker"] = {k: dict(offered=t[k]["offered_all"], window=t[k]["in_window_all"], digis=t[k]["digis"], link=t[k]["link"], noise=t[k]["noise"],
-                            per_hit=ts[k]["per_hit_signal"], window_by=t[k]["in_window"], offered_by=t[k]["offered"]) for k in ("PXB", "PXF", "TIB", "TID", "TOB", "TEC")}
-    for grp in ("pixels", "strips"):
-        N["tracker"][grp] = dict(offered=t[grp]["offered"], window=t[grp]["in_window"], digis=t[grp]["digis"], link=t[grp]["link"], noise=t[grp]["noise"],
-                                 per_hit=ts[grp]["link"]["signal"] / max(ts[grp]["in_window_by"]["signal"], 1))
-    N["tracker"]["total"] = dict(offered=t["total"]["offered"], window=t["total"]["in_window"], digis=t["total"]["digis"], link=t["total"]["link"], noise=t["total"]["noise"],
-                                 per_hit=ts["total"]["link"]["signal"] / max(sum(ts[k]["in_window"]["signal"] for k in ("PXB", "PXF", "TIB", "TID", "TOB", "TEC")), 1))
+    N["tracker"] = {}
+    for k in ("PXB", "PXF"):
+        N["tracker"][k] = dict(offered=t[k]["offered_all"], window=t[k]["in_window_all"], charged=None, digis=t[k]["digis"], by=t[k]["link"], per_hit=ts[k]["per_hit_signal"])
+    for k in ("TIB", "TID", "TOB", "TEC"):
+        N["tracker"][k] = dict(offered=t[k]["offered_all"], window=t[k]["in_window_all"], charged=t[k]["charged"], digis=t[k]["clear"], by=t[k]["clear_by"], per_hit=ts[k]["clear_per_hit_signal"],
+                               sigma=t[k]["sigma_adc"])
+    N["tracker"]["pixels"] = dict(offered=t["pixels"]["offered"], window=t["pixels"]["in_window"], charged=None, digis=t["pixels"]["digis"], by=t["pixels"]["link"],
+                                  per_hit=ts["pixels"]["link"]["signal"] / max(ts["pixels"]["in_window_by"]["signal"], 1))
+    N["tracker"]["strips"] = dict(offered=t["strips"]["offered"], window=t["strips"]["in_window"], charged=t["strips"]["charged"], digis=t["strips"]["clear"], by=t["strips"]["clear_by"],
+                                  per_hit=ts["strips"]["clear_by"]["signal"] / max(ts["strips"]["in_window_by"]["signal"], 1),
+                                  charged_per_hit=ts["strips"]["charged_by"]["signal"] / max(ts["strips"]["in_window_by"]["signal"], 1))
+    tot_by = {o: t["pixels"]["link"][o] + t["strips"]["clear_by"][o] for o in O}
+    N["tracker"]["total"] = dict(offered=t["total"]["offered"], window=t["total"]["in_window"], charged=None, digis=t["pixels"]["digis"] + t["strips"]["clear"], by=tot_by,
+                                 per_hit=(ts["pixels"]["link"]["signal"] + ts["strips"]["clear_by"]["signal"]) / max(ts["pixels"]["in_window_by"]["signal"] + ts["strips"]["in_window_by"]["signal"], 1))
     N["oot_share_offered"] = 1.0 - (sum(t[k]["offered"]["signal"] + t[k]["offered"]["intime"] for k in ("PXB", "PXF", "TIB", "TID", "TOB", "TEC")) / t["total"]["offered"])
-    N["signal_share"] = t["total"]["link"]["signal"] / t["total"]["digis"]
-    N["strip_early_share"] = t["strips"]["link"]["early"] / t["strips"]["digis"]
+    N["signal_share"] = tot_by["signal"] / N["tracker"]["total"]["digis"]
+    N["strip_early_share"] = t["strips"]["clear_by"]["early"] / t["strips"]["clear"]
     N["pix_per_offered"] = t["pixels"]["digis"] / t["pixels"]["offered"]
-    N["strip_per_offered"] = t["strips"]["digis"] / t["strips"]["offered"]
+    N["strip_per_offered"] = t["strips"]["clear"] / t["strips"]["offered"]
+    N["window_share"] = t["total"]["in_window"] / t["total"]["offered"]
     N["samples"] = {}
     for s in SAMPLES:
         j = J[s]
-        N["samples"][s] = dict(collisions=j["mix"]["collisions"], trk_hits=j["mix"]["trk_hits"], cal_hits=j["mix"]["cal_hits"],
-                               **{k: j["tracker"][k]["digis"] for k in ("PXB", "PXF", "TIB", "TID", "TOB", "TEC")},
-                               tracker=j["tracker"]["total"]["digis"], tracker_family=j["tracker"]["total"]["link"]["signal"], tracker_noise=j["tracker"]["total"]["noise"],
+        N["samples"][s] = dict(collisions=j["mix"]["collisions"], trk_hits=j["mix"]["trk_hits"], cal_hits=j["mix"]["cal_hits"], mu_hits=j["mix"]["mu_hits"],
+                               PXB=j["tracker"]["PXB"]["digis"], PXF=j["tracker"]["PXF"]["digis"], pixels=j["tracker"]["pixels"]["digis"],
+                               pixels_family=j["tracker"]["pixels"]["link"]["signal"],
+                               strips_charged=j["tracker"]["strips"]["charged"], strips_clear=j["tracker"]["strips"]["clear"],
+                               strips_clear_family=j["tracker"]["strips"]["clear_by"]["signal"],
+                               free_two=j["tracker"]["strips"]["free_above_two"], free_five=j["tracker"]["strips"]["free_above_five"],
                                EB=j["ecal"]["EB"]["frames"], EE=j["ecal"]["EE"]["frames"], ES=j["es"]["frames"], HB=j["hcal"]["HB"]["frames"], HE=j["hcal"]["HE"]["frames"], HF=j["hf"]["frames"],
-                               EB_full=j["ecal"]["EB"]["towers_full"], EE_full=j["ecal"]["EE"]["towers_full"], EB_tp=j["ecal"]["EB"]["tp_n"], EB_tp_sum=j["ecal"]["EB"]["tp_sum"],
-                               EE_tp=j["ecal"]["EE"]["tp_n"], EE_tp_sum=j["ecal"]["EE"]["tp_sum"],
-                               e_written_ecal=j["ecal"]["EB"]["e_written"] + j["ecal"]["EE"]["e_written"], e_written_hcal=j["hcal"]["HB"]["e_written"] + j["hcal"]["HE"]["e_written"],
-                               all=j["totals"]["digis"], jet=j["jet"]["rows"], jet_ecal=j["jet"]["ecal"], jet_hcal=j["jet"]["hcal"],
-                               muon=j["muon"]["total"]["digis"], mu_hits=j["mix"]["mu_hits"], primitives=j["tp"]["all"]["n"], primitives_sum=j["tp"]["all"]["sum"],
+                               EB_vis=j["ecal"]["EB"]["frames_visible"], EE_vis=j["ecal"]["EE"]["frames_visible"], ES_vis=j["es"]["frames_visible"],
+                               HB_vis=j["hcal"]["HB"]["frames_visible"], HE_vis=j["hcal"]["HE"]["frames_visible"], HF_vis=j["hf"]["frames_visible"],
+                               HB_vis_empty=j["hcal"]["HB"]["frames_visible_empty"], HE_vis_empty=j["hcal"]["HE"]["frames_visible_empty"],
+                               calo_frames=j["totals"]["calo_frames"], in_file=j["totals"]["in_file"],
+                               visible=j["tracker"]["pixels"]["digis"] + j["tracker"]["strips"]["clear"] + j["muon"]["total"]["digis"]
+                               + sum(j[a][b]["frames_visible"] for a, b in (("ecal", "EB"), ("ecal", "EE"), ("hcal", "HB"), ("hcal", "HE"))) + j["es"]["frames_visible"] + j["hf"]["frames_visible"],
+                               e_soi_ecal=sum(j["ecal"][d]["e_soi"][o] for d in ("EB",) for o in O), e_read_hcal=j["hcal"]["HB"]["e_read_all"] + j["hcal"]["HE"]["e_read_all"],
+                               jet=j["jet"]["rows"], jet_ecal=j["jet"]["ecal"], jet_hcal=j["jet"]["hcal"],
+                               muon=j["muon"]["total"]["digis"],
                                DT=j["muon"]["DT"]["digis"], CSC=j["muon"]["CSC"]["strips"], CSCwire=j["muon"]["CSCwire"]["digis"], RPC=j["muon"]["RPC"]["digis"], GEM=j["muon"]["GEM"]["digis"])
     N["ecal"], N["hcal"], N["hf"], N["es"] = M["ecal"], M["hcal"], M["hf"], M["es"]
-    N["ecal_signal"], N["hcal_signal"] = S["ecal"], S["hcal"]
+    N["ecal_signal"], N["hcal_signal"], N["es_signal"] = S["ecal"], S["hcal"], S["es"]
     N["jet"] = M["jet"]
-    N["tp"] = {s: {k: v for k, v in J[s]["tp"].items()} for s in SAMPLES}
-    for s in SAMPLES:                                       # the 9 x 9 grids are for the figure, not for the tables
-        for g in ("ecal", "hcal"):
-            N["tp"][s]["jet"][g] = {k: v for k, v in N["tp"][s]["jet"][g].items() if k not in ("count", "et_in")}
     N["muon"] = {s: J[s]["muon"] for s in SAMPLES}
     N["examples"] = {s: J[s]["examples"] for s in SAMPLES}
     N["jet_signal"] = S["jet"]
@@ -94,12 +106,14 @@ def numbers(J, V, A):
     N["validate"] = V
     j = M["jet"]
     crowd_in = sum(j[g]["et_in"][i] for g in ("ecal", "hcal") for i in (1, 2, 3))
-    crowd_rd = sum(j[g]["et_read"][i] for g in ("ecal", "hcal") for i in (1, 2, 3))
+    crowd_held = sum(j[g]["et_held"][i] for g in ("ecal", "hcal") for i in (1, 2, 3))
     fam_in = j["ecal"]["et_in"][0] + j["hcal"]["et_in"][0]
-    fam_rd = j["ecal"]["et_read"][0] + j["hcal"]["et_read"][0]
-    N["takeaway"] = dict(received=j["rows"]["pt_received"][-1], read=j["rows"]["pt_read"][-1], frames=j["rows"]["pt_frames"], written=j["rows"]["pt_written"],
-                         crowd_in=crowd_in, crowd_read=crowd_rd, family_in=fam_in, family_read=fam_rd,
-                         family_lost_zs=j["ecal"]["et_lost_signal"] + j["hcal"]["et_lost_signal"])
+    fam_held = j["ecal"]["et_held"][0] + j["hcal"]["et_held"][0]
+    N["takeaway"] = dict(received=j["rows"]["pt_received"][-1], received_family=j["rows"]["pt_received"][0], held=j["rows"]["pt_held"][-1], held_family=j["rows"]["pt_held"][0],
+                         frames=j["rows"]["pt_frames"], crowd_in=crowd_in, crowd_held=crowd_held, family_in=fam_in, family_held=fam_held,
+                         crowd_held_intime=j["ecal"]["et_held"][2] + j["hcal"]["et_held"][2], channels=j["ecal"]["cells"] + j["hcal"]["cells"],
+                         visible=j["ecal"]["visible"] + j["hcal"]["visible"],
+                         alone_held=S["jet"]["rows"]["pt_held"][-1], alone_frames=S["jet"]["rows"]["pt_frames"])
     return N
 
 
@@ -114,8 +128,8 @@ def latex(N) -> str:
         if k == "pixels":
             b.append("\\midrule")
         name = {"pixels": "pixels", "strips": "strips", "total": "tracker"}.get(k, k)
-        b.append(f"{name} & {lay.get(k, '')} & {th(r['offered'])} & {th(r['window'])} & {th(r['link']['signal'])} & {th(r['link']['intime'])} & {th(r['link']['early'])} & "
-                 f"{th(r['link']['late'])} & {th(r['noise'])} & {th(r['digis'])} & {r['per_hit']:.2f} \\\\")
+        b.append(f"{name} & {lay.get(k, '')} & {th(r['offered'])} & {th(r['window'])} & {th(r['charged']) if r['charged'] else '--'} & {th(r['by']['signal'])} & {th(r['by']['intime'])} & {th(r['by']['early'])} & "
+                 f"{th(r['by']['late'])} & {th(r['digis'])} & {r['per_hit']:.2f} \\\\")
     L.append("\\newcommand{\\digiTrackerRows}{%\n" + "\n".join(b) + "}")
 
     def calo(names, src, e_key="e_in", r_key="e_read", nd=1):
@@ -123,10 +137,10 @@ def latex(N) -> str:
         for k in names:
             r = src[k]
             ein, erd = r[e_key], r[r_key]
-            rows.append(f"{k} & {th(r['cells'])} & {th(r['cells_hit_all'])} & " + " & ".join(th(ein[o], nd) for o in O) + " & " + " & ".join(("$" + ("+" if erd[o] >= 0 else "-") + th(abs(erd[o]), nd) + "$") for o in O)
-                        + f" & {th(r['frames'])} \\\\")
+            rows.append(f"{k} & {th(r['cells'])} & {th(r['cells_hit_all'])} & " + " & ".join(th(ein[o], nd) for o in O) + " & " + " & ".join(th(erd[o], nd) for o in O)
+                        + f" & {th(r['frames'])} & {th(r['frames_visible'])} \\\\")
         return "\n".join(rows)
-    L.append("\\newcommand{\\digiEcalRows}{%\n" + calo(("EB", "EE"), N["ecal"]) + "}")
+    L.append("\\newcommand{\\digiEcalRows}{%\n" + calo(("EB", "EE"), N["ecal"], r_key="e_soi") + "}")
     hf = dict(N["hf"]); hf["e_in"] = {o: v / 0.37 for o, v in N["hf"]["pe_in"].items()}; hf["e_read"] = {o: v / 0.37 for o, v in N["hf"]["pe_read"].items()}
     L.append("\\newcommand{\\digiHcalRows}{%\n" + calo(("HB", "HE"), N["hcal"]) + "\n" + calo(("HF",), {"HF": hf}, nd=0) + "}")
     # the ledger of the digis: three samples
@@ -136,23 +150,20 @@ def latex(N) -> str:
     b.append("tracker hits offered & " + " & ".join(th(s[k]["trk_hits"]) for k in SAMPLES) + " \\\\")
     b.append("deposits in calorimeter cells offered & " + " & ".join(th(s[k]["cal_hits"]) for k in SAMPLES) + " \\\\")
     b.append("hits in muon chambers offered & " + " & ".join(th(s[k]["mu_hits"]) for k in SAMPLES) + " \\\\\\midrule")
-    for key, lab in (("PXB", "PXB pixels"), ("PXF", "PXF pixels"), ("TIB", "TIB strips"), ("TID", "TID strips"), ("TOB", "TOB strips"), ("TEC", "TEC strips")):
-        b.append(f"{lab} & " + " & ".join(th(s[k][key]) for k in SAMPLES) + " \\\\")
-    b.append("\\quad tracker digis & " + " & ".join(th(s[k]["tracker"]) for k in SAMPLES) + " \\\\")
-    b.append("\\quad of them linked to the family & " + " & ".join(th(s[k]["tracker_family"]) for k in SAMPLES) + " \\\\")
-    b.append("\\quad of them noise & " + " & ".join(th(s[k]["tracker_noise"]) for k in SAMPLES) + " \\\\\\midrule")
-    b.append("EB trigger towers above zero / read in full & " + " & ".join(f"{s[k]['EB_tp']} / {s[k]['EB_full']}" for k in SAMPLES) + " \\\\")
-    for key, lab in (("EB", "EB frames written, of $61\\,200$"), ("EE", f"EE frames written, of ${th(N['ecal']['EE']['cells'])}$"), ("ES", f"ES strips written, of ${th(N['es']['strips'])}$"),
-                     ("HB", "HB frames kept, of $9\\,072$"), ("HE", "HE frames kept, of $6\\,768$"), ("HF", "HF frames (all are written)")):
-        b.append(f"{lab} & " + " & ".join(th(s[k][key]) for k in SAMPLES) + " \\\\")
+    b.append("pixels above threshold (PXB / PXF) & " + " & ".join(f"{th(s[k]['PXB'])} / {th(s[k]['PXF'])}" for k in SAMPLES) + " \\\\")
+    b.append("strips holding charge & " + " & ".join(th(s[k]["strips_charged"]) for k in SAMPLES) + " \\\\")
+    b.append("\\quad of them above five times their noise & " + " & ".join(th(s[k]["strips_clear"]) for k in SAMPLES) + " \\\\")
+    b.append("\\quad\\quad of them linked to the family & " + " & ".join(th(s[k]["strips_clear_family"]) for k in SAMPLES) + " \\\\")
+    b.append("strips nobody crossed, above $2\\sigma$ / $5\\sigma$ & " + " & ".join(f"{th(s[k]['free_two'])} / {s[k]['free_five']}" for k in SAMPLES) + " \\\\\\midrule")
+    for key, lab in (("EB", "EB frames, one per crystal / with a clear pulse"), ("EE", "EE frames / with a clear pulse"), ("ES", "ES frames, one per strip with a deposit / clear"),
+                     ("HB", "HB frames, one per channel / with a clear pulse"), ("HE", "HE frames / with a clear pulse"), ("HF", "HF frames / with a clear pulse")):
+        b.append(f"{lab} & " + " & ".join(f"{th(s[k][key])} / {th(s[k][key + '_vis'])}" for k in SAMPLES) + " \\\\")
     b.append("\\midrule DT wires with a time & " + " & ".join(th(s[k]["DT"]) for k in SAMPLES) + " \\\\")
     b.append("CSC strips read (boards of 16) / wire groups & " + " & ".join(f"{th(s[k]['CSC'])} / {th(s[k]['CSCwire'])}" for k in SAMPLES) + " \\\\")
     b.append("RPC / GEM strips & " + " & ".join(f"{th(s[k]['RPC'])} / {th(s[k]['GEM'])}" for k in SAMPLES) + " \\\\")
-    b.append("\\midrule all digis & " + " & ".join(th(s[k]["all"]) for k in SAMPLES) + " \\\\")
-    b.append("trigger primitives sent (towers above zero) & " + " & ".join(th(s[k]["primitives"]) for k in SAMPLES) + " \\\\")
-    b.append("\\quad their summed $E_T$ [GeV] & " + " & ".join(th(s[k]["primitives_sum"], 1) for k in SAMPLES) + " \\\\")
-    b.append("energy in the written ECAL frames [GeV] & " + " & ".join(th(s[k]["e_written_ecal"]) for k in SAMPLES) + " \\\\")
-    b.append("energy in the kept HB, HE frames [GeV] & " + " & ".join(th(s[k]["e_written_hcal"]) for k in SAMPLES) + " \\\\")
+    b.append("\\midrule channels in the file (\\file{digis_<sample>.npz}) & " + " & ".join(th(s[k]["in_file"]) for k in SAMPLES) + " \\\\")
+    b.append("\\quad that a display would show & " + " & ".join(th(s[k]["visible"]) for k in SAMPLES) + " \\\\")
+    b.append("energy the HB, HE frames hold in two slices [GeV] & " + " & ".join(th(s[k]["e_read_hcal"]) for k in SAMPLES) + " \\\\")
     L.append("\\newcommand{\\digiLedgerRows}{%\n" + "\n".join(b) + "}")
     # the circle of our jet
     j = N["jet"]
@@ -161,13 +172,12 @@ def latex(N) -> str:
     idx = {o: dg.ORIGINS.index(o) for o in O}
     for o in O:
         i = idx[o]
-        ei, er, hi, hr = j["ecal"]["et_in"][i], j["ecal"]["et_read"][i], j["hcal"]["et_in"][i], j["hcal"]["et_read"][i]
-        b.append(f"{lab[o]} & {ei:.1f} & ${er:+.1f}$ & {hi:.1f} & ${hr:+.1f}$ & {ei + hi:.1f} & ${er + hr:+.1f}$ \\\\")
-    ei, er, hi, hr = (sum(j[g][k]) for g, k in (("ecal", "et_in"), ("ecal", "et_read"), ("hcal", "et_in"), ("hcal", "et_read")))
-    b.append(f"\\midrule sum & {ei:.1f} & ${er:+.1f}$ & {hi:.1f} & ${hr:+.1f}$ & {ei + hi:.1f} & ${er + hr:+.1f}$ \\\\")
+        ei, er, hi, hr = j["ecal"]["et_in"][i], j["ecal"]["et_held"][i], j["hcal"]["et_in"][i], j["hcal"]["et_held"][i]
+        b.append(f"{lab[o]} & {ei:.1f} & {er:.1f} & {hi:.1f} & {hr:.1f} & {ei + hi:.1f} & {er + hr:.1f} \\\\")
+    ei, er, hi, hr = (sum(j[g][k]) for g, k in (("ecal", "et_in"), ("ecal", "et_held"), ("hcal", "et_in"), ("hcal", "et_held")))
+    b.append(f"\\midrule sum & {ei:.1f} & {er:.1f} & {hi:.1f} & {hr:.1f} & {ei + hi:.1f} & {er + hr:.1f} \\\\")
     b.append(f"with noise and rounding, every channel & & {j['ecal']['et_all']:.1f} & & {j['hcal']['et_all']:.1f} & & {j['ecal']['et_all'] + j['hcal']['et_all']:.1f} \\\\")
-    b.append(f"in the frames that are written & & {j['ecal']['et_written']:.1f} & & {j['hcal']['et_written']:.1f} & & {j['ecal']['et_written'] + j['hcal']['et_written']:.1f} \\\\")
-    b.append(f"channels in the circle / written & \\multicolumn{{2}}{{r}}{{{th(j['ecal']['cells'])} / {j['ecal']['written']}}} & \\multicolumn{{2}}{{r}}{{{j['hcal']['cells']} / {j['hcal']['written']}}} & & \\\\")
+    b.append(f"channels in the circle / with a clear pulse & \\multicolumn{{2}}{{r}}{{{th(j['ecal']['cells'])} / {j['ecal']['visible']}}} & \\multicolumn{{2}}{{r}}{{{j['hcal']['cells']} / {j['hcal']['visible']}}} & & \\\\")
     L.append("\\newcommand{\\digiCircleRows}{%\n" + "\n".join(b) + "}")
     # the ledger of our jet
     rw = j["rows"]
@@ -177,67 +187,41 @@ def latex(N) -> str:
     b.append(f"\\ledgerrow{{what the cells of its circle received from the family (chapter 10)}}{{{sc['signal']['pt']:.2f}}}{{--}}{{{th(sc['signal']['cells'])}}}{{--}}")
     b.append(f"\\ledgerrow{{\\quad from the family and all sixteen crossings (chapter 10)}}{{{sc['late']['pt']:.2f}}}{{--}}{{{th(sc['late']['cells_cum'])}}}{{$+{sc['late']['pt'] - sc['signal']['pt']:.2f}$}}")
     prev = sc["late"]["pt"]
-    labs = ["read back by the electronics: the family", "\\quad with the in-time crowd", "\\quad with the early crowd, $\\bx=-12\\ldots-1$", "\\quad with the late crowd, $\\bx=+1\\ldots+3$"]
-    for i, (lb, v) in enumerate(zip(labs, rw["pt_read"])):         # the first row starts a new count: no difference
+    labs = ["held by the frames of our crossing: the family", "\\quad with the in-time crowd", "\\quad with the early crowd, $\\bx=-12\\ldots-1$", "\\quad with the late crowd, $\\bx=+1\\ldots+3$"]
+    for i, (lb, v) in enumerate(zip(labs, rw["pt_held"])):         # the first row starts a new count: no difference
         b.append(f"\\ledgerrow{{{lb}}}{{{v:.2f}}}{{--}}{{--}}{{" + ("--" if i == 0 else f"${v - prev:+.2f}$") + "}")
         prev = v
     nch = j["ecal"]["cells"] + j["hcal"]["cells"]
     b.append(f"\\ledgerrow{{\\quad with noise, pedestals and rounding to counts}}{{{rw['pt_frames']:.2f}}}{{--}}{{{th(nch)}}}{{${rw['pt_frames'] - prev:+.2f}$}}")
-    b.append(f"\\ledgerrow{{the frames that are written}}{{{rw['pt_written']:.2f}}}{{--}}{{{j['ecal']['written'] + j['hcal']['written']}}}{{${rw['pt_written'] - rw['pt_frames']:+.2f}$}}")
-    tpj = {k: json.load(open(HERE / f"standalone_DIGI_{k}.json"))["tp"]["jet"]["sum"] for k in ("signal", "mixed")}
-    b.append(f"\\ledgerrow{{trigger primitives of the $9\\times9$ towers at its axis, alone}}{{{tpj['signal']:.1f}}}{{--}}{{--}}{{--}}")
-    b.append(f"\\ledgerrow{{\\quad with the $960$ collisions of sixteen crossings}}{{{tpj['mixed']:.1f}}}{{--}}{{--}}{{${tpj['mixed'] - tpj['signal']:+.1f}$}}")
     L.append("\\newcommand{\\digiJetRows}{%\n" + "\n".join(b) + "}")
     # the agreement table
     V = N["validate"]; C = V["cmssw"]
     S = N["samples"]
     t0 = N["tracker"]
     b = []
-    b.append(f"pixels written per hit of the family & ${t0['pixels']['per_hit']:.2f}$ & -- & ${C['pix_per_hit']:.2f}$ \\\\")
-    b.append(f"strips written per hit of the family & ${t0['strips']['per_hit']:.2f}$ & -- & ${C['strip_per_hit']:.2f}$ \\\\")
-    b.append(f"noise strips written, family alone & ${th(S['signal']['tracker_noise'])}$ & ${th(V['strip_noise']['formula'])}$ & ${th(C['strip_noise'])}$ \\\\")
-    b.append(f"weight of a strip hit of $\\bx=-1$ / $+1$ & -- & ${V['apv']['25']:.3f}$ / ${V['apv']['-25']:.3f}$ & the same file \\\\ \\midrule")
-    b.append(f"tracker hits offered, family and crowd & ${th(t0['total']['offered'])}$ & -- & ${th(C['trk_hits_mixed'])}$ \\\\")
-    b.append(f"\\quad out of time & ${100 * N['oot_share_offered']:.0f}\\,\\%$ & -- & ${100 * C['trk_oot_share']:.0f}\\,\\%$ \\\\")
+    b.append(f"pixels above threshold per hit of the family & ${t0['pixels']['per_hit']:.2f}$ & -- & ${C['pix_per_hit']:.2f}$ \\\\")
+    b.append(f"count of a pixel that holds $23\\,940$ electrons, a track alone & -- & ${V['pixel']['adc_all']}$ & the same formula \\\\")
+    b.append(f"pixel digis, family alone / with crowd & ${th(S['signal']['pixels'])}$ / ${th(S['mixed']['pixels'])}$ & -- & ${th(C['pix_digis'][0])}$ / ${th(C['pix_digis'][1])}$ \\\\")
     b.append(f"pixel digis per pixel hit offered & ${N['pix_per_offered']:.2f}$ & -- & ${C['pix_per_offered']:.2f}$ \\\\")
-    b.append(f"strip digis per strip hit offered & ${N['strip_per_offered']:.2f}$ & -- & ${C['strip_per_offered']:.2f}$ \\\\")
-    b.append(f"strip digis of early crossings & ${100 * N['strip_early_share']:.0f}\\,\\%$ & -- & ${100 * C['strip_early_share']:.0f}\\,\\%$ \\\\")
-    b.append(f"strip digis of late crossings & ${th(t0['strips']['link']['late'])}$ & -- & ${th(C['strip_late'])}$ \\\\")
-    b.append(f"family's share of the tracker digis & ${100 * N['signal_share']:.1f}\\,\\%$ & -- & ${100 * C['signal_share']:.1f}\\,\\%$ \\\\ \\midrule")
-    b.append(f"ECAL primitive, weight of twelve early crossings & -- & ${V['EB_tp']['early']:+.3f}$ & ${C['tp_early']:+.3f}$ \\\\")
-    b.append(f"\\quad of three late crossings & -- & ${V['EB_tp']['late']:+.3f}$ & ${C['tp_late']:+.3f}$ \\\\")
-    b.append(f"\\quad a crowd equal in all sixteen & -- & ${V['EB_tp']['steady']:.3f}$ & ${C['tp_steady']:.3f}$ \\\\")
-    b.append(f"EB frames written, family alone / with crowd & ${S['signal']['EB']}$ / ${th(S['mixed']['EB'])}$ & -- & ${C['eb_frames'][0]}$ / ${C['eb_frames'][1]}$ \\\\")
-    b.append(f"EE frames written & ${S['signal']['EE']}$ / ${S['mixed']['EE']}$ & -- & ${C['ee_frames'][0]}$ / ${C['ee_frames'][1]}$ \\\\")
-    b.append(f"EB towers read in full & ${S['signal']['EB_full']}$ / ${S['mixed']['EB_full']}$ & -- & ${C['eb_full_towers'][0]}$ / ${C['eb_full_towers'][1]}$ \\\\")
-    b.append(f"empty EB towers that send a primitive & -- & ${100 * V['tp_noise']['fraction']:.0f}\\,\\%$ & ${100 * C['tp_eb_noise']:.0f}\\,\\%$ \\\\")
-    te = N["tp"]["signal"]["ECAL"]
-    b.append(f"ECAL primitives from towers below 0.25\\,GeV & ${te['n_empty']}$, ${te['tp_empty']:.0f}$\\,GeV & -- & ${C['tp_ecal_empty'][0]}$, ${C['tp_ecal_empty'][1]:.0f}$\\,GeV \\\\")
-    b.append(f"\\quad sent / received in the towers above it & ${te['tp_matched'] / te['et_in_matched']:.2f}$ & -- & ${C['tp_ecal_matched'][2] / C['tp_ecal_matched'][1]:.2f}$ \\\\ \\midrule")
+    b.append(f"tracker hits offered, family and crowd & ${th(t0['total']['offered'])}$ & -- & ${th(C['trk_hits'][1])}$ \\\\")
+    b.append(f"\\quad out of time & ${100 * N['oot_share_offered']:.0f}\\,\\%$ & -- & ${100 * C['trk_oot_share']:.0f}\\,\\%$ \\\\ \\midrule")
+    b.append(f"weight of a strip hit of $\\bx=-1$ / $+1$ & -- & ${V['apv']['25']:.3f}$ / ${V['apv']['-25']:.3f}$ & the same file \\\\")
+    b.append(f"strips nobody crossed above $2\\sigma$ / $5\\sigma$, family alone & ${th(S['signal']['free_two'])}$ / ${S['signal']['free_five']}$ & ${th(V['strip_noise']['two'])}$ / ${V['strip_noise']['five']:.1f}$ & not kept \\\\")
+    b.append(f"strips above $5\\sigma$ per hit of the family & ${t0['strips']['per_hit']:.2f}$ & -- & ${C['strip_linked_signal'] / C['strip_hits_signal']:.2f}$ (FED rule) \\\\ \\midrule")
+    b.append(f"crystal pulse in the sample of interest, $\\bx=-1$ / $+1$ & -- & ${V['ecal_soi']['EB']['by_bx']['-1']:.3f}$ / ${V['ecal_soi']['EB']['by_bx']['1']:.3f}$ & the same shape \\\\")
+    for d in ("EB", "EE"):
+        b.append(f"{d} frames with a clear pulse, alone / with crowd & ${S['signal'][d + '_vis']}$ / ${S['mixed'][d + '_vis']}$ & -- & ${C['visible'][d][0]}$ / ${C['visible'][d][2]}$ \\\\")
+    b.append(f"ES strips with a clear pulse & ${th(S['signal']['ES_vis'])}$ / ${th(S['mixed']['ES_vis'])}$ & -- & ${th(C['visible']['ES'][0])}$ / ${th(C['visible']['ES'][2])}$ \\\\ \\midrule")
     fr = V["hcal_slices"]
     b.append(f"HB, HE pulse in the slice of interest / the next & -- & ${fr[rel.HCAL_SOI]:.2f}$ / ${fr[rel.HCAL_SOI + 1]:.2f}$ & ${C['hcal_slices'][0]}$ / ${C['hcal_slices'][1]}$ \\\\")
-    b.append(f"HB, HE frames kept, family alone / with crowd & ${th(S['signal']['HB'] + S['signal']['HE'])}$ / ${th(S['mixed']['HB'] + S['mixed']['HE'])}$ & ${th(V['hcal_noise']['total'])}$ (empty) & ${th(C['hbhe_kept'][0])}$ / ${th(C['hbhe_kept'][1])}$ \\\\")
-    hw = V["hcal_tp"]["response"]
-    b.append(f"HB, HE primitive, a pulse of $\\bx=-1$ / $-2$ & -- & ${hw['-1']:+.2f}$ / ${hw['-2']:+.2f}$ & set to zero \\\\")
-    b.append(f"trigger primitives sent, family alone / with crowd & ${th(S['signal']['primitives'])}$ / ${th(S['mixed']['primitives'])}$ & -- & ${th(C['tp']['all'][0][0])}$ / ${th(C['tp']['all'][1][0])}$ \\\\")
-    tj = N["tp"]
-    b.append(f"\\quad in the $9\\times9$ towers of the jet [GeV] & ${tj['signal']['jet']['sum']:.1f}$ / ${tj['mixed']['jet']['sum']:.1f}$ & -- & ${sum(C['tp_jet'][0]):.1f}$ / ${sum(C['tp_jet'][1]):.1f}$ \\\\ \\midrule")
-    b.append(f"muon digis, family with crowd & ${th(S['mixed']['muon'])}$ & -- & ${th(C['muon_all'])}$ \\\\")
+    hn = V["hcal_noise"]
+    b.append(f"code of an empty HB / HE channel, family alone & ${N['hcal_signal']['HB']['pedestal_code']:.0f}$ / ${N['hcal_signal']['HE']['pedestal_code']:.0f}$ & ${hn['HB']['code_median']:.0f}$ / ${hn['HE']['code_median']:.0f}$ & database \\\\")
+    for d in ("HB", "HE", "HF"):
+        b.append(f"{d} frames with a clear pulse, alone / with crowd & ${th(S['signal'][d + '_vis'])}$ / ${th(S['mixed'][d + '_vis'])}$ & -- & ${C['visible'][d][0]}$ / ${C['visible'][d][2]}$ \\\\")
+    b.append(f"\\midrule muon digis, family with crowd & ${th(S['mixed']['muon'])}$ & -- & ${th(C['muon_all'])}$ \\\\")
     b.append(f"\\quad CSC strips with a pulse & ${th(sum(N['muon']['mixed']['CSC']['link'][o] for o in ('signal', 'intime', 'early', 'late')))}$ & -- & ${th(sum(C['muon']['CSC'][1:]))}$ \\\\")
-    b.append(f"all digis, family alone / with crowd & ${th(S['signal']['all'])}$ / ${th(S['mixed']['all'])}$ & -- & ${th(C['digis'][0])}$ / ${th(C['digis'][1])}$ \\\\")
+    b.append(f"longest drift in a DT cell [TDC counts] & ${int(N['muon']['mixed']['DT']['drift_max'] / rel.DT_TDC_NS)}$ & ${V['muon']['dt_drift_max_counts']}$ & the same constants \\\\")
     L.append("\\newcommand{\\digiNumbersRows}{%\n" + "\n".join(b) + "}")
-    # the trigger primitives: family alone and with the crowd, next to the release on its own event
-    b = []
-    tpS, tpM = N["tp"]["signal"], N["tp"]["mixed"]
-    lab = {"EB": "ECAL barrel (EB)", "EE": "ECAL endcap (EE)", "HB": "HCAL barrel (HB)", "HE": "HCAL endcap (HE)", "HF": "forward (HF)", "all": "all"}
-    for k in ("EB", "EE", "HB", "HE", "HF", "all"):
-        if k == "all":
-            b.append("\\midrule")
-        a_, m_ = tpS[k], tpM[k]
-        c_ = C["tp"][k]
-        b.append(f"{lab[k]} & {th(a_['towers'])} & {th(a_['n'])} & {th(a_['sum'], 1)} & {a_['max']:.1f} & {th(m_['n'])} & {th(m_['sum'], 1)} & {m_['max']:.1f}"
-                 f" & {th(c_[0][0])} & {th(c_[0][1], 1)} & {th(c_[1][0])} & {th(c_[1][1], 1)} \\\\")
-    L.append("\\newcommand{\\digiTpRows}{%\n" + "\n".join(b) + "}")
     # the muon chambers: family with crowd
     mu = N["muon"]["mixed"]
     b = []
@@ -252,7 +236,7 @@ def latex(N) -> str:
     L.append("\\newcommand{\\digiMuonRows}{%\n" + "\n".join(b) + "}")
     # the chain picture
     L.append(f"\\newcommand{{\\digiChainHits}}{{{th(t0['total']['offered'])} tracker hits\\\\{th(N['samples']['mixed']['cal_hits'])} cell deposits}}")
-    L.append(f"\\newcommand{{\\digiChainDigis}}{{{th(S['mixed']['tracker'])} pixels and strips\\\\{th(S['mixed']['EB'] + S['mixed']['EE'])} crystals, {th(S['mixed']['HB'] + S['mixed']['HE'])} tiles}}")
+    L.append(f"\\newcommand{{\\digiChainDigis}}{{{th(S['mixed']['pixels'])} pixels, {th(S['mixed']['strips_charged'])} strips\\\\{th(S['mixed']['calo_frames'])} calorimeter frames}}")
     return "\n".join(L) + "\n"
 
 
@@ -260,31 +244,29 @@ def latex(N) -> str:
 def text(N) -> str:
     out = []
     t = N["tracker"]
-    out.append("== the tracker, family and crowd: hits offered, inside the time window, digis by link ==")
-    out.append(f"{'':8s} {'offered':>10s} {'in window':>10s} {'family':>8s} {'in time':>9s} {'early':>8s} {'late':>7s} {'noise':>7s} {'digis':>9s} {'per hit':>8s}")
+    out.append("== the tracker, family and crowd: hits offered, inside the time window, strips holding charge; pixels above threshold and strips above 5 sigma by link ==")
+    out.append(f"{'':8s} {'offered':>10s} {'in window':>10s} {'charged':>10s} {'family':>8s} {'in time':>9s} {'early':>8s} {'late':>7s} {'all':>9s} {'per hit':>8s}")
     for k in ("PXB", "PXF", "TIB", "TID", "TOB", "TEC", "pixels", "strips", "total"):
         r = t[k]
-        out.append(f"{k:8s} {tt(r['offered']):>10s} {tt(r['window']):>10s} {tt(r['link']['signal']):>8s} {tt(r['link']['intime']):>9s} {tt(r['link']['early']):>8s} {tt(r['link']['late']):>7s}"
-                   f" {tt(r['noise']):>7s} {tt(r['digis']):>9s} {r['per_hit']:8.2f}")
+        out.append(f"{k:8s} {tt(r['offered']):>10s} {tt(r['window']):>10s} {(tt(r['charged']) if r['charged'] else '--'):>10s} {tt(r['by']['signal']):>8s} {tt(r['by']['intime']):>9s} {tt(r['by']['early']):>8s} {tt(r['by']['late']):>7s}"
+                   f" {tt(r['digis']):>9s} {r['per_hit']:8.2f}")
     out.append("")
-    out.append("== the calorimeters, family and crowd: energy received and read back by origin [GeV; HF: GeV at 0.37 p.e. per GeV] ==")
-    out.append(f"{'':4s} {'cells':>7s} {'hit':>7s} | received: {'family':>8s} {'in time':>9s} {'early':>9s} {'late':>9s} | read back: {'family':>8s} {'in time':>9s} {'early':>9s} {'late':>9s} | {'frames':>7s}")
+    out.append("== the calorimeters, family and crowd: energy received and held by the frames, by origin [GeV; HF: GeV at 0.37 p.e. per GeV] ==")
+    out.append("   (held: ECAL the sample of interest above the pedestal; HB, HE two slices; HF the slice of interest; before noise)")
+    out.append(f"{'':4s} {'cells':>7s} {'hit':>7s} | received: {'family':>8s} {'in time':>9s} {'early':>9s} {'late':>9s} | held:      {'family':>8s} {'in time':>9s} {'early':>9s} {'late':>9s} | {'frames':>7s} {'clear':>6s}")
     for k, r in list(N["ecal"].items()) + list(N["hcal"].items()):
+        held = r["e_soi"] if "e_soi" in r else r["e_read"]
         out.append(f"{k:4s} {tt(r['cells']):>7s} {tt(r['cells_hit_all']):>7s} |           " + " ".join(f"{tt(r['e_in'][o], 1):>9s}" for o in O) + " |            "
-                   + " ".join(f"{r['e_read'][o]:>+9.1f}" for o in O) + f" | {tt(r['frames']):>7s}")
+                   + " ".join(f"{held[o]:>+9.1f}" for o in O) + f" | {tt(r['frames']):>7s} {tt(r['frames_visible']):>6s}")
     r = N["hf"]
     out.append(f"{'HF':4s} {tt(r['cells']):>7s} {tt(r['cells_hit_all']):>7s} |           " + " ".join(f"{tt(r['pe_in'][o] / 0.37, 0):>9s}" for o in O) + " |            "
-               + " ".join(f"{r['pe_read'][o] / 0.37:>+9.0f}" for o in O) + f" | {tt(r['frames']):>7s}")
+               + " ".join(f"{r['pe_read'][o] / 0.37:>+9.0f}" for o in O) + f" | {tt(r['frames']):>7s} {tt(r['frames_visible']):>6s}")
     out.append("")
     out.append("== the ledger of the digis: the family alone, with its own bunch crossing, with all sixteen ==")
     s = N["samples"]
-    for key in ("collisions", "trk_hits", "cal_hits", "PXB", "PXF", "TIB", "TID", "TOB", "TEC", "tracker", "tracker_family", "tracker_noise", "EB_tp", "EB_full", "EB", "EE", "ES", "HB", "HE", "HF", "DT", "CSC", "CSCwire", "RPC", "GEM", "muon", "all", "primitives"):
-        out.append(f"{key:16s} " + " ".join(f"{tt(s[k][key]):>12s}" for k in SAMPLES))
-    out.append("")
-    out.append("== the trigger primitives: towers above zero, summed ET and largest [GeV]; family alone | with its own crossing | with all sixteen ==")
-    for k in ("EB", "EE", "HB", "HE", "HF", "all"):
-        out.append(f"{k:4s} {N['tp']['mixed'][k]['towers']:>6d} | " + " | ".join(f"{N['tp'][s_][k]['n']:>5d} {N['tp'][s_][k]['sum']:>8.1f} {N['tp'][s_][k]['max']:>6.1f}" for s_ in SAMPLES))
-    out.append("9 x 9 towers around the axis of our jet, ECAL + HCAL: " + " | ".join(f"{N['tp'][s_]['jet']['ecal']['sum']:.1f} + {N['tp'][s_]['jet']['hcal']['sum']:.1f}" for s_ in SAMPLES))
+    for key in ("collisions", "trk_hits", "cal_hits", "mu_hits", "PXB", "PXF", "strips_charged", "strips_clear", "strips_clear_family", "free_two", "free_five", "EB", "EB_vis", "EE", "EE_vis",
+                "ES", "ES_vis", "HB", "HB_vis", "HE", "HE_vis", "HF", "HF_vis", "DT", "CSC", "CSCwire", "RPC", "GEM", "muon", "in_file", "visible"):
+        out.append(f"{key:20s} " + " ".join(f"{tt(s[k][key]):>12s}" for k in SAMPLES))
     out.append("")
     out.append("== the muon chambers, family and crowd: hits and digis by link ==")
     mu = N["muon"]["mixed"]
@@ -293,17 +275,18 @@ def text(N) -> str:
         out.append(f"{k:8s} hits {r[hk]:>5d}  digis {r[dk]:>6d}  family {r['link']['signal']:>4d}  in time {r['link']['intime']:>4d}  early {r['link']['early']:>5d}  late {r['link']['late']:>4d}")
     out.append("")
     j = N["jet"]
-    out.append(f"== the circle of our jet, Delta R < 0.4 around ({j['eta']:.2f}, {j['phi']:.2f}): transverse energy received / read back [GeV] ==")
+    out.append(f"== the circle of our jet, Delta R < 0.4 around ({j['eta']:.2f}, {j['phi']:.2f}): transverse energy received / held by the frames [GeV] ==")
     for o in O:
         i = dg.ORIGINS.index(o)
-        out.append(f"{o:8s} crystals {j['ecal']['et_in'][i]:7.1f} / {j['ecal']['et_read'][i]:+7.1f}   HB, HE {j['hcal']['et_in'][i]:7.1f} / {j['hcal']['et_read'][i]:+7.1f}")
-    out.append(f"with noise, every channel: crystals {j['ecal']['et_all']:.1f}, HB, HE {j['hcal']['et_all']:.1f}; written frames: {j['ecal']['et_written']:.1f}, {j['hcal']['et_written']:.1f}")
+        out.append(f"{o:8s} crystals {j['ecal']['et_in'][i]:7.1f} / {j['ecal']['et_held'][i]:+7.1f}   HB, HE {j['hcal']['et_in'][i]:7.1f} / {j['hcal']['et_held'][i]:+7.1f}")
+    out.append(f"with noise, every channel: crystals {j['ecal']['et_all']:.1f}, HB, HE {j['hcal']['et_all']:.1f}")
     rw = j["rows"]
-    out.append("vector pT, cumulative (family, + in time, + early, + late): received " + " / ".join(f"{v:.2f}" for v in rw["pt_received"]) + "; read back " + " / ".join(f"{v:.2f}" for v in rw["pt_read"]))
-    out.append(f"with noise {rw['pt_frames']:.2f}; written frames {rw['pt_written']:.2f}")
+    out.append("vector pT, cumulative (family, + in time, + early, + late): received " + " / ".join(f"{v:.2f}" for v in rw["pt_received"]) + "; held " + " / ".join(f"{v:.2f}" for v in rw["pt_held"]))
+    out.append(f"with noise {rw['pt_frames']:.2f}")
     k = N["takeaway"]
-    out.append(f"take away: the circle received {k['received']:.0f} GeV and the electronics read back {k['read']:.0f}; of the crowd's {k['crowd_in']:.0f} GeV (scalar) they read {k['crowd_read']:.0f};"
-               f" of the family's {k['family_in']:.1f} they read {k['family_read']:.1f}, and {k['family_lost_zs']:.1f} of that sits in frames not written")
+    out.append(f"take away: the circle received {k['received']:.0f} GeV, {k['received_family']:.0f} from the family; the frames of our crossing hold {k['held']:.0f} ({k['frames']:.0f} with noise);"
+               f" of the crowd's {k['crowd_in']:.0f} GeV (scalar) they hold {k['crowd_held']:.0f}, {k['crowd_held_intime']:.0f} of it from our own crossing; of the family's {k['family_in']:.1f} they hold {k['family_held']:.1f};"
+               f" family alone: {k['alone_held']:.2f}, with noise {k['alone_frames']:.2f}")
     return "\n".join(out) + "\n"
 
 
@@ -314,21 +297,21 @@ def record_tables(N, D) -> str:
     L += [" " + x for x in text(N).splitlines()]
     L.append(f" --------  End {hdr}  ----------")
     L.append("")
-    hdr = ("Standalone Digi Jet Listing  (every calorimeter channel written in the circle of our jet, family with crowd: detector, eta, phi; GeV received from "
-           "family / in time / early / late; the ten samples [ECAL: counts, pedestal 200; HB, HE: QIE11 codes]; GeV read back)")
+    hdr = ("Standalone Digi Jet Listing  (every calorimeter channel with a clear pulse in the circle of our jet, family with crowd: detector, eta, phi; GeV received from "
+           "family / in time / early / late; the ten samples [ECAL: counts, pedestal 200; HB, HE: QIE11 codes]; GeV the frame holds [ECAL: sample 6; HB, HE: two slices])")
     L.append(f" --------  {hdr}  ----------")
     eta0, phi0 = N["jet"]["eta"], N["jet"]["phi"]
     n = 0
-    for nm, wk, sk in (("EB", "written", "adc"), ("EE", "written", "adc"), ("HB", "kept", "qie"), ("HE", "kept", "qie")):
+    for nm, sk, hk, cut in (("EB", "adc", "e_soi", rel.DISPLAY_ECAL_ADC), ("EE", "adc", "e_soi", rel.DISPLAY_ECAL_ADC), ("HB", "qie", "e_read", rel.DISPLAY_HCAL_ADC), ("HE", "qie", "e_read", rel.DISPLAY_HCAL_ADC)):
         det, x, y, z = sim.cell_position(D[f"{nm}_code"])
         r = np.hypot(x, y)
         eta, phi = np.arcsinh(z / np.maximum(r, 1e-9)), np.arctan2(y, x)
-        inc = ((eta - eta0) ** 2 + ((phi - phi0 + math.pi) % (2 * math.pi) - math.pi) ** 2 < dg.R_JET ** 2) & D[f"{nm}_{wk}"]
+        inc = ((eta - eta0) ** 2 + ((phi - phi0 + math.pi) % (2 * math.pi) - math.pi) ** 2 < dg.R_JET ** 2) & (D[f"{nm}_amp"] >= cut)
         for i in np.flatnonzero(inc):
-            e = D[f"{nm}_e_in"][i]
+            e = D[f"truth_{nm}_e_in"][i]
             n += 1
             L.append(f" {n:5d} {nm} {eta[i]:7.3f} {phi[i]:7.3f}  " + " ".join(f"{e[dg.ORIGINS.index(o)]:8.3f}" for o in O) + "   "
-                     + " ".join(f"{int(v):4d}" for v in D[f"{nm}_{sk}"][i]) + f"   {D[f'{nm}_e_read'][i]:8.3f}")
+                     + " ".join(f"{int(v):4d}" for v in D[f"{nm}_{sk}"][i]) + f"   {D[f'{nm}_{hk}'][i]:8.3f}")
     L.append(f" --------  End {hdr}  ----------")
     return "\n".join(L) + "\n"
 
@@ -351,7 +334,7 @@ def main():
     if not rec.endswith("\n"):
         rec += "\n"
     a.output.write_text(rec + "\n" + record_tables(N, D))
-    print(txt if a.verbose else f"tables_DIGI: {a.output} written; {N['samples']['mixed']['all']:,} digis in the mixed event")
+    print(txt if a.verbose else f"tables_DIGI: {a.output} written; {N['samples']['mixed']['in_file']:,} channels in the file of the mixed event")
 
 
 if __name__ == "__main__":

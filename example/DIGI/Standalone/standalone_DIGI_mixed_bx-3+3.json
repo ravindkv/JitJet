@@ -1,0 +1,951 @@
+{
+ "mix": {
+  "mix": "all",
+  "bx": [
+   -3,
+   3
+  ],
+  "collisions": 435,
+  "per_bx": {
+   "-3": 66,
+   "-2": 61,
+   "-1": 60,
+   "0": 63,
+   "1": 63,
+   "2": 59,
+   "3": 63
+  },
+  "seed": 1,
+  "noise": true,
+  "ageing": true,
+  "trk_hits": 962151,
+  "cal_hits": 2566333,
+  "mu_hits": 865
+ },
+ "tracker": {
+  "PXB": {
+   "offered": {
+    "signal": 1327,
+    "early": 43173,
+    "intime": 18402,
+    "late": 44259
+   },
+   "offered_all": 107161,
+   "in_window": {
+    "signal": 1307,
+    "early": 443,
+    "intime": 17445,
+    "late": 0
+   },
+   "in_window_all": 19195,
+   "digis": 66191,
+   "link": {
+    "signal": 4208,
+    "early": 1393,
+    "intime": 60590,
+    "late": 0
+   },
+   "noise": 0,
+   "below_threshold": 902,
+   "soft_hits": 8903,
+   "per_hit_signal": 3.2195868400918135,
+   "adc_median_signal": 90.5,
+   "adc_quartiles_signal": [
+    63.0,
+    132.0
+   ],
+   "saturated_signal": 309,
+   "charge_per_um_median": 77.88056415695554,
+   "early_by_bx": {
+    "-2": 721,
+    "-1": 672
+   }
+  },
+  "PXF": {
+   "offered": {
+    "signal": 835,
+    "early": 31184,
+    "intime": 12697,
+    "late": 30224
+   },
+   "offered_all": 74940,
+   "in_window": {
+    "signal": 811,
+    "early": 158,
+    "intime": 12327,
+    "late": 0
+   },
+   "in_window_all": 13296,
+   "digis": 29410,
+   "link": {
+    "signal": 1824,
+    "early": 441,
+    "intime": 27145,
+    "late": 0
+   },
+   "noise": 0,
+   "below_threshold": 248,
+   "soft_hits": 5687,
+   "per_hit_signal": 2.249075215782984,
+   "adc_median_signal": 85.0,
+   "adc_quartiles_signal": [
+    54.0,
+    147.0
+   ],
+   "saturated_signal": 115,
+   "charge_per_um_median": 82.75201618999624,
+   "early_by_bx": {
+    "-3": 28,
+    "-2": 91,
+    "-1": 322
+   }
+  },
+  "TIB": {
+   "offered": {
+    "signal": 2225,
+    "early": 61699,
+    "intime": 26427,
+    "late": 65863
+   },
+   "offered_all": 156214,
+   "in_window": {
+    "signal": 2199,
+    "early": 38100,
+    "intime": 26175,
+    "late": 24906
+   },
+   "in_window_all": 91380,
+   "strips": 1787904,
+   "sigma_adc": 4.966396761133603,
+   "soft_hits": 55215,
+   "charged": 514789,
+   "charged_by": {
+    "signal": 12775,
+    "early": 215223,
+    "intime": 153400,
+    "late": 133391
+   },
+   "clear": 71581,
+   "clear_by": {
+    "signal": 4513,
+    "early": 12710,
+    "intime": 53940,
+    "late": 418
+   },
+   "charged_per_hit_signal": 5.809458844929513,
+   "clear_per_hit_signal": 2.0522964984083676,
+   "amp_median_signal": 59.213363172983556,
+   "free": 1273115,
+   "free_above_two": 28685,
+   "free_above_five": 0,
+   "early_by_bx": {
+    "-3": 150,
+    "-2": 1444,
+    "-1": 11116
+   },
+   "late_by_bx": {
+    "1": 418
+   }
+  },
+  "TID": {
+   "offered": {
+    "signal": 1023,
+    "early": 33757,
+    "intime": 13300,
+    "late": 34424
+   },
+   "offered_all": 82504,
+   "in_window": {
+    "signal": 1000,
+    "early": 19812,
+    "intime": 13201,
+    "late": 13543
+   },
+   "in_window_all": 47556,
+   "strips": 565248,
+   "sigma_adc": 4.615384615384615,
+   "soft_hits": 33380,
+   "charged": 233785,
+   "charged_by": {
+    "signal": 5058,
+    "early": 97932,
+    "intime": 69174,
+    "late": 61621
+   },
+   "clear": 28640,
+   "clear_by": {
+    "signal": 1691,
+    "early": 3913,
+    "intime": 22872,
+    "late": 164
+   },
+   "charged_per_hit_signal": 5.058,
+   "clear_per_hit_signal": 1.691,
+   "amp_median_signal": 62.61723720830818,
+   "free": 331463,
+   "free_above_two": 7551,
+   "free_above_five": 0,
+   "early_by_bx": {
+    "-3": 37,
+    "-2": 244,
+    "-1": 3632
+   },
+   "late_by_bx": {
+    "1": 157,
+    "2": 7
+   }
+  },
+  "TOB": {
+   "offered": {
+    "signal": 2159,
+    "early": 62117,
+    "intime": 26812,
+    "late": 68788
+   },
+   "offered_all": 159876,
+   "in_window": {
+    "signal": 2103,
+    "early": 40231,
+    "intime": 26310,
+    "late": 24109
+   },
+   "in_window_all": 92753,
+   "strips": 3096576,
+   "sigma_adc": 6.329149797570851,
+   "soft_hits": 76542,
+   "charged": 483320,
+   "charged_by": {
+    "signal": 11229,
+    "early": 210218,
+    "intime": 141704,
+    "late": 120169
+   },
+   "clear": 76634,
+   "clear_by": {
+    "signal": 4330,
+    "early": 18420,
+    "intime": 53549,
+    "late": 335
+   },
+   "charged_per_hit_signal": 5.339514978601997,
+   "clear_per_hit_signal": 2.0589633856395624,
+   "amp_median_signal": 77.605306846789,
+   "free": 2613256,
+   "free_above_two": 59382,
+   "free_above_five": 1,
+   "early_by_bx": {
+    "-3": 224,
+    "-2": 1619,
+    "-1": 16577
+   },
+   "late_by_bx": {
+    "1": 334,
+    "2": 1
+   }
+  },
+  "TEC": {
+   "offered": {
+    "signal": 5054,
+    "early": 156580,
+    "intime": 65505,
+    "late": 154317
+   },
+   "offered_all": 381456,
+   "in_window": {
+    "signal": 4982,
+    "early": 96147,
+    "intime": 64813,
+    "late": 57245
+   },
+   "in_window_all": 223187,
+   "strips": 3866624,
+   "sigma_adc": 5.647773279352227,
+   "soft_hits": 189180,
+   "charged": 1123399,
+   "charged_by": {
+    "signal": 26428,
+    "early": 481925,
+    "intime": 347765,
+    "late": 267281
+   },
+   "clear": 149290,
+   "clear_by": {
+    "signal": 9001,
+    "early": 21384,
+    "intime": 118582,
+    "late": 323
+   },
+   "charged_per_hit_signal": 5.304696908871939,
+   "clear_per_hit_signal": 1.8067041348855881,
+   "amp_median_signal": 66.09454104680978,
+   "free": 2743225,
+   "free_above_two": 62419,
+   "free_above_five": 0,
+   "early_by_bx": {
+    "-3": 244,
+    "-2": 1425,
+    "-1": 19715
+   },
+   "late_by_bx": {
+    "1": 323
+   }
+  },
+  "pixels": {
+   "digis": 95601,
+   "offered": 182101,
+   "in_window": 32491,
+   "offered_by": {
+    "signal": 2162,
+    "early": 74357,
+    "intime": 31099,
+    "late": 74483
+   },
+   "in_window_by": {
+    "signal": 2118,
+    "early": 601,
+    "intime": 29772,
+    "late": 0
+   },
+   "link": {
+    "signal": 6032,
+    "early": 1834,
+    "intime": 87735,
+    "late": 0
+   }
+  },
+  "strips": {
+   "offered": 780050,
+   "in_window": 454876,
+   "offered_by": {
+    "signal": 10461,
+    "early": 314153,
+    "intime": 132044,
+    "late": 323392
+   },
+   "in_window_by": {
+    "signal": 10284,
+    "early": 194290,
+    "intime": 130499,
+    "late": 119803
+   },
+   "strips": 9316352,
+   "charged": 2355293,
+   "clear": 326145,
+   "charged_by": {
+    "signal": 55490,
+    "early": 1005298,
+    "intime": 712043,
+    "late": 582462
+   },
+   "clear_by": {
+    "signal": 19535,
+    "early": 56427,
+    "intime": 248943,
+    "late": 1240
+   },
+   "free": 6961059,
+   "free_above_two": 158037,
+   "free_above_five": 1
+  },
+  "total": {
+   "offered": 962151,
+   "in_window": 487367
+  },
+  "strips_early_by_bx": {
+   "-3": 655,
+   "-2": 4732,
+   "-1": 51040
+  },
+  "pixels_early_by_bx": {
+   "-2": 812,
+   "-1": 994,
+   "-3": 28
+  }
+ },
+ "ecal": {
+  "EB": {
+   "cells": 61200,
+   "cells_hit": {
+    "signal": 18128,
+    "early": 61147,
+    "intime": 58766,
+    "late": 61155
+   },
+   "cells_hit_all": 61200,
+   "e_in": {
+    "signal": 180.966432002215,
+    "early": 2043.9494894927875,
+    "intime": 980.1427804100531,
+    "late": 2186.171843977691
+   },
+   "e_soi": {
+    "signal": 177.4788056247313,
+    "early": 1377.531343352008,
+    "intime": 950.6800681075553,
+    "late": 538.6804989330209
+   },
+   "e_soi_all": 3050.169278994179,
+   "frames": 61200,
+   "frames_visible": 437,
+   "amp_visible": 10029.0,
+   "frames_visible_empty": 0,
+   "frames_visible_signal": 32,
+   "gain_ids": {
+    "1": 612000
+   },
+   "frames_switched": 0,
+   "adc_max": 296,
+   "presample_width": 3.4342563666125168,
+   "noise_gev": 0.11237429792429791,
+   "light": {
+    "min": 0.6523480469166344,
+    "max": 0.6523480469166344,
+    "mean": 0.6523480469166342
+   }
+  },
+  "EE": {
+   "cells": 17376,
+   "cells_hit": {
+    "signal": 10198,
+    "early": 16384,
+    "intime": 16162,
+    "late": 16382
+   },
+   "cells_hit_all": 16464,
+   "e_in": {
+    "signal": 456.99514320649655,
+    "early": 7566.865046197433,
+    "intime": 3163.8057737117756,
+    "late": 7766.317712648491
+   },
+   "e_soi": {
+    "signal": 443.41944646113666,
+    "early": 5097.270133458854,
+    "intime": 3034.6075858679883,
+    "late": 2175.357862138069
+   },
+   "e_soi_all": 10971.865010961406,
+   "frames": 17376,
+   "frames_visible": 85,
+   "amp_visible": 1716.6666666666667,
+   "frames_visible_empty": 0,
+   "frames_visible_signal": 10,
+   "gain_ids": {
+    "1": 173760
+   },
+   "frames_switched": 0,
+   "adc_max": 284,
+   "presample_width": 2.146655656377183,
+   "noise_gev": 0.11523406593406595,
+   "light": {
+    "min": 0.006488947921955671,
+    "max": 0.493508598247536,
+    "mean": 0.3777521758401788
+   }
+  }
+ },
+ "es": {
+  "strips": 135271,
+  "cells_hit": {
+   "signal": 1611,
+   "early": 27581,
+   "intime": 13006,
+   "late": 27752
+  },
+  "cells_hit_all": 54286,
+  "e_in": {
+   "signal": 0.4053052863952047,
+   "early": 7.397537318813864,
+   "intime": 3.139295551818619,
+   "late": 7.5782162247738585
+  },
+  "frames": 54286,
+  "free_above_threshold": 234,
+  "frames_visible": 12139,
+  "amp_visible": 490268.0,
+  "response_by_bx": {
+   "-4": 0.01646946237779613,
+   "-3": 0.06696823474741166,
+   "-2": 0.23934168919112392,
+   "-1": 0.6692963283113861,
+   "0": 0.9638391033780518,
+   "1": 0.0
+  }
+ },
+ "hcal": {
+  "HB": {
+   "cells": 9072,
+   "cells_hit": {
+    "signal": 1281,
+    "early": 6486,
+    "intime": 4921,
+    "late": 6590
+   },
+   "cells_hit_all": 8015,
+   "e_in": {
+    "signal": 107.14184129239963,
+    "early": 1037.6329531597826,
+    "intime": 493.1771379829405,
+    "late": 1040.8156942848084
+   },
+   "e_read": {
+    "signal": 89.1097977192819,
+    "early": 276.9719758616623,
+    "intime": 383.68509316814425,
+    "late": 132.41732759543498
+   },
+   "e_read_all": 926.6370198536862,
+   "frames": 9072,
+   "frames_visible": 459,
+   "amp_visible": 15339.0,
+   "frames_visible_empty": 5,
+   "dark_pe_per_slice": 9.3125,
+   "dark_fc_width": 161.42693303421794,
+   "pedestal_fc": 466.0951807228916,
+   "pedestal_code": 20.0,
+   "contain": 0.8918772349856082,
+   "contain1": 0.6420104763792371,
+   "noise_gev_2ts": 0.15998008825800467,
+   "gev_per_fc": 0.000625,
+   "code_max": 101
+  },
+  "HE": {
+   "cells": 6768,
+   "cells_hit": {
+    "signal": 1858,
+    "early": 5374,
+    "intime": 4600,
+    "late": 5455
+   },
+   "cells_hit_all": 5894,
+   "e_in": {
+    "signal": 502.72157086274,
+    "early": 9082.791928463124,
+    "intime": 3314.29968467487,
+    "late": 9387.702365703408
+   },
+   "e_read": {
+    "signal": 467.72132266245285,
+    "early": 1830.2687140863516,
+    "intime": 3010.2517417022345,
+    "late": 1938.4674618675497
+   },
+   "e_read_all": 7242.334781291445,
+   "frames": 6768,
+   "frames_visible": 1896,
+   "amp_visible": 98608.0,
+   "frames_visible_empty": 1,
+   "dark_pe_per_slice": 1.68125,
+   "dark_fc_width": 68.58971549434246,
+   "pedestal_fc": 98.32409638554218,
+   "pedestal_code": 5.0,
+   "contain": 0.8918772349856082,
+   "contain1": 0.6420104763792371,
+   "noise_gev_2ts": 0.06797495642223701,
+   "gev_per_fc": 0.000625,
+   "code_max": 134
+  }
+ },
+ "hf": {
+  "cells": 1728,
+  "cells_hit": {
+   "signal": 521,
+   "early": 1607,
+   "intime": 1524,
+   "late": 1613
+  },
+  "cells_hit_all": 1645,
+  "pe_in": {
+   "signal": 1651.0,
+   "early": 53071.0,
+   "intime": 23588.0,
+   "late": 58326.0
+  },
+  "pe_read": {
+   "signal": 1662.735849056604,
+   "early": 2494.496855345912,
+   "intime": 23549.135220125787,
+   "late": 283.0188679245283
+  },
+  "frames": 1728,
+  "frames_visible": 468,
+  "amp_visible": 15151.0,
+  "pe_read_all": 28012.536144621565,
+  "code_max": 112,
+  "gev_per_pe": 2.7027027027027026
+ },
+ "jet": {
+  "eta": -1.439,
+  "phi": -2.712,
+  "ecal": {
+   "cells": 1404,
+   "hit": 1354,
+   "visible": 29,
+   "et_in": [
+    36.86189875381613,
+    29.44719736412152,
+    13.342190608452018,
+    33.49033051261896
+   ],
+   "et_held": [
+    36.46685359640368,
+    19.70579250282173,
+    12.950864140152266,
+    7.560933282586003
+   ],
+   "et_all": 80.70116142008544,
+   "e_in_signal": 81.62355332806453
+  },
+  "hcal": {
+   "cells": 286,
+   "hit": 261,
+   "visible": 59,
+   "et_in": [
+    33.210289896360045,
+    26.52202367362278,
+    11.47693610889371,
+    28.42760791875017
+   ],
+   "et_held": [
+    30.35167070437693,
+    6.964619806799641,
+    9.491931044831023,
+    1.9067403717635276
+   ],
+   "et_all": 47.87278141001251,
+   "e_in_signal": 72.5053091130032
+  },
+  "rows": {
+   "order": [
+    "signal",
+    "intime",
+    "early",
+    "late"
+   ],
+   "pt_received": [
+    69.35124897799648,
+    93.58339370700108,
+    148.54678416251477,
+    209.33868704245913
+   ],
+   "pt_held": [
+    66.16027411607234,
+    88.07121507385243,
+    114.21112755938354,
+    123.46575805269532
+   ],
+   "pt_frames": 126.66054060796543
+  },
+  "et_bx": {
+   "EB": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.677946926393251,
+    5.698780111630534,
+    5.399383006427016,
+    8.012629846029624,
+    7.847132015165148,
+    8.94708202212702,
+    7.932186141835167
+   ],
+   "EE": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.3702578972531505,
+    5.097729288529563,
+    2.203100133888034,
+    5.329560762422398,
+    2.5840050424990997,
+    3.829339764836888,
+    2.350585526155636
+   ],
+   "HB": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.6136268725333,
+    4.267912068406025,
+    2.946103511525745,
+    4.582210540857669,
+    1.981956727291447,
+    2.787128937500234,
+    2.8060557876120447
+   ],
+   "HE": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.289159288897213,
+    5.9166270937801855,
+    4.488594838480309,
+    6.89472556803604,
+    2.9876647898061806,
+    10.442455219610544,
+    7.422346456929723
+   ]
+  }
+ },
+ "muon": {
+  "DT": {
+   "hits": {
+    "signal": 0,
+    "early": 93,
+    "intime": 1,
+    "late": 50
+   },
+   "hits_all": 144,
+   "digis": 94,
+   "link": {
+    "signal": 0,
+    "early": 65,
+    "intime": 1,
+    "late": 28
+   },
+   "dead": 50,
+   "wires": 88,
+   "time_min": 446.1880202255874,
+   "time_max": 1078.0131711405795,
+   "drift_max": 380.6570943095706
+  },
+  "CSC": {
+   "hits": {
+    "signal": 82,
+    "early": 169,
+    "intime": 116,
+    "late": 221
+   },
+   "hits_all": 588,
+   "in_window": 588,
+   "chambers": 72,
+   "layers": 226,
+   "boards": 306,
+   "strips": 4896,
+   "link": {
+    "signal": 15,
+    "early": 387,
+    "intime": 206,
+    "late": 284,
+    "noise": 4004
+   },
+   "pedestal_only": 4004,
+   "adc_max": 4095,
+   "saturated": 12,
+   "peak_median": 52.0
+  },
+  "CSCwire": {
+   "hits": 587,
+   "digis": 244,
+   "link": {
+    "signal": 5,
+    "early": 102,
+    "intime": 66,
+    "late": 71
+   },
+   "bin_min": 5,
+   "bin_max": 15
+  },
+  "RPC": {
+   "hits": {
+    "signal": 0,
+    "early": 18,
+    "intime": 6,
+    "late": 2
+   },
+   "hits_all": 26,
+   "digis": 35,
+   "link": {
+    "signal": 0,
+    "early": 21,
+    "intime": 6,
+    "late": 3
+   },
+   "noise": 5,
+   "inefficient": 0,
+   "outside": 0
+  },
+  "GEM": {
+   "hits": {
+    "signal": 0,
+    "early": 30,
+    "intime": 15,
+    "late": 62
+   },
+   "hits_all": 107,
+   "strips_hit": 77,
+   "digis": 76,
+   "link": {
+    "signal": 0,
+    "early": 18,
+    "intime": 10,
+    "late": 48
+   },
+   "bx_min": -3,
+   "bx_max": 9
+  },
+  "total": {
+   "hits": 865,
+   "digis": 5345
+  }
+ },
+ "totals": {
+  "pixels": 95601,
+  "strips_charged": 2355293,
+  "strips_clear": 326145,
+  "calo_frames": 150430,
+  "muon": 5345,
+  "in_file": 2764706
+ },
+ "seconds": 53.11451172828674,
+ "examples": {
+  "pixel": {
+   "median": 90,
+   "bits": "01011010",
+   "max": 255,
+   "bits_max": "11111111"
+  },
+  "DT": {
+   "link": "early",
+   "bx": -3,
+   "pid": -13,
+   "dist_cm": 0.4441646269309132,
+   "time": 509.3401042201146,
+   "tdc": 651,
+   "bits": "001010001011",
+   "r": 430.4526424770525,
+   "z": 204.56922912597656
+  },
+  "CSC": {
+   "link": "intime",
+   "bx": 0,
+   "pid": -13,
+   "strip": 25,
+   "samples": [
+    599,
+    598,
+    599,
+    979,
+    1430,
+    1168,
+    843,
+    681
+   ],
+   "bits": [
+    "001001010111",
+    "001001010110",
+    "001001010111",
+    "001111010011",
+    "010110010110",
+    "010010010000",
+    "001101001011",
+    "001010101001"
+   ],
+   "r": 175.93569477618738,
+   "z": 809.5059204101562,
+   "de_kev": 5.941253220953513,
+   "neighbours": {
+    "23": [
+     601,
+     599,
+     599,
+     604,
+     605,
+     605,
+     600,
+     600
+    ],
+    "24": [
+     601,
+     599,
+     600,
+     677,
+     765,
+     713,
+     648,
+     615
+    ],
+    "25": [
+     599,
+     598,
+     599,
+     979,
+     1430,
+     1168,
+     843,
+     681
+    ],
+    "26": [
+     598,
+     600,
+     601,
+     650,
+     711,
+     675,
+     634,
+     613
+    ],
+    "27": [
+     599,
+     601,
+     601,
+     600,
+     603,
+     605,
+     600,
+     602
+    ]
+   }
+  },
+  "CSCwire": {
+   "link": "intime",
+   "bx": 0,
+   "word": 256,
+   "bits": "0000000010000000"
+  },
+  "GEM": {
+   "link": "intime",
+   "pid": -13,
+   "strip": 201,
+   "bx": 0,
+   "bits": "011001001"
+  },
+  "lines": [
+   "a pixel of the family: median count 90 = 01011010 (8 bits); the largest, 255 = 11111111",
+   "a DT wire (hit of bx -3, particle -13): 4.4 mm from the wire -> 509.3 ns with the offset -> TDC count 651 = 001010001011 (12 bits)",
+   "a CSC strip (hit of bx +0, particle -13, 5.9 keV in the gas, strip 25): eight samples 599 598 599 979 1430 1168 843 681",
+   "   as 12 bits each: 001001010111 | 001001010110 | 001001010111 | 001111010011 | 010110010110 | 010010010000 | 001101001011 | 001010101001",
+   "   strip 23:  601  599  599  604  605  605  600  600",
+   "   strip 24:  601  599  600  677  765  713  648  615",
+   "   strip 25:  599  598  599  979 1430 1168  843  681",
+   "   strip 26:  598  600  601  650  711  675  634  613",
+   "   strip 27:  599  601  601  600  603  605  600  602",
+   "a CSC wire group (hit of bx +0): time bins 0..15, a 1 where a pulse arrived: 0000000010000000 (bin 8 is our crossing)",
+   "a GEM strip (particle -13): strip 201 of 384 = 011001001 (9 bits), bunch crossing +0"
+  ]
+ }
+}

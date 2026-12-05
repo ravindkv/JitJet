@@ -7,18 +7,21 @@ Each page is one window (the chapter shows it at the end of the subsection of it
 and under the panels a few of the written numbers are spelled out bit by bit, as the electronics store them:
 
   left     what Geant4 left there (chapter 10): the hits of the family, in physical units
-  middle   the avatar: what the electronics write for the family digitised alone, in integers
+  middle   the avatar: what the front ends hold for the family digitised alone, in integers
   right    the avatar when the sixteen bunch crossings of the crowd are digitised with the family
 
   page 1   1.3 mm x 1.35 mm of the first layer of the barrel pixel detector, where most particles of our jet cross it:
            the hits with their energy loss in keV; the pixels written with their 8-bit count
-  page 2   9 x 9 barrel crystals in the circle of our jet, at the edge of the towers read in full (the window of
-           the circle in which the family leaves most in crystals that are not written): the energy in GeV; the sixth of
-           the ten samples (the one at the peak, pedestal of 200 counts included) of every frame that is written
+  page 2   9 x 9 barrel crystals in the circle of our jet (the window of the circle in which the family leaves most
+           in crystals whose pulse does not stand out): the energy in GeV; the sixth of the ten samples (the one at
+           the peak, pedestal of 200 counts included) of every frame
   page 3   the HCAL towers of one azimuth through the hottest tile of our jet, tower index against depth: the shower
-           energy in GeV; the QIE11 code of the slice of interest of every frame that is kept
+           energy in GeV; the QIE11 code of the slice of interest of every frame
 
-A cell left empty in the middle and right columns is a channel that is not written. Nothing is recomputed for the
+Every pixel with a number is above the threshold of its chip. Every crystal and every tile has a frame, so every one
+has a number: coloured where the pulse stands out (the display cuts of release_DIGI.py: the tallest sample 15 counts
+above the first three; two slices 20 codes above the slices before), grey where it does not. Which of them are
+written is decided after the first checkpoint, in chapter 12. Nothing is recomputed for the
 calorimeters: the numbers are those of ../digis_signal.npz and ../digis_mixed.npz. The pixel files keep the position of
 the hit behind each digi but not the address of the pixel, so the pixel digitiser is run again here, with the seed of
 the record: the digis are the same ones.
@@ -105,20 +108,20 @@ def pixel_window(axis):
 
 
 def crystal_window(S, Mx, axis, half=4):
-    """(2 half + 1)^2 barrel crystals in the circle of our jet, at the edge of a tower that is read in full."""
+    """(2 half + 1)^2 barrel crystals in the circle of our jet, with clear pulses and with many that are not."""
     code = S["EB_code"] % sim.CODE
     ie, ip = code // 360, code % 360
     det, x, y, z = sim.cell_position(S["EB_code"])
     eta, phi = np.arcsinh(z / np.hypot(x, y)), np.arctan2(y, x)
-    # among the windows whose centre is in the circle: the one where the family loses most to crystals not written,
-    # with at least a quarter of it written (so that both fates are in the picture)
+    # among the windows whose centre is in the circle: the one where the family leaves most in crystals whose pulse
+    # does not stand out, with at least four that do (so that both kinds are in the picture)
     dphi = (phi - axis[1] + math.pi) % (2 * math.pi) - math.pi
     g_e = np.zeros((170, 360)); g_w = np.zeros((170, 360), bool)
-    g_e[ie, ip] = S["EB_e_in"][:, 0]; g_w[ie, ip] = S["EB_written"]
+    g_e[ie, ip] = S["truth_EB_e_in"][:, 0]; g_w[ie, ip] = S["EB_amp"] >= rel.DISPLAY_ECAL_ADC
     best, j = -1.0, None
     for k in np.flatnonzero(((eta - axis[0]) ** 2 + dphi ** 2 < 0.3 ** 2) & (ie >= half) & (ip >= half) & (ip < 360 - half)):
         e = g_e[ie[k] - half:ie[k] + half + 1, ip[k] - half:ip[k] + half + 1]; w = g_w[ie[k] - half:ie[k] + half + 1, ip[k] - half:ip[k] + half + 1]
-        if w.sum() >= 20 and e[~w].sum() > best:
+        if w.sum() >= 4 and e[~w].sum() > best:
             best, j = float(e[~w].sum()), int(k)
     n = 2 * half + 1
     e_in = np.zeros((n, n)); out = {}
@@ -127,9 +130,9 @@ def crystal_window(S, Mx, axis, half=4):
         for a in range(n):
             for b in range(n):
                 k = int(np.flatnonzero((ie == ie[j] - half + a) & (ip == (ip[j] - half + b) % 360))[0])
-                e_in[a, b] = S["EB_e_in"][k, 0]
-                peak[a, b] = int(D["EB_adc"][k, rel.ECAL_SOI]); wr[a, b] = bool(D["EB_written"][k]); amp[a, b] = float(D["EB_a_zs"][k])
-        out[sample] = dict(peak=peak.tolist(), written=wr.tolist(), amp=amp.tolist())
+                e_in[a, b] = S["truth_EB_e_in"][k, 0]
+                peak[a, b] = int(D["EB_adc"][k, rel.ECAL_SOI]); wr[a, b] = bool(D["EB_amp"][k] >= rel.DISPLAY_ECAL_ADC); amp[a, b] = float(D["EB_amp"][k])
+        out[sample] = dict(peak=peak.tolist(), visible=wr.tolist(), amp=amp.tolist())
     out["hits"] = dict(gev=e_in.tolist())
     out["where"] = dict(eta=float(eta[j]), phi=float(phi[j]), ieta0=int(ie[j] - half - 85), iphi0=int(ip[j] - half))
     return out
@@ -155,9 +158,9 @@ def tile_window(S, Mx, span=(3, 4)):
             width = 2 * math.pi / (72 if t <= 20 else 36)
             for k in np.flatnonzero((c["ieta"] == t) & (c["side"] == side_j) & (dphi < width / 2)):
                 base = dict(det=nm, ieta=t, depth=int(c["dep"][k]))
-                out["hits"]["cells"].append(dict(base, gev=float(S[f"{nm}_e_in"][k, 0])))
+                out["hits"]["cells"].append(dict(base, gev=float(S[f"truth_{nm}_e_in"][k, 0])))
                 for sample, D in (("signal", S), ("mixed", Mx)):
-                    out[sample]["cells"].append(dict(base, code=int(D[f"{nm}_qie"][k, rel.HCAL_SOI]), kept=bool(D[f"{nm}_kept"][k])))
+                    out[sample]["cells"].append(dict(base, code=int(D[f"{nm}_qie"][k, rel.HCAL_SOI]), visible=bool(D[f"{nm}_amp"][k] >= rel.DISPLAY_HCAL_ADC)))
     out["where"] = dict(det=Q["det"], ieta=ieta_j, depth=int(cells[Q["det"]]["dep"][j]), side=-1 if side_j == 0 else 1, phi=phi_j, towers=towers)
     return out
 
@@ -173,13 +176,23 @@ def prepare() -> dict:
         pixel_digis_signal=int((np.array(px["signal"]["adc"]) > 0).sum()), pixel_digis_mixed=int((np.array(px["mixed"]["adc"]) > 0).sum()),
         pixel_crowd_mixed=int((np.array(px["mixed"]["link"]) > 0).sum()),
         crystal_gev=float(np.sum(A["crystal"]["hits"]["gev"])), crystal_hit=int((np.array(A["crystal"]["hits"]["gev"]) > 0).sum()),
-        crystal_written_signal=int(np.sum(A["crystal"]["signal"]["written"])), crystal_written_mixed=int(np.sum(A["crystal"]["mixed"]["written"])),
-        crystal_gev_written_signal=float(np.sum(np.array(A["crystal"]["hits"]["gev"])[np.array(A["crystal"]["signal"]["written"])])),
-        crystal_gev_written_mixed=float(np.sum(np.array(A["crystal"]["hits"]["gev"])[np.array(A["crystal"]["mixed"]["written"])])),
+        crystal_visible_signal=int(np.sum(A["crystal"]["signal"]["visible"])), crystal_visible_mixed=int(np.sum(A["crystal"]["mixed"]["visible"])),
+        crystal_gev_visible_signal=float(np.sum(np.array(A["crystal"]["hits"]["gev"])[np.array(A["crystal"]["signal"]["visible"])])),
+        crystal_gev_visible_mixed=float(np.sum(np.array(A["crystal"]["hits"]["gev"])[np.array(A["crystal"]["mixed"]["visible"])])),
+        crystal_peak_range_signal=[int(np.min(A["crystal"]["signal"]["peak"])), int(np.max(A["crystal"]["signal"]["peak"]))],
+        crystal_peak_range_mixed=[int(np.min(A["crystal"]["mixed"]["peak"])), int(np.max(A["crystal"]["mixed"]["peak"]))],
+        crystal_below_pedestal_signal=int((np.array(A["crystal"]["signal"]["peak"]) < 200).sum()),
+        crystal_hottest=dict(gev=float(np.max(A["crystal"]["hits"]["gev"])),
+                             signal=int(np.array(A["crystal"]["signal"]["peak"]).ravel()[int(np.argmax(A["crystal"]["hits"]["gev"]))]),
+                             mixed=int(np.array(A["crystal"]["mixed"]["peak"]).ravel()[int(np.argmax(A["crystal"]["hits"]["gev"]))])),
         tile_cells=len(A["tile"]["hits"]["cells"]), tile_gev=float(sum(c["gev"] for c in A["tile"]["hits"]["cells"])),
         tile_hit=int(sum(c["gev"] > 0 for c in A["tile"]["hits"]["cells"])),
-        tile_kept_signal=int(sum(c["kept"] for c in A["tile"]["signal"]["cells"])), tile_kept_mixed=int(sum(c["kept"] for c in A["tile"]["mixed"]["cells"])),
-        tile_kept_empty_signal=int(sum(s["kept"] and h["gev"] == 0 for s, h in zip(A["tile"]["signal"]["cells"], A["tile"]["hits"]["cells"]))))
+        tile_visible_signal=int(sum(c["visible"] for c in A["tile"]["signal"]["cells"])), tile_visible_mixed=int(sum(c["visible"] for c in A["tile"]["mixed"]["cells"])),
+        tile_visible_empty_signal=int(sum(s["visible"] and h["gev"] == 0 for s, h in zip(A["tile"]["signal"]["cells"], A["tile"]["hits"]["cells"]))),
+        tile_gev_visible_signal=float(sum(h["gev"] for s, h in zip(A["tile"]["signal"]["cells"], A["tile"]["hits"]["cells"]) if s["visible"])),
+        tile_codes_empty_signal=sorted(int(s["code"]) for s, h in zip(A["tile"]["signal"]["cells"], A["tile"]["hits"]["cells"]) if h["gev"] == 0),
+        tile_list=[dict(det=h["det"], ieta=h["ieta"], depth=h["depth"], gev=round(h["gev"], 3), code_signal=s["code"], code_mixed=m["code"], vis_signal=s["visible"], vis_mixed=m["visible"])
+                   for h, s, m in zip(A["tile"]["hits"]["cells"], A["tile"]["signal"]["cells"], A["tile"]["mixed"]["cells"])])
     return A
 
 
@@ -246,10 +259,12 @@ def draw_crystal(ax, C, stage, th, title="", fs=5.0, alpha=1.0):
         return
     D = C[stage]
     cm = plt.get_cmap(th["cm_out"])
-    pk, wr = np.array(D["peak"]), np.array(D["written"])
+    pk, wr = np.array(D["peak"]), np.array(D["visible"])
     for a in range(n):
         for b in range(n):
-            if not wr[a, b]:
+            if not wr[a, b]:                                     # a frame like every other; its pulse does not stand out
+                if alpha > 0.6:
+                    ax.text(a + 0.5, b + 0.5, str(pk[a, b]), ha="center", va="center", fontsize=fs, color=th["dim"])
                 continue
             f = float(np.clip(0.25 + 0.75 * math.log10(max(pk[a, b] - 190, 1)) / 2.1, 0.25, 1))
             ax.add_patch(plt.Rectangle((a, b), 1, 1, facecolor=cm(f), edgecolor="none", alpha=alpha, zorder=3))
@@ -276,7 +291,10 @@ def draw_tile(ax, T, stage, th, title="", fs=5.5, alpha=1.0):
             ax.add_patch(plt.Rectangle((a, b), 1, 1, facecolor=cm(f), edgecolor="none", alpha=alpha, zorder=3))
             if alpha > 0.6 and c["gev"] >= 0.005:
                 ax.text(a + 0.5, b + 0.5, f"{c['gev']:.2f}", ha="center", va="center", fontsize=fs, color="black" if (th["cm_in"] == "YlOrRd" and f < 0.75) or (th["cm_in"] != "YlOrRd" and f > 0.6) else "white")
-        elif c["kept"]:
+        elif not c["visible"]:
+            if alpha > 0.6:
+                ax.text(a + 0.5, b + 0.5, str(c["code"]), ha="center", va="center", fontsize=fs, color=th["dim"])
+        else:
             f = float(np.clip(0.25 + 0.75 * c["code"] / 110.0, 0.25, 1))
             ax.add_patch(plt.Rectangle((a, b), 1, 1, facecolor=cm(f), edgecolor="none", alpha=alpha, zorder=3))
             if alpha > 0.6:
@@ -303,11 +321,11 @@ def bit_examples(A) -> dict:
     v = np.sort(adc[adc > 0])
     pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
     out["pixel"] = [dict(value=c, groups=[(bits(c, 8), "value")]) for c in pick]
-    pk, wr = np.array(A["crystal"]["signal"]["peak"]), np.array(A["crystal"]["signal"]["written"])
-    v = np.sort(pk[wr])
+    pk = np.array(A["crystal"]["signal"]["peak"])
+    v = np.sort(pk.ravel())
     pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
     out["crystal"] = [dict(value=c, groups=[("01", "head"), (bits(c, 12), "value")]) for c in pick]
-    v = np.sort([c["code"] for c in A["tile"]["signal"]["cells"] if c["kept"]])
+    v = np.sort([c["code"] for c in A["tile"]["signal"]["cells"]])
     pick = [int(v[0]), int(v[len(v) // 2]), int(v[-1])] if len(v) else []
     out["tile"] = [dict(value=c, groups=[(bits(c >> 6, 2), "head"), (bits(c & 63, 6), "value")]) for c in pick]
     return out
@@ -363,13 +381,18 @@ def main():
     figure(A, a.output)
     n, w = A["numbers"], A["pixel"]["where"]
     print(f"pixel window: barrel layer 1 at r = {w['radius']:.2f} cm, z = {w['z']:.2f} cm, phi = {w['phi']:.3f}: {n['pixel_hits']} hits of the family, {n['pixel_kev']:.0f} keV; "
-          f"{n['pixel_digis_signal']} pixels written alone, {n['pixel_digis_mixed']} with the crowd ({n['pixel_crowd_mixed']} of them linked to the crowd)")
+          f"{n['pixel_digis_signal']} pixels above threshold alone, {n['pixel_digis_mixed']} with the crowd ({n['pixel_crowd_mixed']} of them linked to the crowd)")
     print(f"crystal window: 81 crystals around (eta, phi) = ({A['crystal']['where']['eta']:.3f}, {A['crystal']['where']['phi']:.3f}): {n['crystal_hit']} with a deposit of the family, "
-          f"{n['crystal_gev']:.2f} GeV; written {n['crystal_written_signal']} alone ({n['crystal_gev_written_signal']:.2f} GeV of the family in them), "
-          f"{n['crystal_written_mixed']} with the crowd ({n['crystal_gev_written_mixed']:.2f} GeV)")
+          f"{n['crystal_gev']:.2f} GeV; pulses that stand out: {n['crystal_visible_signal']} alone ({n['crystal_gev_visible_signal']:.2f} GeV of the family in them), "
+          f"{n['crystal_visible_mixed']} with the crowd ({n['crystal_gev_visible_mixed']:.2f} GeV); sample 6 from {n['crystal_peak_range_signal']} alone, {n['crystal_peak_range_mixed']} with the crowd;"
+          f" hottest {n['crystal_hottest']}; {n['crystal_below_pedestal_signal']} below the pedestal alone")
     t = A["tile"]["where"]
     print(f"tile window: {t['det']} tower {t['ieta']} depth {t['depth']}, towers {t['towers'][0]} to {t['towers'][-1]}: {n['tile_cells']} channels, {n['tile_hit']} with light of the family, "
-          f"{n['tile_gev']:.1f} GeV; kept {n['tile_kept_signal']} alone ({n['tile_kept_empty_signal']} of them without any light), {n['tile_kept_mixed']} with the crowd")
+          f"{n['tile_gev']:.1f} GeV; standing out {n['tile_visible_signal']} alone ({n['tile_visible_empty_signal']} of them without any light, {n['tile_gev_visible_signal']:.1f} GeV in them), {n['tile_visible_mixed']} with the crowd;"
+          f" codes of the channels without light, alone: {n['tile_codes_empty_signal']}")
+    for c in n["tile_list"]:
+        if c["gev"] > 0.05 or c["vis_signal"] or c["vis_mixed"]:
+            print("   ", c)
     print(f"{a.output} written")
 
 

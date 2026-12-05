@@ -57,4 +57,17 @@ the film frames, the open problems in Phase2 etc to minimise the number of the p
 and JitJetSlide.tex (to convert each chapter into 2-3 slides where each chapter will start
 with a .gif showing the eta-phi plot from previous and current chapter then other 2 slides
 will explain the theory. We can also group the slides in Parts similar to what we have for
-the book) file.  We can also think of keeping content of JitJetMore.tex in the chapter/chapter_XYZ.md file 
+the book) file.  We can also think of keeping content of JitJetMore.tex in the chapter/chapter_XYZ.md file. 
+
++ Maybe we can have exactly the sections in the chapter_XYZ.md file as that in the .tex so every command corresponds to a given section. The python scripts can take --tex or --md 
+argument based on which they would log numbers to be written in the .tex  or .md files. 
+The .tex numbers can be the main/overall and the .md numbers more grannulars and a bit
+detailed. Similarly in the JitJetSW we can have. 
+
++ The .md file implies the "MarkDown" format but for each chapter it can also imply 
+"MoreDetails". The chapter_XYZ.tex file can focus on the "money" numbers who serves as
+take-away msg and rhe .md file for "nerds".
+
++ For a plot-heavy LaTeX book, use **PDF for simple vector plots** such as histograms, curves, axes, and diagrams, but use **PNG or rasterized PDF for dense plots** like TH2s, heatmaps, event displays, and large scatter plots, since vector PDFs can become huge when they store thousands or millions of graphical objects. In Matplotlib, `rasterized=True` is especially useful because it keeps text and axes as sharp vectors while rasterizing only the heavy data layer. For ROOT, keep ordinary TH1-style plots as PDF and save dense TH2/event-display plots as PNG. 
+
++ Finally, if needed, compress the finished PDF with Ghostscript, preferably using `/ebook` or carefully chosen image-resolution settings rather than aggressive `/screen` compression.

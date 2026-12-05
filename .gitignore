@@ -103,6 +103,9 @@ example/SIM/g4pileup_display.npz
 example/SIM/Standalone/*.out
 # chapter 11: remade in seconds by standalone_DIGI.py from the hit files of chapter 10
 example/DIGI/digis_*.npz
+# the towers, jets and readout flags of chapter 12, remade in a second (make example/L1T/event_L1T.lhe)
+example/L1T/l1t_*.npz
+example/L1T/Standalone/*.srt
 example/DIGI/Standalone/*.srt
 example/DIGI/Standalone/*.mp4
 example/DIGI/Standalone/*.out

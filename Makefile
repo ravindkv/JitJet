@@ -178,8 +178,18 @@ FIGURES := example/ME/journey_ME.pdf \
            example/DIGI/Standalone/theory_DIGI.pdf \
            example/DIGI/Standalone/avatar_DIGI.pdf \
            example/DIGI/Standalone/muon_DIGI.pdf \
-           example/DIGI/Standalone/tp_DIGI.pdf \
-           example/DIGI/Standalone/animate_standalone_DIGI_stills.pdf
+           example/DIGI/Standalone/animate_standalone_DIGI_stills.pdf \
+           example/L1T/Standalone/l1t_ledger.tex \
+           example/L1T/Standalone/tp_L1T.pdf \
+           example/L1T/Standalone/theory_L1T.pdf \
+          example/L1T/Standalone/towers3d_L1T.png \
+           example/L1T/Standalone/pages/l1t_mixed_12_L1T_etaphi.png \
+           example/L1T/Standalone/pages/l1t_mixed_12_L1T_ladders.png \
+           example/L1T/Standalone/animate_standalone_L1T_stills.pdf \
+           example/FED/Standalone/fed_ledger.tex \
+           example/FED/Standalone/theory_FED.pdf \
+           example/FED/Standalone/pages/fed_mixed_13_FED_etaphi.png \
+           example/FED/Standalone/animate_standalone_FED_stills.pdf
 
 figures: $(FIGURES)
 
@@ -386,7 +396,7 @@ example/PS/Standalone/veto_algorithm.pdf: example/PS/Standalone/plot_veto_algori
 # Event records produced by the standalone scripts. They are committed; run
 # `make records` after changing a script (needs numpy + scipy).
 RECORDS := example/PS/event_PS.lhe example/MPI/event_MPI.lhe example/Had/event_Had.lhe example/Decay/event_Decay.lhe example/GenJet/event_GenJet.lhe \
-           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe example/DIGI/event_DIGI.lhe
+           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe example/DIGI/event_DIGI.lhe example/L1T/event_L1T.lhe example/FED/event_FED.lhe
 
 records: $(RECORDS)
 
@@ -516,14 +526,73 @@ $(DIGIDIR)/theory_DIGI.pdf: $(DIGIDIR)/plot_theory_DIGI.py $(DIGISRC) $(SIMHITS)
 # with the bits of a few counts, which the film reads).
 $(DIGIDIR)/avatar_DIGI.pdf: $(DIGIDIR)/plot_avatar_DIGI.py $(DIGISRC) $(DIGIS) $(DIGIDIR)/theory_DIGI.pdf
 	$(PYTHON) $(DIGIDIR)/plot_avatar_DIGI.py -o $@
-# The muon chambers (drift times, strip charges, wire and strip times) and the trigger primitives of the calorimeters
-# (the map of the 8,856 towers and the 9 x 9 towers at the axis of our jet), both from the family with its crowd.
+# The muon chambers (drift times, strip charges, wire and strip times), from the family with its crowd.
 $(DIGIDIR)/muon_DIGI.pdf: $(DIGIDIR)/plot_muon_DIGI.py $(DIGISRC) $(DIGIS)
 	$(PYTHON) $(DIGIDIR)/plot_muon_DIGI.py -o $@
-$(DIGIDIR)/tp_DIGI.pdf: $(DIGIDIR)/plot_tp_DIGI.py $(DIGISRC) $(DIGIS)
-	$(PYTHON) $(DIGIDIR)/plot_tp_DIGI.py -o $@
 $(DIGIDIR)/animate_standalone_DIGI_stills.pdf: $(DIGIDIR)/animate_standalone_DIGI.py $(DIGIDIR)/theory_DIGI.pdf $(DIGIDIR)/pages/digis_signal_11_DIGI_etaphi.png example/DIGI/event_DIGI.lhe $(DIGIDIR)/avatar_DIGI.pdf
 	$(PYTHON) $(DIGIDIR)/animate_standalone_DIGI.py --stills $@ --no-video
+
+# Chapter 12: the Level-1 trigger (standalone_L1T.py) on the three digi files of
+# chapter 11; a second per sample, no random numbers. release_tables_L1T.json holds the Layer-1 factors, the jet
+# calibration and the menu of the release and is committed; `make l1t-tables L1T_FLAT=dir` remakes it from the
+# seven public files (see chapter/chapter_12_L1T.md, section 4.2).
+L1TDIR := example/L1T/Standalone
+L1TS := example/L1T/l1t_signal.npz example/L1T/l1t_intime.npz example/L1T/l1t_mixed.npz
+L1TSRC := $(L1TDIR)/standalone_L1T.py $(L1TDIR)/release_L1T.py $(L1TDIR)/release_tables_L1T.json
+l1t-tables:
+	$(PYTHON) $(L1TDIR)/port_release_L1T.py --flat $(L1T_FLAT)
+example/L1T/l1t_signal.npz: $(L1TSRC) example/DIGI/digis_signal.npz
+	$(PYTHON) $(L1TDIR)/standalone_L1T.py --sample signal -vv --log $(L1TDIR)/standalone_L1T_signal.log --quiet
+example/L1T/l1t_intime.npz: $(L1TSRC) example/DIGI/digis_intime.npz
+	$(PYTHON) $(L1TDIR)/standalone_L1T.py --sample intime -vv --log $(L1TDIR)/standalone_L1T_intime.log --quiet
+example/L1T/l1t_mixed.npz: $(L1TSRC) example/DIGI/digis_mixed.npz
+	$(PYTHON) $(L1TDIR)/standalone_L1T.py --sample mixed -vv --log $(L1TDIR)/standalone_L1T.log --quiet
+l1t-validate $(L1TDIR)/validate_L1T.json: $(L1TDIR)/validate_L1T.py $(L1TSRC) example/L1T/l1t_mixed.npz
+	$(PYTHON) $(L1TDIR)/validate_L1T.py > $(L1TDIR)/validate_L1T.log
+example/L1T/event_L1T.lhe: $(L1TDIR)/tables_L1T.py $(L1TS) $(L1TDIR)/validate_L1T.json example/DIGI/event_DIGI.lhe
+	$(PYTHON) $(L1TDIR)/tables_L1T.py
+$(L1TDIR)/l1t_ledger.tex: example/L1T/event_L1T.lhe
+$(L1TDIR)/tp_L1T.pdf: $(L1TDIR)/plot_tp_L1T.py $(L1TS)
+	$(PYTHON) $(L1TDIR)/plot_tp_L1T.py -o $@
+$(L1TDIR)/theory_L1T.pdf: $(L1TDIR)/plot_theory_L1T.py $(L1TS)
+	$(PYTHON) $(L1TDIR)/plot_theory_L1T.py -o $@ > $(L1TDIR)/plot_theory_L1T.log
+$(L1TDIR)/pages/l1t_mixed_12_L1T_etaphi.png: $(L1TDIR)/plot_display_L1T.py $(L1TS)
+	$(PYTHON) $(L1TDIR)/plot_display_L1T.py
+	example/compress_png.sh $(L1TDIR)/pages/l1t_*_etaphi.png
+$(L1TDIR)/pages/l1t_mixed_12_L1T_ladders.png: $(L1TDIR)/plot_ladders_L1T.py $(L1TS)
+	$(PYTHON) $(L1TDIR)/plot_ladders_L1T.py
+	example/compress_png.sh $(L1TDIR)/pages/l1t_*_ladders.png
+$(L1TDIR)/towers3d_L1T.png: $(L1TDIR)/plot_towers3d_L1T.py $(L1TS) example/G4/Standalone/draw_cms3d.py
+	$(PYTHON) $(L1TDIR)/plot_towers3d_L1T.py -o $@
+	$(PYTHON) $(L1TDIR)/plot_towers3d_L1T.py --dark -o $(L1TDIR)/towers3d_L1T_dark.png
+	example/compress_png.sh $@
+$(L1TDIR)/animate_standalone_L1T_stills.pdf: $(L1TDIR)/animate_standalone_L1T.py $(L1TDIR)/theory_L1T.pdf $(L1TDIR)/towers3d_L1T.png example/L1T/event_L1T.lhe
+	$(PYTHON) $(L1TDIR)/animate_standalone_L1T.py --stills $@ --no-video
+
+# Chapter 13: the readout after the accept and the raw event (standalone_FED.py) on the digi files of chapter 11 and
+# the primitives, stubs and decision of chapter 12; three seconds per sample, no random numbers. The film exists as
+# its stills only.
+FEDDIR := example/FED/Standalone
+FEDS := example/FED/fed_signal.npz example/FED/fed_intime.npz example/FED/fed_mixed.npz
+FEDSRC := $(FEDDIR)/standalone_FED.py $(FEDDIR)/release_FED.py $(L1TDIR)/release_L1T.py
+example/FED/fed_signal.npz: $(FEDSRC) example/DIGI/digis_signal.npz example/L1T/l1t_signal.npz
+	$(PYTHON) $(FEDDIR)/standalone_FED.py --sample signal -vv --log $(FEDDIR)/standalone_FED_signal.log --quiet
+example/FED/fed_intime.npz: $(FEDSRC) example/DIGI/digis_intime.npz example/L1T/l1t_intime.npz
+	$(PYTHON) $(FEDDIR)/standalone_FED.py --sample intime -vv --log $(FEDDIR)/standalone_FED_intime.log --quiet
+example/FED/fed_mixed.npz: $(FEDSRC) example/DIGI/digis_mixed.npz example/L1T/l1t_mixed.npz
+	$(PYTHON) $(FEDDIR)/standalone_FED.py --sample mixed -vv --log $(FEDDIR)/standalone_FED.log --quiet
+fed-validate $(FEDDIR)/validate_FED.json: $(FEDDIR)/validate_FED.py $(FEDSRC) example/FED/fed_mixed.npz
+	$(PYTHON) $(FEDDIR)/validate_FED.py > $(FEDDIR)/validate_FED.log
+example/FED/event_FED.lhe: $(FEDDIR)/tables_FED.py $(FEDS) $(FEDDIR)/validate_FED.json example/L1T/event_L1T.lhe
+	$(PYTHON) $(FEDDIR)/tables_FED.py
+$(FEDDIR)/fed_ledger.tex: example/FED/event_FED.lhe
+$(FEDDIR)/theory_FED.pdf: $(FEDDIR)/plot_theory_FED.py $(FEDS)
+	$(PYTHON) $(FEDDIR)/plot_theory_FED.py -o $@
+$(FEDDIR)/pages/fed_mixed_13_FED_etaphi.png: $(FEDDIR)/plot_display_FED.py $(FEDS)
+	$(PYTHON) $(FEDDIR)/plot_display_FED.py
+	example/compress_png.sh $(FEDDIR)/pages/fed_*_etaphi.png
+$(FEDDIR)/animate_standalone_FED_stills.pdf: $(FEDDIR)/animate_standalone_FED.py $(L1TDIR)/animate_standalone_L1T.py example/DIGI/Standalone/animate_standalone_DIGI.py $(FEDDIR)/theory_FED.pdf example/FED/event_FED.lhe
+	$(PYTHON) $(FEDDIR)/animate_standalone_FED.py --stills $@ --no-video
 
 clean:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \

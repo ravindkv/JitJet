@@ -1,0 +1,75 @@
+[0] the answer of the first checkpoint: 34 of 465 algorithms fire; the OR is yes (the largest Level-1 jet has 92.5 GeV)
+    the yes reaches the front ends 160 crossings after ours; each hands over what it kept: 6,091 pixel digis, charge on 59,486 strips, 97,755 calorimeter frames, 78 muon digis
+
+[1] the tracker
+    pixels  6,091: cut in their chip (chapter 11), written as they are
+    strips  FED: above 5 sigma, or above 2 sigma with a neighbour above 2: 38,161 of 9,316,352 strips written (19,878 alone, 9,041 as neighbours, 9,242 of pure noise); family 28,919, in time 0, early 0, late 0
+            written strips of earlier crossings: 
+
+[2] the crystals: the selective readout
+    EB      2 towers of high interest (>= 4 GeV), 8 of medium (>= 2 GeV), 12 neighbours: 22 towers read in full = 550 frames; 39 more pass the filter (9.5 counts = 0.323 GeV): 589 of 61,200 frames written
+            the family left 180.97 GeV in 18,128 crystals in its own crossing; the 555 written ones hold 88.02 GeV; above 1 GeV: 23 of 23 written; 34 written frames have nothing of the family
+    EE      2 towers of high interest (>= 4 GeV), 1 of medium (>= 2 GeV), 10 neighbours: 10 supercrystals read in full = 250 frames; 56 more pass the filter (6.0 counts = 0.349 GeV): 306 of 17,376 frames written
+            the family left 457.00 GeV in 10,198 crystals in its own crossing; the 286 written ones hold 149.26 GeV; above 1 GeV: 28 of 65 written; 20 written frames have nothing of the family
+
+[3] the preshower and the tiles
+    ES      1,904 strips above 6 counts (433 of pure noise), of 1,611 with a deposit; of the family 398.9 of 405.3 MeV
+    HB      1,193 of 9,072 channels at or above their level (mean 25.4 codes); 956 of them received nothing; of the family 77.6 of 107.1 GeV are in written channels
+    HE      1,585 of 6,768 channels at or above their level (mean 9.0 codes); 865 of them received nothing; of the family 464.4 of 502.7 GeV are in written channels
+    HF      1,728: no threshold
+
+[4] the muon chambers: read by their trigger
+    CSC     strips: 0 of 2 chambers have a stub within bx -3..+1: 0 of 64 digis; wires: 0 of 2 chambers (bx -3..+3): 0 of 5
+            not written, by origin: signal 15, noise 49
+    GEM     0 of 0 hits within bx -3..+4, written at bx 0: 0 digis;  RPC 6 of 9 (bx -2..+2);  DT 0 of 0
+    muons   6 of 78 digis
+
+    in all 51,563 digis are written, of 9,420,276 channels the front ends held
+
+[5] what it costs: the circle of our jet (DeltaR < 0.4), in GeV of transverse momentum
+    family 66.16; + in-time crowd 66.16; + early crossings 66.16; + late 66.16; with noise 62.95; written 57.65
+    ECAL 255 of 1404 crystals written, HCAL 95 of 286 channels; of the family 10.89 GeV is in frames that are not written (9.38 in crystals, 1.51 in tiles)
+
+[6] DIGI2RAW: 652 FEDs, 589,456 bytes = 575.6 kB; 10,432 of them are the headers and trailers of 64 bits
+    subsystem             FEDs       bytes        kB   share   bytes per digi
+    strip tracker          380     378,736     369.9   64.3%   9.9  (38,161 digis)
+    pixel tracker          104      26,256      25.6    4.5%   4.3  (6,091 digis)
+    HCAL (HB, HE, HF)       24     114,096     111.4   19.4%   25.3  (4,506 digis)
+    ECAL preshower          40      17,792      17.4    3.0%   9.3  (1,904 digis)
+    CSC                     36       2,304       2.2    0.4%   
+    ECAL                    54      38,224      37.3    6.5%   42.7  (895 digis)
+    Level-1 trigger          6      11,896      11.6    2.0%   
+    DT                       3          48       0.0    0.0%   
+    RPC                      3          72       0.1    0.0%   12.0  (6 digis)
+    GEM                      2          32       0.0    0.0%   
+    strips: 13,052 clusters in 10,377 of 36,480 channels (pairs of chips): 38,161 bytes of pulse heights, 26,104 of cluster headers, 255,360 of channel headers, 57,760 of FED headers
+    ECAL: 895 frames of 24 bytes in 123 tower blocks; without the selective readout 1,864,344 bytes more
+    the largest blocks: FED 1100 (HCAL (HB, HE, HF)) 7,272, FED 1101 (HCAL (HB, HE, HF)) 6,624, FED 1102 (HCAL (HB, HE, HF)) 6,624, FED 1107 (HCAL (HB, HE, HF)) 6,304, FED 1106 (HCAL (HB, HE, HF)) 6,128
+    the smallest: FED 1468 (GEM) 16, FED 1467 (GEM) 16, FED 792 (RPC) 16
+    a pixel of the family in layer 1, 32 bits: 001000 01000 00111 01011111 01011110  (link 8, chip 8, double column 7, pixel 95, ADC 94)
+    a strip cluster of the family, FED 337 channel 73: 00000000 00000101 00001011 00010010 11010011 01010001 00011011  (first strip 0, 5 strips, ADC [11, 18, 211, 81, 27])
+    the crystal of our jet with the most energy (4.75 GeV), FED 611, tower 4, strip 0, crystal 1: samples [199, 200, 201, 203, 266, 288, 278, 262, 244, 229]
+       as 16 bits each (2 of gain, 12 of ADC): 0001000011000111 0001000011001000 0001000011001001 0001000011001011 0001000100001010 ...
+    a tile of our jet (1.0 GeV), FED 1101, board 3, channel 4: header 1001000000000100, codes [5, 13, 9, 3, 5, 40, 22, 18, 9, 3] (level 9)
+
+[7] RAW2DIGI: the raw event read back from its file and unpacked
+    pixel digis                        6,091 packed     6,091 unpacked   identical
+    strip digis                       38,161 packed    38,161 unpacked   identical
+    ECAL frames (EB, EE)                 895 packed       895 unpacked   identical
+    ECAL trigger primitives            4,032 packed     4,032 unpacked   identical
+    ECAL selective-readout flags       3,600 packed     3,600 unpacked   identical
+    preshower strips                   1,904 packed     1,904 unpacked   identical
+    HB, HE frames                      2,778 packed     2,778 unpacked   identical
+    HF frames                          1,728 packed     1,728 unpacked   identical
+    HCAL trigger primitives            4,824 packed     4,824 unpacked   identical
+    CSC strip digis                        0 packed         0 unpacked   identical
+    CSC wire digis                         0 packed         0 unpacked   identical
+    DT digis                               0 packed         0 unpacked   identical
+    RPC digis                              6 packed         6 unpacked   identical
+    GEM digis                              0 packed         0 unpacked   identical
+    Level-1 towers                     5,760 packed     5,760 unpacked   identical
+    Level-1 jets                           6 packed         6 unpacked   identical
+    Level-1 algorithm bits                34 packed        34 unpacked   identical   (final OR 1)
+    every collection comes back: what the FEDs write, the second checkpoint receives; what they drop, nobody does
+
+signal: 51,563 digis written of 9,420,276 channels held; the circle of our jet 62.95 -> 57.65 GeV; raw event 652 FEDs, 575.6 kB, round trip identical  [1.0 s]

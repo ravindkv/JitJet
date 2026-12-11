@@ -88,7 +88,7 @@ million times a second, so most channels are never written. But who drops
 them, and when? Only the pixels cut on the detector itself. Every other
 channel is kept whole, in a memory, until the first checkpoint has
 answered, and what is dropped after that is the business of
-\cref{ch:first_checkpoint}. So this chapter ends with the event complete
+\cref{ch:avatar_at_the_cavern}. So this chapter ends with the event complete
 and waiting.
 
 \paragraph{Where it happens.}
@@ -161,7 +161,7 @@ pedestal & the reading of a channel with no signal & the zero of the ruler, set 
 noise & the thermal agitation of the charge at the input & a Gaussian error, quoted in electrons or in counts \\
 gain & counts per unit of charge & a calibration constant, one per channel \\
 threshold, zero suppression & keeping a channel only if it stands above its noise & a cut; only the pixels apply it before the trigger has answered \\
-front end, FED & the chip on the sensor; the board behind the wall & the front end holds, the FED writes (\cref{ch:first_checkpoint}) \\
+front end, FED & the chip on the sensor; the board behind the wall & the front end holds, the FED writes (\cref{ch:avatar_at_the_cavern}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -560,7 +560,7 @@ inner barrel of the strip tracker and the way of its data. The APV25 on the
 module decides nothing: it holds a sample of every strip, and only on a yes
 of the trigger sends them as analogue light through the wall. The cut (red
 mark) is applied there, by the FED, after the yes: it belongs to
-\cref{ch:first_checkpoint} (the strip number in the digi is an
+\cref{ch:avatar_at_the_cavern} (the strip number in the digi is an
 illustration). Bottom left: the charge one particle induces on the strips,
 with the cross-talk of the inner barrel. Bottom right, for the next stop:
 the rule by which the FED will write a strip, above five times its noise,
@@ -581,7 +581,7 @@ patience, and what is not asked for in that time is overwritten. Only on a
 yes of the trigger does it send the cells of that crossing, as an analogue
 flash of laser light, to a FED behind the wall, and the FED applies the
 \emph{zero suppression}, which means what it says, not writing the zeros.
-That rule is \cref{ch:first_checkpoint}. What this stop holds is an
+That rule is \cref{ch:avatar_at_the_cavern}. What this stop holds is an
 amplitude for every one of $9.3$ million strips.
 
 How many of them mean anything? A Gaussian passes two standard deviations
@@ -690,7 +690,7 @@ of its data. The photodiode glued to the crystal turns the light of the
 shower into charge; the front-end board behind it, one for $25$ crystals,
 amplifies with three gains, takes a sample every $25\ns$ and keeps the
 frames until the trigger answers. Which frames are then written is decided
-behind the wall (red mark), and that is \cref{ch:first_checkpoint}.}
+behind the wall (red mark), and that is \cref{ch:avatar_at_the_cavern}.}
 \label{fig:customs_form:ecal_sketch}
 \end{figure}
 
@@ -1279,10 +1279,10 @@ first row belongs to this stop.}
 \begin{tabular}{@{}p{0.11\textwidth}p{0.31\textwidth}p{0.27\textwidth}p{0.10\textwidth}p{0.11\textwidth}@{}}\toprule
  & what is dropped & by whom & when & chapter \\ \midrule
 pixels & a pixel below $1600$ electrons ($2000$ in layer 1) & the readout chip, under the sensor & before & this one \\
-strips & a strip below $5\sigma$, or below $2\sigma$ without such a neighbour & the FED, behind the wall (in \CMSSW: the digitiser, a shortcut) & after & \ref{ch:first_checkpoint} \\
-crystals & a frame outside the towers the trigger primitives flag, below a threshold & the selective readout, in the FED of the ECAL & after & \ref{ch:first_checkpoint} \\
-preshower & a strip whose second sample is at the pedestal & its FED & after & \ref{ch:first_checkpoint} \\
-HB, HE & a channel whose slice of interest is at the pedestal & the back-end boards & after & \ref{ch:first_checkpoint} \\
+strips & a strip below $5\sigma$, or below $2\sigma$ without such a neighbour & the FED, behind the wall (in \CMSSW: the digitiser, a shortcut) & after & \ref{ch:avatar_at_the_cavern} \\
+crystals & a frame outside the towers the trigger primitives flag, below a threshold & the selective readout, in the FED of the ECAL & after & \ref{ch:avatar_at_the_cavern} \\
+preshower & a strip whose second sample is at the pedestal & its FED & after & \ref{ch:avatar_at_the_cavern} \\
+HB, HE & a channel whose slice of interest is at the pedestal & the back-end boards & after & \ref{ch:avatar_at_the_cavern} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1463,7 +1463,7 @@ digitised alone.
 stop, in the $(\eta,\phi)$ plane seen from the collision point: standalone
 (top) and \CMSSW (bottom), each without its crowd. The top page draws only
 what stands out of frames that are all held; the bottom page draws what the
-release would write, which is the subject of \cref{ch:first_checkpoint}.
+release would write, which is the subject of \cref{ch:avatar_at_the_cavern}.
 In both, the jets are where the green squares are large.}
 \label{fig:customs_form:displays}
 \end{figure}
@@ -1475,8 +1475,8 @@ In both, the jets are where the green squares are large.}
     numbers wait. What is written after the first checkpoint has said yes,
     the rule of the strip FED, the selective readout of the crystals, the
     zero suppression of the preshower and of the HCAL, and the trigger
-    primitives on which the yes is given, are all
-    \cref{ch:first_checkpoint}. The memories themselves are not simulated:
+    primitives on which the yes is given, are
+    \cref{ch:first_checkpoint,ch:avatar_at_the_cavern}. The memories themselves are not simulated:
     we hold one crossing, the one that will be asked for.
   \item \textbf{``Stands out'' is our word, not a cut of CMS.} Five times
     the noise for a strip, $15$ counts for a crystal and $20$ codes for a
@@ -1521,7 +1521,7 @@ In both, the jets are where the green squares are large.}
     slices hold $87\,\%$ of the family's energy in the barrel HCAL.
   \item \textbf{Held is not reconstructed.} What we quote for a crystal is
     one sample above a known pedestal, for a tile two slices. The trigger
-    and the readout of \cref{ch:first_checkpoint} use weights that subtract
+    of \cref{ch:first_checkpoint} and the readout of \cref{ch:avatar_at_the_cavern} use weights that subtract
     the past, and the reconstruction of \cref{ch:footprints} fits the
     pulses of the neighbouring crossings; both do better than one sample.
     And the sampling factors are those of the release, not a calibration
@@ -1622,7 +1622,7 @@ premixing of the crowd are in~\cite{Hildreth:2017caz}.
   $100\,000$ crossings a second and a strip is written as two bytes, what
   would it cost to write every strip above $2\sigma$, and what does a cut
   at $5\sigma$ cost the family? (The FED does neither; see
-  \cref{fig:customs_form:strip_sketch} and \cref{ch:first_checkpoint}.)
+  \cref{fig:customs_form:strip_sketch} and \cref{ch:avatar_at_the_cavern}.)
 \item From the listing of \file{event_DIGI.lhe}, take the ten samples of
   three crystals of our jet. Estimate the pedestal from the first three
   samples and subtract it from the sixth. Then do the same with the sixth

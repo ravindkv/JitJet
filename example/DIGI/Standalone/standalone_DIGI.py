@@ -679,7 +679,7 @@ def digitise_muons(U, rng, noise=True):
                      dead=int((~keep).sum()), wires=int(len(np.unique(key))),
                      time_min=float(t_dt[keep].min()) if keep.any() else 0.0, time_max=float(t_dt[keep].max()) if keep.any() else 0.0,
                      drift_max=float((dist / rel.DT_VDRIFT)[keep].max()) if keep.any() else 0.0)
-    out["DT"] = dict(hit=m[keep], tdc=tdc[keep], time=t_dt[keep], dist=dist[keep], link=U["origin"][m][keep], cell=cell[keep], sec=sec[keep], wheel=wheel[keep])
+    out["DT"] = dict(key=key[keep], hit=m[keep], tdc=tdc[keep], time=t_dt[keep], dist=dist[keep], link=U["origin"][m][keep], cell=cell[keep], sec=sec[keep], wheel=wheel[keep])
     # ---- CSC: six layers of gas per chamber; the avalanche on a wire induces charge on the cathode strips under it
     m0 = np.flatnonzero(U["det"] == sim.CSC)
     inw = (dt_light[m0] > rel.CSC_WINDOW[0]) & (dt_light[m0] < rel.CSC_WINDOW[1])
@@ -773,7 +773,7 @@ def digitise_muons(U, rng, noise=True):
     noise_bx = rng.integers(-(rel.RPC_NBX // 2), rel.RPC_NBX // 2 + 1, n_noise)
     res["RPC"] = dict(hits=_origin_counts(U["origin"][m]), hits_all=int(len(m)), digis=int(len(fr)) + n_noise, link=_origin_counts(U["origin"][hit_r[fr]]), noise=n_noise,
                       inefficient=int((~eff).sum()), outside=int((eff & ~okr).sum()))
-    out["RPC"] = dict(hit=hit_r[fr], bx=bx_r[fr].astype(np.int8), link=U["origin"][hit_r[fr]], noise_bx=noise_bx.astype(np.int8))
+    out["RPC"] = dict(key=keys_r[fr], hit=hit_r[fr], bx=bx_r[fr].astype(np.int8), link=U["origin"][hit_r[fr]], noise_bx=noise_bx.astype(np.int8))
     # ---- GEM: a particle leaves a hit in each gas gap of a chamber; the chamber gives one strip and the bunch crossing of the hit
     m = np.flatnonzero(U["det"] == sim.GEM)
     wdeg = math.radians(rel.GEM_CHAMBER_DEG)
@@ -787,7 +787,7 @@ def digitise_muons(U, rng, noise=True):
     fg = fg[effg]
     res["GEM"] = dict(hits=_origin_counts(U["origin"][m]), hits_all=int(len(m)), strips_hit=int(len(ukg)), digis=int(len(fg)), link=_origin_counts(U["origin"][m][fg]),
                       bx_min=int(bxg[fg].min()) if len(fg) else 0, bx_max=int(bxg[fg].max()) if len(fg) else 0)
-    out["GEM"] = dict(hit=m[fg], bx=bxg[fg].astype(np.int8), strip=strip_g[fg], link=U["origin"][m][fg])
+    out["GEM"] = dict(key=ukg[effg] >> 6, hit=m[fg], bx=bxg[fg].astype(np.int8), strip=strip_g[fg], link=U["origin"][m][fg])
     res["total"] = dict(hits=int(len(U["det"])), digis=res["DT"]["digis"] + res["CSC"]["strips"] + res["CSCwire"]["digis"] + res["RPC"]["digis"] + res["GEM"]["digis"])
     return out, res
 
@@ -1172,6 +1172,8 @@ def save(path: Path, N, R):
     d["mu_CSCwire_word"] = MU["CSCwire"]["word"]; d["mu_CSCwire_key"] = MU["CSCwire"]["key"]
     d["mu_RPC_noise_bx"] = MU["RPC"]["noise_bx"]                  # noise strips: a crossing, no position
     d["mu_RPC_bx"] = MU["RPC"]["bx"]; d["mu_GEM_bx"] = MU["GEM"]["bx"]; d["mu_GEM_strip"] = MU["GEM"]["strip"].astype(np.int16)
+    # the channel numbers, for the packers of chapter 13: a pixel, a drift cell, an RPC strip, a GEM strip
+    d["pix_key"] = R["PX"]["key"]; d["mu_DT_key"] = MU["DT"]["key"]; d["mu_RPC_key"] = MU["RPC"]["key"]; d["mu_GEM_key"] = MU["GEM"]["key"]
     np.savez_compressed(path, **d)
 
 

@@ -1,0 +1,50 @@
+== signal
+primitives: EB 428 of 2448, 285.0 GeV; EE 97 of 1584, 68.5 GeV; HB 74 of 2304, 56.5 GeV; HE 34 of 1728, 31.5 GeV; HF 50 of 792, 117.5 GeV; all 683 of 8856, 559.0 GeV
+towers: 594 of 5760, 498.0 GeV (primitives 559.0)
+  jet ours     92.5 GeV eta -1.35 phi -2.75  seed 12.5  9x9 46.0  PU 8.0  left 38.0  true 99.8
+  jet family   61.5 GeV eta -3.58 phi +0.65  seed 14.5  9x9 55.0  PU 11.5  left 43.5  true 94.1
+  jet family   40.5 GeV eta -2.11 phi -1.35  seed 10.0  9x9 23.0  PU 6.0  left 17.0  true 40.7
+  jet family   38.5 GeV eta -3.58 phi +1.53  seed 6.0  9x9 31.0  PU 11.5  left 19.5  true 60.5
+  jet family   30.0 GeV eta +0.22 phi -0.83  seed 6.0  9x9 27.0  PU 15.5  left 11.5  true 48.1
+  jet crowd     0.5 GeV eta +0.04 phi +2.75  seed 4.0  9x9 16.0  PU 15.5  left 0.5
+sums: ETT 400.0, HTT 133.0, ETM 48.5, ETMHF 15.0, HTM 107.0, HTMHF 26.0
+muons: 78 digis, 0 stubs, 0 in our crossing, 0 candidates
+menu: 34 of 465 fire (28 on objects, 0 with a muon), 310 do not, 121 not evaluated
+fired: L1_SingleJet35 L1_SingleJet60er1p3to2p5 L1_SingleJet60 L1_SingleJet90 L1_SingleJet35er2p5 L1_SingleJet35_FWD2p5 L1_SingleJet60_FWD2p5 L1_SingleJet35_FWD3p0 L1_SingleJet8erHE L1_SingleJet10erHE L1_SingleJet12erHE L1_DoubleJet40er2p5 L1_HTT120er L1_SingleJet8_BptxAND L1_SingleJet12_BptxAND L1_SingleJet16_BptxAND L1_SingleJet20_BptxAND L1_SingleJet24_BptxAND L1_SingleJet8er1p3_BptxAND L1_SingleJet12er1p3_BptxAND L1_SingleJet16er1p3_BptxAND L1_SingleJet20er1p3_BptxAND L1_SingleJet24er1p3_BptxAND L1_SingleJet8 L1_SingleJet8er1p3 L1_SingleJet8er2p13 L1_AlwaysTrue L1_ZeroBias L1_ZeroBias_copy L1_MinimumBiasHF0_AND_BptxAND L1_MinimumBiasHF0 L1_BptxOR L1_BptxPlus L1_BptxMinus
+decision: accepted; the event is as chapter 11 left it
+== intime
+primitives: EB 735 of 2448, 563.0 GeV; EE 271 of 1584, 194.0 GeV; HB 196 of 2304, 190.5 GeV; HE 356 of 1728, 262.5 GeV; HF 753 of 792, 1690.5 GeV; all 2311 of 8856, 2900.5 GeV
+towers: 2819 of 5760, 2585.0 GeV (primitives 2900.5)
+  jet ours     87.5 GeV eta -1.35 phi -2.75  seed 13.0  9x9 55.5  PU 20.0  left 35.5  true 99.8
+  jet family   79.5 GeV eta -3.58 phi +0.65  seed 15.0  9x9 120.5  PU 62.5  left 58.0  true 94.1
+  jet family   53.0 GeV eta -2.11 phi -1.35  seed 12.0  9x9 47.0  PU 24.0  left 23.0  true 40.7
+  jet family   45.0 GeV eta +0.22 phi -0.83  seed 6.0  9x9 46.0  PU 27.0  left 19.0  true 48.1
+  jet family   43.5 GeV eta -2.41 phi -2.57  seed 6.0  9x9 52.0  PU 33.5  left 18.5  true 46.4
+  jet crowd    35.0 GeV eta -0.57 phi +0.31  seed 8.5  9x9 39.5  PU 25.5  left 14.0
+  jet family   34.0 GeV eta -3.58 phi +1.53  seed 6.0  9x9 82.5  PU 62.5  left 20.0  true 60.5
+  jet crowd    27.0 GeV eta -1.00 phi -2.31  seed 6.5  9x9 30.0  PU 20.5  left 9.5
+  jet crowd    13.5 GeV eta -1.17 phi +0.74  seed 6.5  9x9 23.5  PU 21.5  left 2.0
+  jet crowd    10.0 GeV eta +0.65 phi +1.27  seed 4.5  9x9 24.5  PU 23.0  left 1.5
+sums: ETT 1117.0, HTT 264.0, ETM 63.5, ETMHF 11.5, HTM 137.5, HTMHF 53.5
+muons: 1439 digis, 9 stubs, 9 in our crossing, 2 candidates
+menu: 49 of 465 fire (43 on objects, 12 with a muon), 290 do not, 126 not evaluated
+fired: L1_SingleMuCosmics L1_SingleMuCosmics_EMTF L1_SingleMuOpen L1_SingleMuOpen_EMTF L1_SingleMu0_DQ L1_SingleMu0_EMTF L1_SingleMu3 L1_DoubleMu0_OQ L1_DoubleMu0 L1_DoubleMu0_SQ L1_DoubleMu0_Mass_Min1 L1_Mu3_Jet30er2p5 L1_SingleJet35 L1_SingleJet60er1p3to2p5 L1_SingleJet60 L1_SingleJet35er1p3 L1_SingleJet35er2p5 L1_SingleJet35_FWD2p5 L1_SingleJet60_FWD2p5 L1_SingleJet35_FWD3p0 L1_SingleJet8erHE L1_SingleJet10erHE L1_SingleJet12erHE L1_DoubleJet40er2p5 L1_HTT120er L1_HTT160er L1_HTT200er L1_HTT255er L1_SingleJet8_BptxAND L1_SingleJet12_BptxAND L1_SingleJet16_BptxAND L1_SingleJet20_BptxAND L1_SingleJet24_BptxAND L1_SingleJet8er1p3_BptxAND L1_SingleJet12er1p3_BptxAND L1_SingleJet16er1p3_BptxAND L1_SingleJet20er1p3_BptxAND L1_SingleJet24er1p3_BptxAND L1_SingleJet8 L1_SingleJet8er1p3 L1_SingleJet8er2p13 L1_AlwaysTrue L1_ZeroBias L1_ZeroBias_copy L1_MinimumBiasHF0_AND_BptxAND L1_MinimumBiasHF0 L1_BptxOR L1_BptxPlus L1_BptxMinus
+decision: accepted; the event is as chapter 11 left it
+== mixed
+primitives: EB 593 of 2448, 462.0 GeV; EE 146 of 1584, 122.5 GeV; HB 228 of 2304, 218.5 GeV; HE 365 of 1728, 276.5 GeV; HF 768 of 792, 1885.0 GeV; all 2100 of 8856, 2964.5 GeV
+towers: 2690 of 5760, 2653.5 GeV (primitives 2964.5)
+  jet ours     86.0 GeV eta -1.35 phi -2.75  seed 14.0  9x9 51.5  PU 17.5  left 34.0  true 99.8
+  jet family   72.0 GeV eta -3.58 phi +0.65  seed 15.5  9x9 123.0  PU 70.5  left 52.5  true 94.1
+  jet family   59.0 GeV eta +0.22 phi -0.83  seed 6.0  9x9 50.5  PU 25.5  left 25.0  true 48.1
+  jet family   58.0 GeV eta -2.11 phi -1.35  seed 12.0  9x9 49.5  PU 24.0  left 25.5  true 40.7
+  jet crowd    45.0 GeV eta -0.57 phi +0.31  seed 8.0  9x9 41.0  PU 22.0  left 19.0
+  jet family   35.5 GeV eta -3.58 phi +1.53  seed 6.5  9x9 92.5  PU 70.5  left 22.0  true 60.5
+  jet family   29.5 GeV eta -2.41 phi -2.57  seed 5.0  9x9 46.5  PU 35.0  left 11.5  true 46.4
+  jet crowd    22.0 GeV eta -1.00 phi -2.31  seed 7.0  9x9 26.5  PU 19.5  left 7.0
+  jet crowd    12.5 GeV eta -1.17 phi +0.65  seed 6.5  9x9 21.0  PU 19.5  left 1.5
+  jet crowd    11.0 GeV eta +0.22 phi -0.22  seed 4.5  9x9 27.5  PU 25.5  left 2.0
+sums: ETT 992.5, HTT 248.0, ETM 57.0, ETMHF 20.5, HTM 120.0, HTMHF 84.5
+muons: 8512 digis, 34 stubs, 9 in our crossing, 2 candidates
+menu: 48 of 465 fire (42 on objects, 12 with a muon), 291 do not, 126 not evaluated
+fired: L1_SingleMuCosmics L1_SingleMuCosmics_EMTF L1_SingleMuOpen L1_SingleMuOpen_EMTF L1_SingleMu0_DQ L1_SingleMu0_EMTF L1_SingleMu3 L1_DoubleMu0_OQ L1_DoubleMu0 L1_DoubleMu0_SQ L1_DoubleMu0_Mass_Min1 L1_Mu3_Jet30er2p5 L1_SingleJet35 L1_SingleJet60er1p3to2p5 L1_SingleJet60 L1_SingleJet35er1p3 L1_SingleJet35er2p5 L1_SingleJet35_FWD2p5 L1_SingleJet60_FWD2p5 L1_SingleJet35_FWD3p0 L1_SingleJet8erHE L1_SingleJet10erHE L1_SingleJet12erHE L1_DoubleJet40er2p5 L1_HTT120er L1_HTT160er L1_HTT200er L1_SingleJet8_BptxAND L1_SingleJet12_BptxAND L1_SingleJet16_BptxAND L1_SingleJet20_BptxAND L1_SingleJet24_BptxAND L1_SingleJet8er1p3_BptxAND L1_SingleJet12er1p3_BptxAND L1_SingleJet16er1p3_BptxAND L1_SingleJet20er1p3_BptxAND L1_SingleJet24er1p3_BptxAND L1_SingleJet8 L1_SingleJet8er1p3 L1_SingleJet8er2p13 L1_AlwaysTrue L1_ZeroBias L1_ZeroBias_copy L1_MinimumBiasHF0_AND_BptxAND L1_MinimumBiasHF0 L1_BptxOR L1_BptxPlus L1_BptxMinus
+decision: accepted; the event is as chapter 11 left it

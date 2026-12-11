@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """The message to the first checkpoint: the trigger primitives of the calorimeters, next to what the towers received.
 
-  python3 plot_tp_DIGI.py                     # tp_DIGI.pdf (two pages) and plot_tp_DIGI.json
+  python3 plot_tp_L1T.py                     # tp_L1T.pdf (two pages) and plot_tp_L1T.json
 
 A trigger primitive is the digital avatar of a whole trigger tower: one transverse energy per tower and bunch crossing,
-8 bits of 0.5 GeV, computed by the electronics of the calorimeters from the samples of this chapter and sent to the
-Level-1 trigger of chapter 12. The two pages are for the family with its crowd of sixteen bunch crossings.
+8 bits of 0.5 GeV, computed by the electronics of the calorimeters from the samples of chapter 11 and sent to the
+Level-1 trigger. The two pages are for the family with its crowd of sixteen bunch crossings.
 
   page 1   the (eta, phi) plane, one coloured cell per trigger tower. Left: the hits, the transverse energy the tower
            received from our own bunch crossing (the family and the collisions of its crossing; chapter 10). Right:
            the avatar, the primitive the tower sends. Top: the ECAL (|eta| < 3). Bottom: the HCAL with the HF
            (|eta| < 5.2). Magenta circle: our jet; black frame: the 9 x 9 towers around its axis.
-  page 2   those 9 x 9 towers, number by number, in the layout of the avatar figures of the chapter: what the family
-           left in each [GeV], the primitive of the family alone and with its crowd [counts of 0.5 GeV], ECAL above,
-           HCAL below; under them a few of the counts as their 8 bits.
+  page 2   those 9 x 9 towers, number by number: what the family left in each [GeV], the primitive of the family
+           alone and with its crowd [counts of 0.5 GeV], ECAL above, HCAL below; under them a few of the counts as
+           their 8 bits.
 
-Nothing is recomputed: the towers are those of ../digis_mixed.npz (tp_<subdetector>_*), the 9 x 9 windows those of
-standalone_DIGI_signal.json and standalone_DIGI_mixed.json.
-Dependencies: numpy, matplotlib; standalone_DIGI.py, release_DIGI.py.
+Nothing is recomputed: the towers are those of ../l1t_signal.npz and ../l1t_mixed.npz (tp_<subdetector>_*, ecal_raw,
+hcal_raw), written by standalone_L1T.py.
+Dependencies: numpy, matplotlib; standalone_L1T.py, release_L1T.py and through them the geometry of chapter 11.
 """
 from __future__ import annotations
 
@@ -34,8 +34,10 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import LogNorm
 
-import release_DIGI as rel
-import standalone_DIGI as dg
+import release_L1T as rl
+import standalone_L1T as l1
+rel, dg = l1.rd, l1.ds
+rel.TP_LSB = rl.TOWER_LSB
 
 HERE = Path(__file__).resolve().parent
 sim = dg.sim
@@ -81,17 +83,15 @@ def draw_map(ax, parts, values, cmap, vmin, title, note, axis, window, xlim):
 
 
 def page_maps(pdf, D, N, Q):
-    axis = (N["jet"]["eta"], N["jet"]["phi"])
-    tp = N["tp"]
-    i0, p0 = tp["jet"]["ieta"], tp["jet"]["iphi"]
-    a = abs(i0)
+    axis = tuple(N["axis"])
+    i0, p0 = N["our_jet"]["ieta"], N["our_jet"]["iphi"]
     lin = lambda ie: ie - 1 if ie > 0 else ie
     unlin = lambda k: k + 1 if k >= 0 else k
     ia, ib = unlin(lin(i0) - 4), unlin(lin(i0) + 4)
     ea = np.sign(ia) * rel.TT_ETA[abs(ia)] if ia < 0 else rel.TT_ETA[abs(ia) - 1]
     eb = np.sign(ib) * rel.TT_ETA[abs(ib) - 1] if ib < 0 else rel.TT_ETA[abs(ib)]
     window = (ea, eb, -math.pi + (p0 - 4) * DPHI, -math.pi + (p0 + 5) * DPHI)
-    T = {k: dict(ieta=D[f"tp_{k}_ieta"], iphi=D[f"tp_{k}_iphi"], wphi=D[f"tp_{k}_wphi"], count=D[f"tp_{k}_count"].astype(float), et_in=D[f"tp_{k}_et_in"]) for k in ("EB", "EE", "HB", "HE", "HF")}
+    T = {k: dict(ieta=D[f"tp_{k}_ieta"], iphi=D[f"tp_{k}_iphi"], wphi=D[f"tp_{k}_wphi"], count=D[f"tp_{k}_count"].astype(float), et_in=D[f"truth_tp_{k}_et_in"]) for k in ("EB", "EE", "HB", "HE", "HF")}
     own = lambda k: T[k]["et_in"][:, dg.O_SIG] + T[k]["et_in"][:, dg.O_IN]
     fig = plt.figure(figsize=(7.6, 6.1))
     rows = (("ECAL", ("EB", "EE"), 3.0), ("HCAL and HF", ("HB", "HE", "HF"), 5.2))
@@ -111,7 +111,7 @@ def page_maps(pdf, D, N, Q):
         if r == 1:
             ax.set_xlabel(r"$\eta$", fontsize=8)
         ax = fig.add_axes([0.515, y0, 0.375, 0.375])
-        pcs.append(draw_map(ax, [T[k] for k in names], [T[k]["count"] * rel.TP_LSB for k in names], "viridis", 0.5, f"{lab}: avatar, the trigger primitives sent",
+        pcs.append(draw_map(ax, [T[k] for k in names], [T[k]["count"] * rel.TP_LSB for k in names], "viridis", 0.5, f"{lab}: the trigger primitives sent",
                             f"{s_tp:,.1f} GeV from {n_tp:,} towers, 8 bits each", axis, window, xlim))
         ax.set_yticklabels([])
         if r == 1:
@@ -154,16 +154,30 @@ def grid(ax, V, cmap, norm, fmt, title, unit, i0, p0, frame=None):
     ax.text(0.02, 0.975, unit, transform=ax.transAxes, fontsize=6.3, va="top", color="0.2", zorder=9)
 
 
-def page_jet(pdf, J, Q):
-    S, M = J["signal"]["tp"]["jet"], J["mixed"]["tp"]["jet"]
-    i0, p0 = M["ieta"], M["iphi"]
+def windows(D, i0, p0):
+    """The 9 x 9 towers around (i0, p0): primitive counts and transverse energy received from the family, ECAL and HCAL."""
+    c0 = int(l1.col_of(i0))
+    out = {}
+    for grp, names, key in (("ecal", ("EB", "EE"), "ecal_raw"), ("hcal", ("HB", "HE"), "hcal_raw")):
+        rec = np.zeros((80, 72))
+        for k in names:
+            np.add.at(rec, (l1.col_of(D[f"tp_{k}_ieta"].astype(int)), D[f"tp_{k}_iphi"].astype(int)), D[f"truth_tp_{k}_et_in"][:, dg.O_SIG])
+        A, R = np.pad(D[key].astype(int), ((4, 4), (0, 0))), np.pad(rec, ((4, 4), (0, 0)))
+        out[grp] = dict(count=np.array([[A[c0 + 4 + de, (p0 + dp) % 72] for dp in range(-4, 5)] for de in range(-4, 5)]),
+                        rec=np.array([[R[c0 + 4 + de, (p0 + dp) % 72] for dp in range(-4, 5)] for de in range(-4, 5)]))
+    return out
+
+
+def page_jet(pdf, DS, DM, N, Q):
+    i0, p0 = N["our_jet"]["ieta"], N["our_jet"]["iphi"]
+    S, M = windows(DS, i0, p0), windows(DM, i0, p0)
     fig = plt.figure(figsize=(7.6, 5.55))
-    cols = ("hits of the family (chapter 10)", "avatar: the family alone", "avatar: with its crowd")
+    cols = ("hits of the family (chapter 10)", "primitives: the family alone", "primitives: with its crowd")
     norm_in, norm_out = LogNorm(0.02, 16.0, clip=True), LogNorm(0.6, 32.0, clip=True)
     for r, grp in enumerate(("ecal", "hcal")):
         y0 = 0.585 - 0.425 * r
-        rec = np.array(S[grp]["et_in"])[:, :, 0]
-        ca, cb = np.array(S[grp]["count"]), np.array(M[grp]["count"])
+        rec = S[grp]["rec"]
+        ca, cb = S[grp]["count"], M[grp]["count"]
         for c, (V, cmap, norm, fmt, unit) in enumerate(((rec, "YlOrRd", norm_in, lambda v: f"{v:.1f}" if v >= 0.05 else "", f"$E_T$ received [GeV]: {rec.sum():.1f}"),
                                                          (ca, "viridis", norm_out, lambda v: f"{int(v)}", f"8-bit count: {int(ca.sum())} = {0.5 * ca.sum():.1f} GeV"),
                                                          (cb, "viridis", norm_out, lambda v: f"{int(v)}", f"8-bit count: {int(cb.sum())} = {0.5 * cb.sum():.1f} GeV"))):
@@ -195,15 +209,15 @@ def page_jet(pdf, J, Q):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-o", "--output", type=Path, default=HERE / "tp_DIGI.pdf")
+    ap.add_argument("-o", "--output", type=Path, default=HERE / "tp_L1T.pdf")
     a = ap.parse_args()
-    J = {s: json.loads((HERE / f"standalone_DIGI_{s}.json").read_text()) for s in ("signal", "mixed")}
-    D = np.load(HERE.parent / "digis_mixed.npz")
+    N = json.loads((HERE / "standalone_L1T_mixed.json").read_text())
+    DS, DM = np.load(HERE.parent / "l1t_signal.npz"), np.load(HERE.parent / "l1t_mixed.npz")
     Q = {}
     with PdfPages(a.output) as pdf:
-        page_maps(pdf, D, J["mixed"], Q)
-        page_jet(pdf, J, Q)
-    (HERE / "plot_tp_DIGI.json").write_text(json.dumps(dg.to_jsonable(Q), indent=1))
+        page_maps(pdf, DM, N, Q)
+        page_jet(pdf, DS, DM, N, Q)
+    (HERE / "plot_tp_L1T.json").write_text(json.dumps(l1.to_jsonable(Q), indent=1))
     for k, v in Q.items():
         print(k, v)
     print(a.output, "written")

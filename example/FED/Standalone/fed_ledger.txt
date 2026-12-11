@@ -1,0 +1,15 @@
+== signal
+written: pixels 6091, strips 38161, EB 589, EE 306, ES 1904, HB 1193, HE 1585, HF 1728, muons 6 of 78: 51563 of 9420276 held
+muons: CSC 0 of 64, CSCwire 0 of 5, DT 0 of 0, RPC 6 of 9, GEM 0 of 0; CSC chambers read 0 of 2
+circle, vector pT read back, cumulative (family, + in time, + early, + late): 66.16 / 66.16 / 66.16 / 66.16; with noise 62.95; written 57.65
+raw event: 652 FEDs, 589456 bytes; strips 378736, pixels 26256, HCAL 114096, ES 17792, CSC 2304, ECAL 38224, trigger 11896, DT 48, RPC 72, GEM 32; round trip identical
+== intime
+written: pixels 93902, strips 397187, EB 1816, EE 724, ES 13446, HB 1492, HE 2825, HF 1728, muons 1229 of 1439: 514349 of 9522227 held
+muons: CSC 1152 of 1344, CSCwire 59 of 71, DT 1 of 1, RPC 7 of 12, GEM 10 of 11; CSC chambers read 9 of 14
+circle, vector pT read back, cumulative (family, + in time, + early, + late): 65.15 / 86.84 / 86.84 / 86.84; with noise 84.79; written 73.52
+raw event: 652 FEDs, 1696144 bytes; strips 941472, pixels 377464, HCAL 147912, ES 110128, CSC 26792, ECAL 80192, trigger 11920, DT 56, RPC 80, GEM 128; round trip identical
+== mixed
+written: pixels 95764, strips 514983, EB 1837, EE 832, ES 24680, HB 1932, HE 3805, HF 1728, muons 3438 of 8512: 648999 of 9599454 held
+muons: CSC 3040 of 7856, CSCwire 175 of 321, DT 132 of 132, RPC 17 of 38, GEM 74 of 165; CSC chambers read 21 of 106
+circle, vector pT read back, cumulative (family, + in time, + early, + late): 66.15 / 87.96 / 77.54 / 90.14; with noise 93.53; written 83.35
+raw event: 652 FEDs, 2076056 bytes; strips 1135168, pixels 384936, HCAL 179192, ES 200000, CSC 78544, ECAL 84872, trigger 11920, DT 576, RPC 120, GEM 728; round trip identical

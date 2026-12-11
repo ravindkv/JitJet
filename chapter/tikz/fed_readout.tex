@@ -1,0 +1,35 @@
+% chapter 13: after the yes. Left: the rule of the strip FED on a row of strips (heights in units of the noise).
+% Right: the selective readout of the ECAL: tower flags from the primitives, full readout or the filter threshold.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  nt/.style={font=\scriptsize,align=left}]
+% ---- strips
+\begin{scope}
+\draw[->] (0,0) -- (8.3,0) node[below left,font=\scriptsize] {strip};
+\draw[->] (0,0) -- (0,3.9); \node[font=\scriptsize,rotate=90,anchor=south] at (-0.15,1.9) {pulse height / noise};
+\draw[dashed,red!70!black] (0,2.5) -- (8.1,2.5) node[right,font=\scriptsize,text=red!70!black] {$5$};
+\draw[dashed,orange!80!black] (0,1.0) -- (8.1,1.0) node[right,font=\scriptsize,text=orange!80!black] {$2$};
+\foreach \x/\h/\c in {0.4/0.4/black!30,0.9/3.1/green!55!black,1.4/0.6/black!30,1.9/0.2/black!30,2.4/1.3/green!55!black,2.9/1.9/green!55!black,3.4/0.5/black!30,
+                      3.9/1.4/black!30,4.4/0.3/black!30,4.9/0.7/black!30,5.4/1.2/green!55!black,5.9/3.3/green!55!black,6.4/1.6/green!55!black,6.9/0.4/black!30,7.4/0.1/black!30}
+  \fill[\c] (\x-0.17,0) rectangle (\x+0.17,\h);
+\node[nt,anchor=south,align=center] at (0.9,3.15) {alone,\\above 5};
+\node[nt,anchor=south,align=center,fill=white,inner sep=1pt] at (2.65,1.95) {two neighbours\\above 2};
+\node[nt,anchor=south,align=center,text=black!55] at (3.9,1.45) {alone,\\below 5};
+\node[nt,anchor=south,align=center] at (5.9,3.35) {a cluster};
+\node[nt,anchor=north west,text width=8cm] at (0,-0.3) {\textcolor{green!45!black}{\textbf{written}}: above $5\sigma$, or above $2\sigma$ with a neighbour above $2\sigma$. Ours: $514\,983$ of $9\,316\,352$ strips.};
+\end{scope}
+% ---- ECAL towers
+\begin{scope}[shift={(10.4,0.1)}]
+\foreach \i in {0,...,6} \foreach \j in {0,...,4} \fill[black!7] (0.62*\i,0.62*\j) rectangle ++(0.62,0.62);
+\foreach \i/\j in {1/1,1/2,1/3,2/1,2/3,3/1,3/2,3/3} \fill[orange!30] (0.62*\i,0.62*\j) rectangle ++(0.62,0.62);
+\fill[red!60] (0.62*2,0.62*2) rectangle ++(0.62,0.62);
+\fill[orange!60] (0.62*5,0.62*3) rectangle ++(0.62,0.62);
+\foreach \i in {0,...,7} \draw[black!45,line width=0.2pt] (0.62*\i,0) -- (0.62*\i,3.1);
+\foreach \j in {0,...,5} \draw[black!45,line width=0.2pt] (0,0.62*\j) -- (4.34,0.62*\j);
+\draw[thick] (0,0) rectangle (4.34,3.1);
+\foreach \x/\y in {0.3/0.25,5.3/0.9,4.8/2.6,0.5/2.85} \fill[green!50!black] (0.62*\x,0.62*\y) circle (1.3pt);
+\node[nt,anchor=west,text width=3.3cm] at (4.55,2.6) {\textcolor{red!75!black}{primitive $\ge4\GeV$}: read in full, with its eight neighbours};
+\node[nt,anchor=west,text width=3.3cm] at (4.55,1.5) {\textcolor{orange!85!black}{primitive $\ge2\GeV$}: read in full, alone};
+\node[nt,anchor=west,text width=3.3cm] at (4.55,0.4) {\textcolor{green!45!black}{elsewhere}: a crystal whose filter passes $9.5$ counts};
+\node[nt,anchor=north west,text width=7.9cm] at (0,-0.2) {towers of $5\times5$ crystals. Ours: $58$ barrel towers in full ($1\,450$ frames) and $387$ single crystals, of $61\,200$.};
+\end{scope}
+\end{tikzpicture}

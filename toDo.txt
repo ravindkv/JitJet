@@ -66,8 +66,43 @@ detailed. Similarly in the JitJetSW we can have.
 
 + The .md file implies the "MarkDown" format but for each chapter it can also imply 
 "MoreDetails". The chapter_XYZ.tex file can focus on the "money" numbers who serves as
-take-away msg and rhe .md file for "nerds".
+take-away msg and rhe .md file for "nerds". The .tex file can cover "LO" number and the
+.md file "NLO" numbers.
 
 + For a plot-heavy LaTeX book, use **PDF for simple vector plots** such as histograms, curves, axes, and diagrams, but use **PNG or rasterized PDF for dense plots** like TH2s, heatmaps, event displays, and large scatter plots, since vector PDFs can become huge when they store thousands or millions of graphical objects. In Matplotlib, `rasterized=True` is especially useful because it keeps text and axes as sharp vectors while rasterizing only the heavy data layer. For ROOT, keep ordinary TH1-style plots as PDF and save dense TH2/event-display plots as PNG. 
 
 + Finally, if needed, compress the finished PDF with Ghostscript, preferably using `/ebook` or carefully chosen image-resolution settings rather than aggressive `/screen` compression.
+
++ Once the JitJet book is fully  reviewed and finalised, we can have longer (~30 min)
+videos for each chapter where we will explain in more details. Each video should be self
+sufficient.
+
++ Once we add E+/-/0 tags, we might consider omiting the Energy Ledger section for E0 
+chapters as it does not apply by definition. We might also consider showing ledger for 
+b-jet ONLY and not the b & bbar.
+
++ The chapter/chapter_XYZ.tex can follow the famous strategy from the "A brief history of
+time" book where Hawking was advised NOT to include any mathematical equation. In our case
+we can have that strategy for refering to codes/scripts/url in the .tex file. So the .tex
+ file avoids them except in the JitJetWorld table and moves the corresponding reference
+to codes/scripts in the .md companion. So the .tex be fully in "offline" mode and .md in
+"online" mode.
+
++ A few communication strategy from Astra6Pro is in CommWIP_Astra6Pro.md. We can also 
+follow some "hooking" strategy used in Journalism which keeps the reader hooked throughout
+the article. I think we can implement this in the end when we move most of the details in
+the .md file.
+
++ In the last chapter where we describe the journey of top quark, we can just show one
+figure which can have 3 canvas in which we will show the b-mass, W-mass, top-mass in each
+pannel at every stop of the journey. Basically one number for each particle for a given
+stop and the same number from CMSSW for comparision.
+
++ In the JitJet/director Desk of the frontmatter, we can also mention the analogy of the
+cone where radius of the bottom part is very small compared to the top part which also 
+nicely fits in the mass-differences of bottom (4 GeV) vs top (173 GeV).
+
++ Pitfalls, FAQ, what this stop is in footnote
+
++ Vertical & horizontal review
+

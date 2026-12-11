@@ -1,0 +1,37 @@
+% chapter 12: why the answer takes 160 crossings, and who waits meanwhile. The trigger is a belt, not a desk: every
+% 25 ns a crossing steps on, every 25 ns one steps off with its answer, in the order of arrival. Numbers:
+% validate_L1T.log [8] (160 on the belt, 108 with collisions, 0.44 of them will get a yes).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  nt/.style={font=\scriptsize,align=center},hd/.style={font=\scriptsize\bfseries,text=black!70},
+  st/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=2pt,font=\scriptsize,minimum height=11mm}]
+\node[hd,anchor=south] at (8.0,3.75) {the trigger at one instant: $160$ crossings are on their way, each at a different step};
+% the belt: 40 cells stand for 160 crossings (one cell = four)
+\foreach \i in {0,...,39} { \draw[black!55] (0.4*\i,2.3) rectangle (0.4*\i+0.4,2.9); }
+\foreach \i in {0,1,2,3,4,5,8,9,10,11,12,13,14,17,18,19,20,21,22,25,26,27,28,29,30,31,34,35,36,37,38,39}
+  { \fill[blue!45] (0.4*\i+0.04,2.34) rectangle (0.4*\i+0.36,2.86); }
+\fill[orange!95!black] (0.4*27+0.04,2.34) rectangle (0.4*27+0.36,2.86);
+\draw[->,very thick,black!70] (-0.75,2.6) -- (-0.08,2.6); \node[nt,anchor=south west,inner sep=1pt] at (-0.75,3.3) {crossing $n+160$ steps on};
+\draw[->,very thick,black!70] (16.08,2.6) -- (16.75,2.6); \node[nt,anchor=south east,inner sep=1pt] at (16.75,3.3) {crossing $n$ steps off: \textbf{yes} or \textbf{no}};
+\draw[->,black!60] (0.2,3.12) -- (15.8,3.12); \node[nt,fill=white,inner sep=1.5pt,text=black!70] at (8.0,3.12) {one step every $25\ns$, for everybody at once};
+\node[nt,text=blue!60!black,anchor=north west] at (0,2.22) {$108$ of the $160$ have collisions};
+\node[nt,text=black!60,anchor=north] at (6.6,2.22) {the others are empty places};
+\node[nt,text=orange!70!black,anchor=north] at (11.0,2.22) {on average $0.44$ will get a yes};
+% what happens along the belt
+\node[st,text width=3.3cm] (a) at (1.75,0.55) {\textbf{on the detector}\\pulses rise, charge drifts\\(a drift tube: $15$ crossings)};
+\node[st,text width=2.1cm] (b) at (4.95,0.55) {\textbf{fibres}\\to the cavern:\\$5\ns$ a metre};
+\node[st,text width=3.7cm] (c) at (8.35,0.55) {\textbf{calorimeter trigger}\\Layer-1, Layer-2\\\textbf{muon track finders}};
+\node[st,text width=2.2cm,fill=blue!10] (d) at (11.8,0.55) {\textbf{global trigger}\\$465$ algorithms,\\the OR};
+\node[st,text width=2.4cm] (e) at (14.75,0.55) {\textbf{the way back}\\to every\\front end};
+\draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d); \draw[->,thick] (d) -- (e);
+\draw[decorate,decoration={brace,amplitude=5pt,mirror}] (0.1,-0.25) -- (15.95,-0.25);
+\node[nt] at (8.0,-0.72) {$160$ steps $=4.0\us$, the same for every crossing, to the nanosecond};
+% the memory of the strip chip
+\node[hd,anchor=west] at (0,-1.45) {meanwhile on the detector: the memory of a strip chip, $192$ cells, one per crossing};
+\foreach \i in {0,...,39} { \draw[black!55,fill=orange!12] (0.3333*\i,-2.45) rectangle (0.3333*\i+0.3333,-1.95); }
+\foreach \i in {40,...,47} { \draw[black!55,fill=green!18] (0.3333*\i,-2.45) rectangle (0.3333*\i+0.3333,-1.95); }
+\fill[orange!95!black] (0.3333*27+0.03,-2.41) rectangle (0.3333*27+0.30,-1.99);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0.05,-2.55) -- (13.28,-2.55);
+\node[nt,anchor=north] at (6.67,-2.68) {$160$ cells: the wait for the answer; a no is overwritten};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (13.38,-2.55) -- (15.95,-2.55);
+\node[nt,anchor=north] at (14.67,-2.68) {$32$ cells: kept after\\a yes, until read};
+\end{tikzpicture}

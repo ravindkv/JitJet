@@ -1,0 +1,16 @@
+{
+ "seed": {
+  "ieta": -16,
+  "iphi": 4,
+  "eta": [
+   -1.392,
+   -1.305
+  ],
+  "phi_true": -2.748893571891069,
+  "ecal_count": 22,
+  "hcal_count": 6,
+  "tower_count": 28
+ },
+ "phi_drawn_deg": 45.0,
+ "hcal_depths": 3
+}

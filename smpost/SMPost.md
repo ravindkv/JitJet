@@ -334,3 +334,78 @@ memories. Whether our family leaves the cavern at all is the next film.
 Path:
 example/DIGI/Standalone/animate_standalone_DIGI.mp4
 chapter/chapter_11_DIGI.tex
+
+
+### --------------------------------------
+(12/30) JitJet | Chapter-12 | The First Checkpoint: Level-1 Trigger
+
+The last film ended on numbers that wait: 96 thousand pixel digis, charge on
+2.4 million strips and 179 thousand calorimeter frames, each in a memory next
+to its sensor. They cannot wait long, and this stop is the one that decides.
+First the clock: forty million ticks a second, but a third of the 3,564 places
+in the ring are empty, so 27 million crossings with collisions, of which the
+readout can follow 110 thousand. One in 245 may be kept, and the Level-1
+trigger chooses. It is a belt, not a desk: its answer comes 160 ticks after
+the collision, a new crossing steps on at every tick, and 160 are inside at
+once, nobody waiting and nobody overtaking, while a strip chip holds 192
+cells, 160 for the wait and 32 for those that got a yes. Then the message. In
+so little time nobody reads a hundred million channels, so the calorimeters
+send a summary: 25 crystals make a trigger tower, five strips of five, and
+the tower sends eight bits in steps of half a GeV, through a filter whose
+weights add up to zero and which therefore forgets the past: of a crowd that
+is the same in every crossing, 6 % of one crossing is left. 2.1 thousand
+primitives, 3.0 thousand GeV; the first layer calibrates them and drops 139
+tiles of noise, and from there on the trigger sees only a grid of towers. A
+jet is a seed of at least 4 GeV and the nine by nine towers around it: 51.5
+GeV for ours, minus 17.5 for the crowd from the rings around the beam, times a
+last table: 86 GeV, for a true jet of 99.8. The family alone would have
+read 92.5: the crowd made our jet smaller. The muon chambers send pieces of
+track instead, 34 stubs of which 9 are of our crossing, and two soft muons
+come out, both of the crowd. Then the menu of 465 algorithms and the ladder
+of the jets: ours passes sixty by 26 GeV and misses ninety by 4, the rung
+that opens the jet paths of the next checkpoint. Still, 48 algorithms say
+yes, and one is enough. The event is accepted, and not one number of it has
+changed: the checkpoint only looked, and decided. What happens to the numbers
+now is the next film.
+
+Path:
+example/L1T/Standalone/animate_standalone_L1T.mp4
+chapter/chapter_12_L1T.tex
+
+
+### --------------------------------------
+(13/30) JitJet | Chapter-13 | Non-Suppressed Packed Avatars Leave the Cavern: The FED
+
+The first checkpoint has said yes, and nothing has happened to the event yet.
+We are still at Point 5, a hundred metres under the ground: the detector in
+the experimental cavern and, behind seven metres of concrete, the service
+cavern where the trigger lives, and the boards of this stop. The yes travels
+back through the wall, every chip sends the one cell of its memory it wrote
+160 crossings ago, and the avatar leaves the detector as it was made:
+complete, not zero suppressed, 9.6 million numbers on optical fibres to 652
+boards, the front-end drivers. Each board has a rule for what is worth
+writing, and the film watches them one kind at a time. The pixels cut long
+ago and pass as they are. A strip is kept at five times its noise, or at
+twice with a neighbour as witness: 515 thousand of 9.3 million. The crystals
+listen to the trigger once more: 58 towers of the barrel in full, and anywhere
+else a filter of six weights and a threshold of 0.32 GeV, which a small
+deposit of our jet in a quiet tower does not reach. The tiles have a level
+per channel; a muon chamber is read only if the trigger found a stub in it,
+21 chambers of 106. Of 9.6 million channels, 649 thousand digis are written.
+And our jet? The frames of its circle held 138.3 GeV; through the filters
+that forget the past they say 93.5, and the frames that are written say 83.3.
+The difference is not a matter of calibration: it is gone, and this is the
+one stop of the journey where energy is lost. Then the bytes: a pixel is one
+word of thirty-two bits, a strip cluster an address, a width and a byte per
+strip, a crystal ten samples of sixteen bits, and every board seals its words
+between a header with the event number and a trailer with the length and a
+checksum. 652 blocks, 2.0 megabytes, more than half of it the strip tracker;
+without the cuts it would be 15, and even so 110 thousand of these a second
+are 228 gigabytes a second. The packing loses nothing, the cut is another
+matter: what a board dropped is not sent later and is not stored anywhere.
+The avatar has left the cavern, and it is lighter than it was. The second
+checkpoint, at the surface, is the next film.
+
+Path:
+example/FED/Standalone/animate_standalone_FED.mp4
+chapter/chapter_13_FED.tex

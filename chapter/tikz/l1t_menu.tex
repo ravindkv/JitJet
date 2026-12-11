@@ -1,0 +1,33 @@
+% chapter 12: the menu. Left: a threshold in Level-1 energy is not a threshold in true energy: the turn-on curve.
+% Right: an algorithm, its prescale, the OR. Numbers: our jet (true 99.8 GeV, Level-1 86.0 GeV), SingleJet60 and 90.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=9mm},
+  nt/.style={font=\scriptsize,align=left}]
+\begin{scope}
+\draw[->] (0,0) -- (7.4,0); \node[font=\scriptsize,anchor=east] at (7.4,-0.55) {true jet $p_T$ [GeV]};
+\draw[->] (0,0) -- (0,3.5); \node[font=\scriptsize,rotate=90,anchor=south] at (-0.45,1.75) {probability to pass};
+\foreach \x/\l in {1.5/50,3.0/100,4.5/150,6.0/200} { \draw (\x,0) -- (\x,-0.08) node[below,font=\scriptsize] {\l}; }
+\draw (0,3) -- (-0.08,3) node[left,font=\scriptsize] {1}; \draw (0,1.5) -- (-0.08,1.5) node[left,font=\scriptsize] {$\tfrac12$};
+\draw[black!30,dashed] (0,3) -- (7.2,3);
+% two error-function-like curves: SingleJet60 (mid 2.1) and SingleJet90 (mid 3.15)
+\draw[very thick,green!50!black] plot[domain=0:7.2,samples=60] (\x,{3/(1+exp(-(\x-2.1)/0.33))});
+\draw[very thick,red!75!black] plot[domain=0:7.2,samples=60] (\x,{3/(1+exp(-(\x-3.15)/0.42))});
+\node[nt,text=green!40!black,anchor=west] at (0.15,2.55) {\texttt{SingleJet60}};
+\node[nt,text=red!75!black,anchor=west] at (4.1,1.2) {\texttt{SingleJet90}};
+\draw[blue!70!black,thick] (2.994,0) -- (2.994,3.25);
+\node[nt,text=blue!70!black,anchor=south,align=center] at (2.994,3.25) {our jet: $99.8\GeV$};
+\fill[green!50!black] (2.994,2.81) circle (2pt); \fill[red!75!black] (2.994,1.22) circle (2pt);
+\draw[<->,black!60] (2.35,-1.0) -- (4.0,-1.0) node[midway,below,font=\scriptsize] {the width: the resolution of the Level-1 jet};
+\end{scope}
+\begin{scope}[shift={(9.3,0.2)}]
+\node[b,text width=3.2cm] (a) at (0,2.7) {\texttt{L1\_SingleJet60}\\a jet $\ge60\GeV$: \textbf{yes}};
+\node[b,text width=3.2cm] (c) at (0,1.55) {\texttt{L1\_SingleJet90}\\a jet $\ge90\GeV$: \textbf{no}};
+\node[b,text width=3.2cm] (d) at (0,0.4) {\dots\ $465$ in all};
+\node[b,text width=2.2cm] (pa) at (3.6,2.7) {prescale $N$:\\1 yes in $N$ kept};
+\node[b,text width=2.2cm] (pc) at (3.6,1.55) {prescale 1};
+\node[b,text width=2.2cm] (pd) at (3.6,0.4) {mask};
+\node[b,fill=blue!10,text width=1.9cm,minimum height=27mm] (or) at (6.75,1.55) {\textbf{OR}\\of all bits\\[3pt]accept};
+\foreach \u/\v in {a/pa,c/pc,d/pd} { \draw[->,thick] (\u) -- (\v); \draw[->,thick] (\v.east) -- (\v.east -| or.west); }
+\node[nt,anchor=north west,text width=8.6cm] at (-1.75,-0.35) {The bits that fired travel with the event: the second checkpoint starts each of its paths from one of them, its \emph{seed}.};
+\end{scope}
+\end{tikzpicture}

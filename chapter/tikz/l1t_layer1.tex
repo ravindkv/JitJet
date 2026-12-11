@@ -1,0 +1,27 @@
+% chapter 12: Layer-1. One ECAL and one HCAL primitive, each multiplied by the factor of its ring and its energy bin,
+% added to a tower of 9 bits; the 16 bits the tower travels as. Numbers: the seed tower of our jet, standalone_L1T.log.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=13mm},
+  bit/.style={draw,minimum width=4.6mm,minimum height=5mm,inner sep=0pt,font=\scriptsize\ttfamily}]
+\node[b,fill=green!12,text width=2.5cm] (e) at (0,1.0) {ECAL primitive\\8 bits of $0.5\GeV$};
+\node[b,fill=red!10,text width=2.5cm] (h) at (0,-1.0) {HCAL primitive\\8 bits of $0.5\GeV$};
+\node[b,text width=3.5cm] (fe) at (4.3,1.0) {$\times$ the factor of its ring and of its energy ($1.0$ to $1.26$; \textbf{0} in rings $26$ to $28$ below $3$, $6$, $9\GeV$)};
+\node[b,text width=3.5cm] (fh) at (4.3,-1.0) {$\times$ the factor of its ring and of its energy (\textbf{0} for one count in rings $1$ to $15$)};
+\node[draw,circle,inner sep=1.5pt,font=\small] (p) at (7.3,0) {$+$};
+\draw[->,thick] (e) -- (fe); \draw[->,thick] (h) -- (fh);
+\draw[->,thick] (fe.east) -| (p); \draw[->,thick] (fh.east) -| (p);
+\node[b,fill=blue!10,text width=2.3cm] (t) at (9.6,0) {\textbf{tower}\\9 bits of $0.5\GeV$\\at most $255.5\GeV$};
+\draw[->,thick] (p) -- (t);
+% the word
+\begin{scope}[shift={(11.6,0.25)}]
+\foreach \c [count=\i from 0] in {0,0} \node[bit,fill=black!8] at (0.46*\i,0) {\c};
+\foreach \c [count=\i from 2] in {1} \node[bit,fill=orange!25] at (0.46*\i,0) {\c};
+\foreach \c [count=\i from 3] in {0} \node[bit,fill=orange!10] at (0.46*\i,0) {\c};
+\foreach \c [count=\i from 4] in {0,1,0} \node[bit,fill=green!15] at (0.46*\i,0) {\c};
+\foreach \c [count=\i from 7] in {0,0,0,0,1,1,1,0,0} \node[bit,fill=blue!12] at (0.46*\i,0) {\c};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt}] (7*0.46-0.22,-0.35) -- (15*0.46+0.22,-0.35) node[midway,below=3pt,font=\scriptsize,align=center] {$E_T$: $28$ counts $=14.0\GeV$};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt}] (4*0.46-0.22,-0.35) -- (6*0.46+0.22,-0.35) node[midway,below=3pt,font=\scriptsize,align=center] {ratio $2^2$};
+\draw[decorate,decoration={brace,amplitude=3pt}] (2*0.46-0.22,0.35) -- (3*0.46+0.22,0.35) node[midway,above=3pt,font=\scriptsize,align=center] {ECAL larger; neither is zero};
+\end{scope}
+\draw[->,thick] (t.east) -- ++(0.55,0);
+\end{tikzpicture}

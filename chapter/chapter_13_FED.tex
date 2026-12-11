@@ -1,0 +1,939 @@
+% ---------------------------------------------------------------------------
+% Chapter 13: The Non-Zero-Suppressed Avatar at the Cavern: The FED
+% Written 2026-12-07 after Constitution.md rules A-E. The numbers are those of
+% example/FED/Standalone/standalone_FED.py (standalone_FED.log,
+% standalone_FED_<sample>.json), of validate_FED.py (validate_FED.log) and of
+% plot_theory_FED.py; the CMSSW numbers are those of chapter 13 of JitJetSW
+% (example/FED/CMSSW/README.md). The tables are the macros of
+% example/FED/Standalone/fed_ledger.tex.
+% What this stop is: the assembler. Chapter 12 decided and changed nothing. On
+% its yes the front-end drivers behind the wall receive every channel of the
+% crossing, not zero suppressed, and write a part of it: the strip FED by its
+% two thresholds, the ECAL by the selective readout, the HCAL by a level, the
+% muon chambers by their own trigger. This is the one stop where energy is
+% lost. What is kept is packed into words (DIGI2RAW). The unpacking
+% (RAW2DIGI) is the first step of the second checkpoint and is told in
+% chapter 14 since 2026-12-09, as in CMS; standalone_FED.py still runs it
+% as its step 7. The zero suppression moved here from chapter 12 on
+% 2026-12-07; the raw event is new.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\akfour}{\code{ak4GenJets}\xspace}
+\providecommand{\ns}{\ensuremath{\,\mathrm{ns}}\xspace}
+\providecommand{\us}{\ensuremath{\,\mu\mathrm{s}}\xspace}
+\providecommand{\bx}{\ensuremath{\mathrm{bx}}\xspace}
+\providecommand{\bits}[1]{\texttt{#1}}
+\providecommand{\kB}{\ensuremath{\,\mathrm{kB}}\xspace}
+\providecommand{\MB}{\ensuremath{\,\mathrm{MB}}\xspace}
+\input{example/FED/Standalone/fed_ledger}
+\chapter{Non-Suppressed Packed Avatars Leave the Cavern: The FED}
+\chaptermark{The Avatar at the Cavern}
+\label{ch:avatar_at_the_cavern}
+
+\begin{journeybox}
+The guard has said yes, and a door opens in the wall. Behind it is a
+cavern full of clerks, and to them the avatar of the family arrives as it
+was made: complete, every one of its $9.6$ million numbers, most of them
+saying nothing at all. Nobody can carry that up to the surface a hundred
+thousand times a second. So each clerk goes through his part of the avatar
+with a rule of his own. One keeps a strip if it stands well above its
+noise, or if its neighbour vouches for it. One asks the guard's notes
+which towers mattered, and keeps those. One reads only the chambers where
+the guard saw something. What they keep they pack into numbered parcels,
+sealed with a checksum. What they drop is not sent later, or stored
+elsewhere: it is gone. The family leaves the cavern as a parcel of two
+megabytes. For the first time on this journey it is lighter than it was.
+\end{journeybox}
+
+\physicsline{the front-end driver (FED) and the readout after the Level-1
+accept; zero suppression: the two thresholds of the strip FED, the
+selective readout of the ECAL and its six-weight filter, the level of the
+HCAL, the muon chambers read by their own trigger; what this costs a jet;
+\code{DIGI2RAW}: words, headers, trailers and checksums, the size of the
+raw event. The one number to take away:
+the calorimeter frames in the circle of our jet say $93.5\GeV$ when they
+reach the cavern and $83.3\GeV$ when they leave it; $8.3\GeV$ of the
+family are in frames that nobody will ever read.}
+
+\section{What we will see at this stop}
+\label{sec:avatar_at_the_cavern:what_we_compute}
+
+\Cref{ch:first_checkpoint} ended with a yes and with an event that had not
+changed since \cref{ch:customs_form}: $95\,764$ pixel digis, a pulse
+height on each of $9\,316\,352$ strips, $178\,826$ calorimeter frames and
+$8\,512$ muon digis, all of them still in the memories of the front ends.
+This is the avatar of the family in its fullest form, \emph{not zero
+suppressed}: every channel has a number, whether or not a particle came
+near it. Written as it is, the crossing would be $15\MB$, and $110\,000$
+of them a second would be $1.7$ terabytes a second. The readout of
+CMS~\cite{CMS:2002daq,CMS:2008xjf} was built for about a seventh of that.
+
+So between the detector and the surface stand some seven hundred boards,
+the \emph{front-end drivers} or FEDs, in the service cavern behind the
+shielding wall. Each receives the channels of one piece of one
+subdetector when the yes arrives, decides which of them are worth
+writing, and packs those into a block of bytes. This stop follows our
+crossing through them, in six steps: the accept, the tracker, the
+crystals, the preshower and the tiles, the muon chambers, and the packing
+into the raw event. The script is
+\file{example/FED/Standalone/standalone_FED.py}. It reads the digi file of
+\cref{ch:customs_form} and the trigger primitives, the stubs and the
+decision of \cref{ch:first_checkpoint}, it is configured with the
+thresholds and the word layouts of the release, and it runs in three
+seconds; a seventh step of the script, the unpacking, belongs to the
+next stop and is told there. Four numbers are to be taken away. Of $9\,599\,454$ channels,
+$648\,999$ digis are written, one in fifteen. They become $652$ blocks of
+$2\,076\,056$ bytes, the raw event, and more than half of it is the strip
+tracker. The packing itself loses nothing: the second checkpoint will
+open the blocks and find every written digi, bit for bit
+(\cref{sec:second_checkpoint:raw2digi}). And the circle of our jet, which said $93.5\GeV$ in its frames,
+says $83.3\GeV$ in what is written.
+
+\paragraph{The film.}
+\label{sec:avatar_at_the_cavern:animation}
+The thirteenth film of the playlist of \jitjetworld starts on the yes of
+the twelfth. It first says where we are, on the drawing of Point~5 from
+the film of \cref{ch:customs_form}: the yes travels back through seven
+metres of concrete to the detector, the avatar crosses the wall on
+optical fibres as it was made, complete, and reaches the FEDs in the
+service cavern; only what they do not suppress will go up the shaft. Then
+it watches the boards: a row of strips under the two thresholds of the
+FED; the barrel unrolled, with the towers the trigger flags and the
+single crystals that pass the six weights; the muon chambers that are
+read and those that are not; the bars of what was held and what is
+written; the circle of our jet shrinking; a pixel, a cluster and a
+crystal as bits, the envelope of a FED block, the raw event by
+subdetector. It ends as the blocks leave the cavern
+(\cref{fig:avatar_at_the_cavern:stills}); the film of
+\cref{ch:second_checkpoint} opens them.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{FED/Standalone/animate_standalone_FED_stills.pdf}
+\caption[Key frames of the film of the avatar at the cavern]{Key frames of
+the film of this stop (\file{animate_standalone_FED.py}), ten from its
+eight scenes: the yes; where the FEDs stand; the rule of the strip FED;
+the selective readout and its filter; the muon chambers; what it costs
+our jet; digis as bits; the raw event; the way out of the cavern. Every
+number on the screen is read from the files of \file{standalone_FED.py}.}
+\label{fig:avatar_at_the_cavern:stills}
+\end{figure}
+
+\paragraph{The picture to carry: five clerks and a parcel.}
+\Cref{fig:avatar_at_the_cavern:carry} is the stop in one drawing. On the
+left the memories hand over one crossing. In the middle five kinds of
+boards each apply their own rule. The pixel FED has nothing to cut,
+because the pixel chip cut already. The strip FED has the most to do. The
+ECAL takes its orders from the trigger primitives of
+\cref{ch:first_checkpoint}, the HCAL from a table of levels, the muon
+boards from the muon trigger. On the right everything that survived is
+packed, block by block, into the raw event, and the second checkpoint of
+\cref{ch:second_checkpoint} begins by unpacking it. Two different things
+happen in this picture and it is worth keeping them apart. The cut in the
+middle loses information, and with it energy. The packing on the right
+loses nothing.
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/fed_chain}}
+\caption[The avatar at the cavern: five rules and a parcel]{After the
+yes. Left: what the front ends hold for our crossing. Middle: the
+front-end drivers behind the wall, each with its rule, and the digis they
+write (green). Right: \code{DIGI2RAW} wraps the words of each FED in a
+header and a trailer; the $652$ blocks are the raw event, which
+\code{RAW2DIGI} opens again.}
+\label{fig:avatar_at_the_cavern:carry}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:avatar_at_the_cavern:validation}
+\Cref{tab:avatar_at_the_cavern:numbers} puts three columns side by side.
+The first is the standalone script on our event. The second is the
+release without our script: the six weights on a single pulse, toys of an
+empty tracker and of an empty calorimeter, the checksum on a test string
+by a second routine, the size of the raw event from the counts alone, and
+the raw file walked by a second reader (\file{validate_FED.py}). The
+third is \CMSSW 15\_0\_5 with the conditions of 2025 on its own event, a
+different collision with a different crowd, so that its column agrees
+with ours in kind and not digit by digit. Where the two can be compared
+they tell the same story: a strip costs two to three bytes and a crystal
+thirty to forty, and the strip tracker is half of the raw event. Ours
+writes more, $648\,999$ digis against $472\,483$,
+because our crowd is the larger one and our strips are not thinned by
+dead channels. How each column is produced is in the companion,
+\begin{center}
+  \companion{chapter_13_FED}
+\end{center}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption[The readout obtained three ways]{The readout after the accept
+obtained three ways: \file{standalone_FED.py} on our event with its
+sixteen crossings; the release without an event, or a second computation
+(\file{validate_FED.py}); \CMSSW on its own event.}
+\label{tab:avatar_at_the_cavern:numbers}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & standalone & release alone & \CMSSW 2025 \\ \midrule
+six-weight filter of the ECAL: early, late crossings & -- & $-1.95$, $+1.04$ & -- \\
+\quad a steady crowd of sixteen crossings counts as & -- & $0.083$ & $0.084$ \\
+strips of pure noise written, family alone & $9\,242$ & $9\,463$ & $12\,184$ \\
+barrel crystals that pass the filter on noise alone & -- & $28$ of $61\,200$ & -- \\
+HB, HE frames of pure noise written & $168$ & $2\,331$, empty detector & about $3\,600$ \\
+strips written & $514\,983$ & -- & $373\,891$ \\
+ECAL frames written: barrel, endcaps & $1\,837$, $832$ & -- & $766$, $623$ \\
+muon digis written, of those held & $3\,438$ of $8\,512$ & -- & $1\,601$ of $7\,611$ \\
+digis written after the accept & $648\,999$ & -- & $472\,483$ \\
+checksum of the test string \code{123456789} & \code{0xAEE7} & \code{0xAEE7} & -- \\
+the raw event: FEDs; kilobytes & $652$; $2\,027.4$ & -- & $678$; $1\,734.1$ \\
+\quad share of the strip tracker & $54.7\,\%$ & -- & $52.1\,\%$ \\
+bytes per strip, per pixel, per crystal & $2.2$, $4.0$, $31.8$ & -- & $2.5$, $4.0$, $39.3$ \\
+blocks with a wrong checksum, read from the file & $0$ of $652$ & $0$ of $652$ & -- \\
+family energy in written crystals, of all & $252.2$ of $638.0\GeV$ & -- & $123.0$ of $355.7\GeV$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:avatar_at_the_cavern:theory}
+
+\subsection{Why the avatar cannot leave as it is}
+\label{sec:avatar_at_the_cavern:why}
+\label{sec:avatar_at_the_cavern:zero_suppression}
+A channel that no particle came near still has a number: its pedestal,
+and its noise on top. In our crossing with its $960$ collisions charge
+reached $2.4$ of the $9.3$ million strips, and three quarters of those
+got less than twice their noise; the crystals all hold something from
+some crossing, mostly nothing from ours. A detector is mostly empty even
+when it is full. \emph{Zero suppression} is the decision not to write the
+channels that say nothing, and the event that leaves is a list of
+addresses and values instead of a value for every address. The budget is
+simple,
+\begin{equation}
+  R=f_{\mathrm{L1}}\,S_{\mathrm{event}},\qquad
+  110\ \mathrm{kHz}\times15.4\MB=1.7\ \mathrm{TB/s},\qquad
+  110\ \mathrm{kHz}\times2.0\MB=0.23\ \mathrm{TB/s} ,
+  \label{eq:avatar_at_the_cavern:rate}
+\end{equation}
+with $f_{\mathrm{L1}}$ the rate of accepts and $S_{\mathrm{event}}$ the
+size of one crossing, first as the front ends hold it (ten bits for each
+strip are $11.6\MB$ alone) and then as our script writes it. The factor
+between the two, $7.4$ for our event, is what the boards of this chapter
+are for.
+
+Three properties of this cut shape the rest of the book. It is made
+channel by channel, by a board that knows the pedestal and the noise of
+its channels and nothing about jets. It is made once: there is no second
+copy of the crossing, and what the FED drops cannot be asked for again.
+And it is made before any software has seen the event, so that its
+thresholds are part of the detector and not of the reconstruction. A
+threshold that is a little too high is paid by every jet of every
+analysis, for the whole year. \Cref{ch:first_checkpoint} looked at a copy
+and decided; it could not lose anything. This stop holds the original.
+
+\subsection{The tracker: five sigma, or two with a witness}
+\label{sec:avatar_at_the_cavern:tracker}
+The pixels are the exception that proves the rule. A pixel chip cannot
+keep $66\,560$ analogue values per crossing, so it compares each pixel
+with a threshold at once and stores only the hits; that was
+\cref{ch:customs_form}, and the pixel FED has nothing left to cut. Our
+$95\,764$ pixel digis are written as they are.
+
+A strip chip does keep everything: $128$ analogue cells per crossing, for
+$192$ crossings. On a yes it sends the cells of that crossing up an
+optical fibre, analogue still, and the strip
+FED~\cite{Coughlan:2003fed,CMS:2014pgm} digitises them with ten bits,
+subtracts the pedestal of each strip and the common shift of each chip,
+and then decides. A strip of pulse height $a$ and noise $\sigma$ is
+written if
+\begin{equation}
+  a\ge5\,\sigma\qquad\text{or}\qquad a\ge2\,\sigma\ \text{ and a neighbour with }a'\ge2\,\sigma' .
+  \label{eq:avatar_at_the_cavern:fed}
+\end{equation}
+The idea is in the second half. A particle crosses the sensor at an
+angle and leaves its charge on two or three neighbouring strips; noise
+has no neighbours. A single threshold low enough to keep the small strip
+at the edge of a cluster would let through a tenth of all empty strips.
+\Cref{eq:avatar_at_the_cavern:fed} keeps the small strip only if the one
+next to it also speaks (\cref{fig:avatar_at_the_cavern:readout_sketch},
+left). For Gaussian noise a strip passes alone with a probability of
+$2.9\times10^{-7}$ and with a neighbour with $1.0\times10^{-3}$, so an
+empty tracker writes $9\,463$ of its $9.3$ million strips
+(\file{validate_FED.py}; a toy gives $9\,394$), a thousandth.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/fed_readout}}
+\caption[After the yes: the strip FED and the selective readout]{Two of
+the rules. Left: \cref{eq:avatar_at_the_cavern:fed} on a row of strips.
+Right: the selective readout of the ECAL barrel: the trigger primitive of
+a tower decides whether its $25$ crystals are written, and in the other
+towers a crystal must pass a threshold of its own.}
+\label{fig:avatar_at_the_cavern:readout_sketch}
+\end{figure}
+
+In our event $514\,983$ strips are written
+(\cref{fig:avatar_at_the_cavern:readout}, left): $327\,785$ above
+$5\sigma$, $180\,314$ as neighbours, and $6\,884$ of the $6.9$ million
+strips nobody crossed. By origin the rule is kind to our crossing and
+hard on the others. Of the $55\,648$ strips the family charged, $28\,299$
+are written, and of the $712\,043$ of the in-time crowd, $357\,844$: one
+half, the other half being the tails of clusters below $2\sigma$. Of the
+$1\,016\,942$ strips that still carry charge from the twelve early
+crossings only $114\,506$ pass, nine tenths of them from $\bx=-1$, and of
+the $581\,854$ from the three late ones $7\,450$. The shaping of the
+chip did most of that work in \cref{ch:customs_form}; the FED finishes
+it. The simulation of \CMSSW applies
+\cref{eq:avatar_at_the_cavern:fed} inside its strip digitiser, as a
+shortcut: it never stores the strips a FED would drop, which is why the
+companion of \cref{ch:customs_form} already counted suppressed strips,
+and why its strip column does not change between that chapter and this
+one.
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=2,width=\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[The readout: strips, channels, towers]{\Cref{eq:avatar_at_the_cavern:fed}
+and the selective readout on our event (\file{plot_theory_FED.py}). Left:
+the pulse height of the strips that received charge, in units of their
+noise, by origin, with the two thresholds; what lies left of $2\sigma$ is
+never written. Middle: channels held and digis written per subdetector,
+for the three samples. Right: the flags of the barrel towers.}
+\label{fig:avatar_at_the_cavern:readout}
+\end{figure}
+
+\subsection{The crystals: the trigger decides once more}
+\label{sec:avatar_at_the_cavern:ecal}
+A crystal frame is ten samples, and $78\,576$ frames are $1.9\MB$: the
+ECAL alone would be a whole event. Its noise, on the other hand, is small
+against the energies that matter, and where a photon or a jet has
+arrived one wants every crystal around it, the empty ones too, to
+measure the shower and the pedestal under it. The ECAL therefore does not
+cut crystal by crystal first. It asks the trigger where something
+happened~\cite{Almeida:2005srp}. The trigger primitives of
+\cref{ch:first_checkpoint}, which were made at every crossing and kept in
+a pipeline of their own, are read again for the accepted crossing, and
+each trigger tower gets a flag,
+\begin{equation}
+  \text{flag}=\begin{cases}
+  \text{high} & E_T^{\mathrm{TP}}\ge4\GeV:\ \text{the tower and its eight neighbours are read in full,}\\
+  \text{medium} & E_T^{\mathrm{TP}}\ge2\GeV:\ \text{the tower is read in full,}\\
+  \text{low} & \text{otherwise: each crystal must pass a threshold of its own.}
+  \end{cases}
+  \label{eq:avatar_at_the_cavern:sr}
+\end{equation}
+In the endcaps, where a trigger tower is not a square of crystals, the
+unit that is read in full is the supercrystal of $5\times5$. This is the
+\emph{selective readout}
+(\cref{fig:avatar_at_the_cavern:readout_sketch}, right). In our event
+$4$ barrel towers are of high interest and $29$ of medium; with $25$
+neighbours that is $58$ towers of $2\,448$, $1\,450$ frames
+(\cref{tab:avatar_at_the_cavern:selective}).
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\caption[The selective readout of our event]{The selective readout of our
+event with its crowd (\file{standalone_FED.log}, step 2): towers of high
+and of medium interest, neighbours of a high one, the units read in full
+with their frames, the frames that pass the six-weight filter elsewhere,
+and the frames written; and \CMSSW: units in full, their frames, filter,
+written.}
+\label{tab:avatar_at_the_cavern:selective}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrlrrrrrrr@{}}\toprule
+ & high & medium & neighbours & read in full & frames & filter & written & \multicolumn{4}{c}{\CMSSW: in full, frames, filter, written} \\ \midrule
+\fedSelectiveRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Everywhere else a crystal is on its own, and it meets a filter of the
+family of \cref{ch:first_checkpoint}: a weighted sum of samples whose
+weights add up to zero,
+\begin{equation}
+  A=\sum_{i=2}^{7}w_i\,S_i\ \ge\ A_{\mathrm{thr}},\qquad \sum_i w_i=0,\qquad
+  A_{\mathrm{thr}}=9.5\ \text{counts (barrel)},\ \ 6.0\ \text{(endcaps)} ,
+  \label{eq:avatar_at_the_cavern:zs}
+\end{equation}
+six weights on the samples two to seven, negative before the pulse and
+positive on it. As for the primitive, the pedestal drops out and the past
+counts negative (\cref{fig:avatar_at_the_cavern:filter}, middle): a pulse
+of $\bx=-1$ returns $+0.65$ of itself, one of $-3$ or $-4$ about $-0.5$,
+the twelve early crossings together $-1.95$ and the three late ones
+$+1.04$, so that a crowd which is the same in every crossing counts as
+$0.083$ of one. The noise of one crystal after the six weights is $2.9$
+counts, the threshold of $9.5$ counts is $3.3$ of them, and $28$ of the
+$61\,200$ barrel crystals would pass on noise alone. In energy the
+threshold is $0.32\GeV$ in a barrel crystal. In our event $471$ barrel
+crystals reach it, $387$ of them outside the towers that are read in full
+anyway: $1\,837$ barrel frames are written, and $832$ of the $17\,376$ of
+the endcaps.
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=1,width=\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[The six weights of the ECAL readout]{\Cref{eq:avatar_at_the_cavern:zs}
+(\file{plot_theory_FED.py}). Left: the ten samples of the hottest crystal
+of our jet, by origin, with the six weights; they return $94$ counts.
+Middle: the answer of the six weights to a unit pulse of each bunch
+crossing, next to the five weights of the trigger primitive. Right: the
+answer for every barrel crystal of our event; the dashed line is the
+threshold of 2025, the dotted one that of 2024, and the red histogram the
+crystals of towers that are read in full whatever they say.}
+\label{fig:avatar_at_the_cavern:filter}
+\end{figure}
+
+What does a threshold of a third of a \GeV do to the family? It left
+$181.0\GeV$ in $18\,128$ barrel crystals in its own crossing, and the
+crystals that are written hold $93.9$ of them
+(\cref{tab:avatar_at_the_cavern:family}). Every one of the $23$ crystals
+with more than $1\GeV$ is written. The half that is missing is in small
+deposits: $50.9\GeV$ in crystals with less than $0.1\GeV$ each, and
+$36.1$ in crystals between $0.1$ and $1\GeV$ that stand in towers nobody
+flagged. A jet is a few hard crystals and a wide skirt of soft ones, and
+the skirt is what a threshold eats. In the endcaps the family left
+$457.0\GeV$ and $158.3$ are in written crystals; there even $36$ of the
+$65$ crystals above $1\GeV$ are lost, because at $|\eta|=2.5$ a \GeV of
+energy is a sixth of a \GeV of transverse energy, and the trigger tower
+around it, which counts transverse energy, sees nothing worth a flag. The
+threshold itself moves with the years. It was $6.5$ counts, $0.23\GeV$,
+in the conditions of 2024 and is $9.5$ in those of 2025, raised as the
+noise of the ageing photodetectors grew. With the old value
+(\code{--eb-zs 6.5}) our event would write $3\,088$ barrel frames instead
+of $1\,837$ and the circle of our jet would keep $86.8\GeV$ instead of
+$83.3$: three and a half \GeV for three counts. Without the selective
+readout altogether (\code{--no-sr}) it would keep $92.8\GeV$ and the
+event would weigh $3.8\MB$.
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[The family in the crystals that are written]{The energy [GeV]
+the family left in the crystals in its own crossing
+(\file{standalone_FED.log}, step 2): in all crystals, in the crystals
+that are written for the three samples, and how many of its crystals
+above $1\GeV$ are written; and the same in \CMSSW for its own event: all,
+written.}
+\label{tab:avatar_at_the_cavern:family}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & all & alone & with \bx $=0$ & sixteen crossings & above $1\GeV$ & \CMSSW all & written \\ \midrule
+\fedFamilyRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preshower, tiles and muon chambers}
+\label{sec:avatar_at_the_cavern:rest}
+The preshower keeps three samples per strip and writes a strip if the
+second, the one of our crossing, is six counts above its pedestal:
+$24\,680$ of the $82\,682$ strips with a deposit, $153$ of them pure
+noise, and $401.1$ of the $405.3\,\mathrm{MeV}$ of the family. The HCAL
+is as simple. A channel of HB or HE is written if the code of its slice
+of our crossing reaches a level stored for that channel,
+\begin{equation}
+  q_{\mathrm{SOI}}\ \ge\ \ell_{\mathrm{ch}},\qquad
+  \langle\ell\rangle=25.4\ \text{codes (HB)},\ \ 9.0\ \text{(HE)} ,
+  \label{eq:avatar_at_the_cavern:hcal}
+\end{equation}
+which is the pedestal of \cref{ch:customs_form} plus a margin, in the
+compressed code of the QIE chip and not in energy. $1\,932$ of the
+$9\,072$ channels of the barrel and $3\,805$ of the $6\,768$ of the
+endcaps pass (\cref{fig:avatar_at_the_cavern:tiles}), among them $168$
+that received nothing: the dark counts of their SiPMs were enough. An
+empty calorimeter would write $2\,331$ channels by a toy of those dark
+counts; in the event the slice of interest of a quiet channel is pulled
+down by nothing, so that the number is lower. Of the family, $85.5$ of
+$107.1\GeV$ in the barrel and $493.6$ of $502.7$ in the endcaps are in
+written channels. The HF has no threshold: $1\,728$ frames, all written.
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=3,width=\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[The tiles and the muon chambers]{\Cref{eq:avatar_at_the_cavern:hcal}
+and the readout of the muon chambers (\file{plot_theory_FED.py}). Left
+and middle: the code of the slice of interest minus the level of the
+channel, for HB and HE; right of the dashed line a channel is written.
+Right: the strip digis held by each of the $106$ endcap chambers; the
+$21$ chambers in which the trigger found a stub are read (violet), the
+others are not.}
+\label{fig:avatar_at_the_cavern:tiles}
+\end{figure}
+
+The muon chambers are the largest surprise of this stop. An endcap
+chamber (CSC) samples every cathode strip eight times and keeps the
+samples in a capacitor array, as the strip tracker does. It does not send
+them on a yes of the global trigger alone. It sends them only if its own
+trigger board saw something, a pattern of hits in the six layers, within
+a few crossings of ours: $\bx=-3\ldots+1$ for the strips,
+$-3\ldots+3$ for the wires. A chamber without such a \emph{stub} is not
+read at all. In our event the $106$ chambers with strip digis hold
+$7\,856$ of them, $6\,350$ being noise that crossed the threshold of
+\cref{ch:customs_form} and $1\,001$ the tails of earlier crossings.
+The pocket trigger of \cref{ch:first_checkpoint} found a stub in $21$
+chambers, and those are read: $3\,040$ strip digis and $175$ of $321$
+wire digis. The GEM and the RPC keep a window of crossings instead,
+$-3\ldots+4$ and $-2\ldots+2$: $74$ of $165$ and $17$ of $38$. The drift
+tubes write all $132$. Together $3\,438$ of $8\,512$ muon digis leave
+the cavern, and the fifteen strip digis that punch-through of the family
+left in two chambers are not among them: no stub, no readout. The same
+logic that keeps the noise of a thousand chambers off the tape decides
+that a hadron which reached the muon system alone was never there.
+
+\subsection{What leaves, and what it costs our jet}
+\label{sec:avatar_at_the_cavern:cost}
+\Cref{tab:avatar_at_the_cavern:readout} adds it up: of $9\,599\,454$
+channels that held a number for our crossing, $648\,999$ digis are
+written, $610\,747$ of them in the tracker. The family alone would have
+been $51\,563$; the crowd of its own crossing brings that to $514\,349$,
+and the fifteen other crossings add a quarter more.
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption[What is written after the accept]{What is written after the
+accept (\file{standalone_FED.log}, steps 1 to 4): the rule of each
+subdetector, the channels it held for our crossing, and the digis written
+for the family alone, with its own crossing and with all sixteen; and
+\CMSSW with its crowd, whose HCAL column counts HB and HE of its own
+segmentation.}
+\label{tab:avatar_at_the_cavern:readout}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+ & rule & held & family alone & with \bx $=0$ & sixteen crossings & \CMSSW \\ \midrule
+\fedReadoutRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+What does this cost a jet? Take the circle of ours, $\Delta R<0.4$
+around the axis of \cref{ch:family_photograph}, and its $1\,690$
+calorimeter channels. \Cref{ch:customs_form} found $138.3\GeV$ of vector
+\pt in the sample of our crossing of their frames, with the crowd of
+sixteen crossings still inside. The readout does not look at one sample.
+It looks through its filters, the six weights for a crystal and the two
+slices of a tile, and they are the first thing that takes the past out
+(\cref{tab:avatar_at_the_cavern:origin,fig:avatar_at_the_cavern:circle}).
+Origin by origin and before noise, the family reads $66.15\GeV$ and the
+in-time crowd adds $21.81$. The early crossings \emph{lower} the jet by
+$10.42$, the negative answer of the crystals outweighing what the tiles
+still hold of $\bx=-1$, and the late ones add $12.60$: $90.14\GeV$, and
+$93.53$ with noise. That is the avatar as it stands at the door of the
+cavern. Then the rules of this chapter are applied: $302$ of the $1\,404$
+crystals and $130$ of the $286$ tiles of the circle are written, and they
+say
+\begin{equation}
+  p_T^{\mathrm{written}}=83.35\GeV=93.53-10.18\GeV .
+  \label{eq:avatar_at_the_cavern:loss}
+\end{equation}
+The family pays for most of it: $8.31\GeV$ of its transverse energy,
+$7.51$ in crystals and $0.80$ in tiles, sit in the $1\,258$ channels that
+are not written. All $17$ crystals of the circle in which the family left
+more than $1\GeV$ are written, $42$ of the $48$ above $0.33\GeV$, and
+$80$ of the $129$ above $0.1\GeV$. The loss is the skirt again.
+\Cref{tab:avatar_at_the_cavern:three} shows that it is not the crowd's
+doing: alone, the family loses $10.9\GeV$ in unwritten channels, more
+than with company, because the crowd lifts a few of its towers over the
+$2\GeV$ of the selective readout.
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[The circle of our jet before and after the readout filters]{The
+circle of our jet, vector \pt in GeV, adding one origin after the other:
+what the sample of our crossing holds (\cref{ch:customs_form}) and what
+the readout filters of this chapter return, with the step from the row
+above.}
+\label{tab:avatar_at_the_cavern:origin}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & held by the frames & after the readout filters & step \\ \midrule
+\fedOriginRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[What the circle of our jet loses, with more and more crowd]{What
+the circle of our jet loses in the cavern, with more and more crowd
+(GeV): the vector \pt of all its frames through the readout filters, of
+the frames that are written, the difference, the crystals and the tiles
+written, and the transverse energy of the family in channels that are not
+written.}
+\label{tab:avatar_at_the_cavern:three}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & all frames & written & lost & crystals & tiles & family, not written \\ \midrule
+\fedThreeRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=4,width=0.9\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[The circle of our jet by origin]{The circle of our jet by
+origin: what its cells received, what the frames hold, what the readout
+filters return and what is written, for the crystals and for HB and HE.
+The early crossings are the tallest bar on the left and a negative one
+for the crystals after the filter.}
+\label{fig:avatar_at_the_cavern:circle}
+\end{figure}
+
+This is the only place on the road from the collision to the analysis
+where energy that the detector measured is thrown away on purpose. The
+showers of \cref{ch:crowd_at_the_border} lost energy to physics, the
+photodetectors of \cref{ch:customs_form} to statistics. Here it is a
+decision, taken in firmware, with numbers from a database. Everything
+downstream, the particle flow, the jet energy corrections, the response
+that analyses measure, works on what is left and has to give back, on
+average, what this stop took. The jet energy scale of later chapters
+begins here.
+
+\subsection{DIGI2RAW: from digis to bytes}
+\label{sec:avatar_at_the_cavern:digi2raw}
+What a FED keeps, it must send, and what it sends is a string of bits.
+The step from digis to that string is called \code{DIGI2RAW} in the
+simulation; at the detector it is simply what the firmware of the board
+does. Every FED of CMS, whatever it reads, wraps its data in the same
+envelope (\cref{fig:avatar_at_the_cavern:words}, top): a \emph{header}
+of $64$ bits with the number of the event, the number of the bunch
+crossing and the number of the FED, then the payload in whole words of
+$64$ bits, then a \emph{trailer} of $64$ bits with the length of the
+block and a checksum,
+\begin{equation}
+  \mathrm{CRC}(x)=x^{16}+x^{15}+x^{2}+1 ,
+  \label{eq:avatar_at_the_cavern:crc}
+\end{equation}
+sixteen bits that are the remainder of the whole block, read as one long
+binary number, divided by that polynomial. If one bit flips on the way
+up, the remainder changes and the block is known to be bad. The event
+builder on the surface collects the blocks with the same event number
+from all FEDs: that collection, and nothing else, is the \emph{raw
+event}. Ours has $652$ blocks, and their headers and trailers are
+$10\,432$ of its bytes.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/fed_words}}
+\caption[The words of the raw event]{The words of the raw event, with
+bits of our own event (\file{standalone_FED.log}, \code{-vv}). Top: the
+block of one FED. Below: a pixel, a strip cluster and one sample of a
+crystal.}
+\label{fig:avatar_at_the_cavern:words}
+\end{figure}
+
+Inside the envelope each subdetector speaks its own dialect, and the
+dialects show what each one considers precious
+(\cref{fig:avatar_at_the_cavern:words}). A pixel is one word of $32$
+bits: six for the optical link, five for the chip on it, five for the
+double column, eight for the pixel in the column, eight for the pulse
+height. The address takes three quarters of the word. A strip FED writes
+\emph{clusters}: for each of its $96$ channels, a pair of chips with
+$256$ strips, a header of seven bytes, and then for each run of
+neighbouring strips the address of the first, the number of strips, and
+one byte of pulse height per strip. Ten bits were measured and eight are
+written, the last two codes being kept for ``$254$ to $1\,022$'' and
+``more''. The ECAL writes, for each tower it reads, a header and then
+$24$ bytes per crystal: its place in the tower and ten samples of
+sixteen bits, two for the gain and twelve for the pulse height, exactly
+the frame of \cref{ch:customs_form}; it also writes the trigger
+primitives and the selective-readout flags of all its towers, so that
+the decision of \cref{eq:avatar_at_the_cavern:sr} can be checked later.
+The HCAL writes words of sixteen bits, a header with the channel and one
+word per slice. The muon chambers write the eight samples of sixteen
+strips of six layers for each front-end board that is read, the full
+board, whether or not a strip has a digi. And the trigger writes itself:
+the towers, the jets, the sums, the muons and the $512$ bits of the
+algorithms of \cref{ch:first_checkpoint}, before and after the prescales.
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption[The raw event by subdetector]{The raw event of our crossing by
+subdetector (\file{standalone_FED.log}, step 6): the FEDs with data,
+their kilobytes, their share and the bytes per written digi, headers
+included; and the same for the event of \CMSSW.}
+\label{tab:avatar_at_the_cavern:raw}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+ & \multicolumn{4}{c}{standalone} & \multicolumn{4}{c}{\CMSSW} \\
+ & FEDs & kB & \% & bytes per digi & FEDs & kB & \% & bytes per digi \\ \midrule
+\fedRawRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:avatar_at_the_cavern:raw} is the result: $2\,076\,056$ bytes,
+$2\,027.4\kB$. The strip tracker is $54.7\,\%$ of it and the pixels
+$18.5\,\%$; the calorimeters, where the energy of the jet is, are less
+than a quarter, and the ECAL proper, with its $2\,669$ frames, is
+$4\,\%$. Per digi a strip costs $2.2$ bytes, a pixel $4.0$, a preshower
+strip $8.1$, an HCAL frame $24.0$ and a crystal $31.8$
+(\cref{fig:avatar_at_the_cavern:raw}); \CMSSW, with its own cabling and
+its own event, finds $2.5$, $4.0$, $8.7$, $24.5$ and $39.3$. The strip
+block is worth taking apart (\cref{fig:avatar_at_the_cavern:bytes},
+left). Its $152\,833$ clusters hold $3.4$ strips on average. The pulse
+heights, the only bytes that carry charge, are $45\,\%$ of the block, the
+cluster headers $27\,\%$, the headers of the $36\,480$ channels $23\,\%$
+and those of the $380$ FEDs $5\,\%$. An event without a single hit would
+still have $313\kB$ of strip tracker in it: zero suppression removes the
+empty strips and not the empty channels. That is why the family alone,
+with a thirteenth of the digis, is still $575.6\kB$, more than a quarter
+of the full event (\cref{tab:avatar_at_the_cavern:rawsamples}).
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[The raw event with more and more crowd]{The raw event with more
+and more crowd (\file{standalone_FED_<sample>.log}): the digis written,
+the FEDs, the size in kilobytes, and the parts of the strips, the pixels,
+the ECAL with its preshower, and the HCAL.}
+\label{tab:avatar_at_the_cavern:rawsamples}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & digis & FEDs & kB & strips & pixels & ECAL, ES & HCAL \\ \midrule
+\fedRawSampleRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=5,width=\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[The raw event: every FED, every subdetector]{The raw event
+(\file{plot_theory_FED.py}). Left: the size of the block of each of the
+$652$ FEDs. Middle: kilobytes per subdetector, ours (full colour) and
+\CMSSW on its own event (pale). Right: bytes per written digi.}
+\label{fig:avatar_at_the_cavern:raw}
+\end{figure}
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=6,width=\textwidth]{FED/Standalone/theory_FED.pdf}
+\caption[Where the bytes go]{Where the bytes go
+(\file{plot_theory_FED.py}). Left: the strip block taken apart. Middle:
+the number of strips in a written cluster, by the origin of its first
+strip. Right: the raw event for the three samples, and what it would be
+with no zero suppression at all.}
+\label{fig:avatar_at_the_cavern:bytes}
+\end{figure}
+
+\paragraph{The recipe.}
+\label{sec:avatar_at_the_cavern:recipe}
+(1) On a yes every front end hands over the crossing that is $160$
+crossings old. (2) Pixels are written as they are; a strip is written
+above $5\sigma$, or above $2\sigma$ with such a neighbour. (3) An ECAL
+tower with a primitive of $4\GeV$ is written in full with its
+neighbours, one of $2\GeV$ alone; elsewhere a crystal must give $9.5$
+counts through six weights. (4) A preshower strip needs six counts, an
+HCAL channel its level; the HF is written. (5) A muon chamber is read if
+its trigger saw a stub. (6) Each FED packs what it kept between a header
+and a trailer with a checksum; the blocks are the raw event, and what
+was not written is not in it.
+
+\section{Our jet at this stage}
+\label{sec:avatar_at_the_cavern:ledger}
+The record \file{example/FED/event_FED.lhe} is the record of
+\cref{ch:first_checkpoint} followed by three tables: the summary of the
+readout for the three samples, the list of the $652$ FEDs with the size
+of their blocks, and the round trip of
+\cref{sec:second_checkpoint:raw2digi}. The flags of what is written are in
+three binary files, one per sample, and the raw event itself in a
+fourth; the second checkpoint starts from them.
+\Cref{tab:avatar_at_the_cavern:ledger} follows the photograph of
+\cref{ch:family_photograph} through the cavern. The Level-1 jet of
+$86.0\GeV$ opened the door and is not seen again. The $1\,690$
+calorimeter channels of the circle arrive saying $93.53\GeV$, of which
+the family is $66.15$; $432$ of them leave, saying $83.35$. This is the
+first row of any ledger in this book whose last column is a loss that no
+later stop can undo.
+
+{\setlength{\tabcolsep}{4pt}%
+\begin{ledgerboth}{The Avatar at the Cavern}{tab:avatar_at_the_cavern:ledger}{From
+the second row on, \pt is a sum of transverse energies: the scalar sum
+of $81$ towers for the Level-1 jet, the vector sum of the calorimeter
+cells in the circle $\Delta R<0.4$ where $n_{\mathrm{const}}$ counts
+cells. The \CMSSW rows below its photograph are energies [GeV] of the
+family in the ECAL crystals of the whole event, and $n_{\mathrm{const}}$
+the frames written.}
+\ledgerblock{Standalone (seed 1, \file{event_FED.lhe})}
+\fedJetLedgerRows
+\ledgerblock{\CMSSW (run 1, event 1)}
+\fedJetLedgerCmsswRows
+\end{ledgerboth}}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:avatar_at_the_cavern:cmssw_event}
+The companion runs the readout and the packers of the release on its event
+with $995$ collisions in sixteen crossings. Of $629\,133$ digis it writes
+$472\,483$, three quarters; the fraction is so much higher than ours
+because its strip digitiser has already applied
+\cref{eq:avatar_at_the_cavern:fed} and its ``held'' counts suppressed
+strips. The ECAL is where it cuts: $766$ of $61\,200$ barrel frames ($18$
+towers in full, one of them of high interest with $4.5\GeV$, and $316$
+single crystals) and $623$ of $14\,648$ in the endcaps. The crystals hold
+$355.7\GeV$ of its family's energy in the family's own crossing and the
+written ones $123.0$; of $40$ crystals above $1\GeV$, $27$ are written,
+and $13$ endcap crystals that have darkened beyond use lose $24.9\GeV$
+by themselves. With the barrel threshold of 2024 it would have written
+$1\,489$ barrel frames and kept $159.6\GeV$. Of its muon digis $1\,601$
+of $7\,611$ are written: the strips of $8$ of its $44$ endcap chambers.
+Its raw event has $678$ FEDs and $1\,734.1\kB$, $52.1\,\%$ of them
+strips; that its unpackers return what was packed is part of
+\cref{sec:second_checkpoint:raw2digi}.
+\Cref{fig:avatar_at_the_cavern:display} shows the two events as they
+leave the cavern.
+
+\begin{figure}[p]\centering
+\ledgerdisplays{FED/Standalone/pages/fed_mixed_13_FED_etaphi.png}{Standalone:
+the $648\,999$ digis written after the accept (\file{plot_display_FED.py});
+circles are the true jets of the family, squares the Level-1 jets; a
+faint cross is a muon digi that was held and not
+read.}{fig:avatar_at_the_cavern:display_standalone}{FED/CMSSW/digiAnalyzer_13_FED_etaphi_run1_event1.png}{\CMSSW:
+the $472\,483$ digis of its event after the selective readout and the
+zero suppression.}{fig:avatar_at_the_cavern:display_cmssw}
+\caption[The two events as they are read out]{The two events in the
+$(\eta,\phi)$ plane as they are read out after the Level-1 accept, in the
+layout of the displays of \cref{ch:customs_form}: tracker digis as dots
+coloured by origin, ECAL frames as green squares, HCAL frames as red
+triangles, the HF in dark red. Against the pages of
+\cref{ch:customs_form} the barrel has gone from a full carpet of
+$61\,200$ squares to a few islands.}
+\label{fig:avatar_at_the_cavern:display}
+\end{figure}
+
+\paragraph{What this stop is, and what it is not.}
+\label{sec:avatar_at_the_cavern:caveats}
+It is the rules of the readout with the thresholds of the release, and
+real bytes: the raw event of our script is a file, with headers,
+trailers and checksums that a second program verifies. The rules are a
+port: the two thresholds of the strip FED, the flags and the six weights
+of the ECAL, the levels of the HCAL, the windows of the muon packers.
+Seven things are ours and are listed in \file{release_FED.py}. The most
+important is the cabling. Which channel goes to which FED, link and chip
+is a table of the conditions database, and ours numbers the channels in
+the order of their position instead: the bytes are right in number and
+wrong in address, and no program of CMS could read our file. The
+headers inside the envelope have the right kind of content and our own
+length. A muon chamber is read if the pocket trigger of
+\cref{ch:first_checkpoint} has a stub in it, where the real condition
+sits in the trigger board of the chamber. The strip FED is given the
+pulse heights of \cref{ch:customs_form} with pedestal and common mode
+already removed. And nothing here is slow or broken: no FED is out of
+synchronisation, no buffer overflows, no block arrives late, although at
+the detector these are the daily business of the people who run it.
+
+\section{Further reading}
+\label{sec:avatar_at_the_cavern:further_reading}
+The data acquisition of CMS is described in~\cite{CMS:2002daq} and in
+the detector paper~\cite{CMS:2008xjf}, the Run-3 system
+in~\cite{CMS:2024aqx}. The strip FED and its zero suppression are
+in~\cite{Coughlan:2003fed}, the strip tracker and its clusters
+in~\cite{CMS:2014pgm}. The selective readout of the ECAL
+is~\cite{Almeida:2005srp}, and the treatment of neighbouring crossings in
+its reconstruction~\cite{CMS:2020uim}. The HCAL electronics are
+in~\cite{CMS:2012tda}, and the trigger whose primitives and stubs steer
+this stop in~\cite{CMS:2016ngn,CMS:2020cmk}.
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \emph{``The trigger throws energy away.''} The trigger throws
+    crossings away, whole. Within an accepted crossing it is the readout
+    that drops channels, on other boards, by other rules.
+  \item \emph{``Zero suppression is part of digitisation.''} Only for the
+    pixels. Strips, crystals and tiles are reduced behind the wall, after
+    the accept; the simulation of the strips hides this by a shortcut.
+  \item \emph{``Zero suppression removes zeros.''} It removes what is
+    below a threshold, and a threshold is not zero. In the circle of our
+    jet $8.3\GeV$ of the family were below it.
+  \item \emph{``What is written is what was there.''} $432$ of the
+    $1\,690$ calorimeter channels of the circle are written. The rest
+    cannot be asked for again.
+  \item \emph{``More pile-up, more loss.''} The family alone loses
+    $10.9\GeV$ in unwritten channels and with its crowd $8.3$: the crowd
+    lifts towers over the flag of the selective readout.
+  \item \emph{``The raw event is the detector as it was.''} It is a list
+    of the channels that passed, with eight bits where ten were measured
+    and a code where a charge was integrated.
+  \item \emph{``Lossless packing means nothing is lost.''} The round
+    trip is exact for what was packed. The loss is one step earlier.
+  \item \emph{``An empty event is a small event.''} The strip tracker
+    of an event without a hit is $313\kB$ of headers.
+  \item \emph{``A hit in a muon chamber is in the data.''} Only if the
+    trigger of that chamber saw a stub. The fifteen strip digis of the
+    family's punch-through are not read.
+  \item \emph{``The thresholds are constants.''} The barrel threshold
+    went from $6.5$ to $9.5$ counts between 2024 and 2025, and three and
+    a half \GeV of our jet went with it.
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item With \cref{eq:avatar_at_the_cavern:fed}, compute the probability
+  that a strip of pure Gaussian noise is written, alone and with one
+  neighbour. Compare with the $9\,463$ strips of \file{validate_FED.log}.
+  What would a single threshold at $3\sigma$ write?
+\item A barrel tower has a primitive of $3.5\GeV$ and its neighbour one
+  of $4.0\GeV$. How many crystals of the two towers and of the towers
+  around them are written in full? Use
+  \cref{fig:avatar_at_the_cavern:readout_sketch}.
+\item Show that the six weights of \cref{eq:avatar_at_the_cavern:zs}
+  remove a pedestal. With the answers of
+  \cref{fig:avatar_at_the_cavern:filter}, what does a crowd of equal
+  crossings add for the windows $-1\ldots+1$ and $-12\ldots+3$?
+\item Run \code{standalone\_FED.py --eb-zs 6.5 -v} and \code{--no-sr -v}.
+  How many barrel frames are written, what does the circle of our jet
+  keep, and what does the raw event weigh? What would you pay, in bytes,
+  for each \GeV?
+\item Run \code{standalone\_FED.py --sample signal -v}. Why does the
+  family alone lose more of itself than with its crowd? Find the towers
+  that make the difference in \cref{tab:avatar_at_the_cavern:selective}.
+\item Decode the pixel word \bits{00000100100001110101111101011101} by
+  hand. Which fields would change for the neighbouring pixel in the same
+  double column?
+\item A strip cluster of $w$ strips costs $2+w$ bytes. For which mean
+  width does a format with one address per strip ($3$ bytes each) cost
+  the same? What does the cluster format assume about particles?
+\item Compute the checksum of \cref{eq:avatar_at_the_cavern:crc} for the
+  two bytes \code{0x12 0x34} by long division, starting from
+  \code{0xFFFF}. Flip one bit and repeat. Can two flipped bits cancel?
+\item Run \code{standalone\_FED.py --mu-all -v}. How much larger is the
+  block of the CSC? Estimate the size if all $540$ chambers of CMS were
+  read at every accept.
+\item From \cref{tab:avatar_at_the_cavern:rawsamples}, fit the size of
+  the raw event as a constant plus a term per collision. What does the
+  fit give for $200$ collisions in each of sixteen crossings, and which
+  term of \cref{eq:avatar_at_the_cavern:rate} must then change?
+\item The unpacker of the CSC returns $1\,456$ digis that were never
+  packed (\cref{sec:second_checkpoint:raw2digi}). Why can the reconstruction not tell them from strips that were
+  read and found empty, and why does it not need to?
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:avatar_at_the_cavern:open_problems}
+\begin{enumerate}
+  \item \textbf{Seven times the rate, four times the size.} The Phase-2
+    data acquisition~\cite{CMS:2021daq} is designed for $750$~kHz of
+    accepts and events of about $8\MB$ at $200$ collisions: some fifty
+    gigabytes a second through the event builder, where
+    \cref{eq:avatar_at_the_cavern:rate} gives a quarter of one today.
+    Every threshold of this chapter is being chosen again under that
+    constraint.
+  \item \textbf{No analogue strips.} The outer tracker of
+    Phase~2~\cite{CMS:2017lum} reads its strips with one bit each and
+    suppresses zeros on the module, where the data of a module are
+    truncated when a dense jet fills its bandwidth.
+    \Cref{eq:avatar_at_the_cavern:fed}, with its neighbour above
+    $2\sigma$, has no successor; how much of the core of a jet of a few
+    hundred \GeV is cut off, and how to model it, is under study.
+  \item \textbf{The crystals leave the detector unselected.} The new
+    barrel electronics~\cite{CMS:2017barrel} stream every crystal at
+    $40$~MHz to the back end, so that the selective readout moves from a
+    board that must decide in microseconds to one that can be
+    reprogrammed. What to do with that freedom, with a noise that grows
+    through the whole of Phase~2, is not settled.
+  \item \textbf{Six million channels with thresholds in units of a
+    particle.} The endcap calorimeter~\cite{CMS:2017jpq} suppresses
+    zeros in its front end with a threshold of a fraction of a minimum
+    ionising particle per cell. That threshold must follow the radiation
+    damage cell by cell, and its effect on the soft skirt of a jet,
+    which this chapter saw eaten at $0.32\GeV$ per crystal, is the same
+    question at a hundred times the granularity.
+  \item \textbf{Simulation without the detour.} In the release of this
+    book the Phase-2 workflows do not pack and unpack several of the new
+    subdetectors: their reconstruction starts from the digis. Until the
+    formats exist in software, the simulated events have not passed
+    through the code that will read the data, and the losses of the real
+    formats, truncation above all, are absent from them.
+  \item \textbf{Keeping less than the raw event.} Scouting and parking
+    already store objects of the second checkpoint in place of raw data
+    for part of the rate. If the raw event of most crossings is never
+    kept, the cut of this chapter and the reconstruction on top of it
+    become irreversible together, and how to validate a calibration
+    that can never be redone is new ground.
+  \item \textbf{Lossy on purpose.} Compression that discards
+    information, by rounding, by learned encoders in the front end or on
+    the event builder, is being studied for several detectors. A
+    threshold is the crudest such compression. What replaces
+    \cref{eq:avatar_at_the_cavern:loss} as the measure of what a jet
+    lost is an open question.
+\end{enumerate}
+The family has left the cavern as $652$ sealed parcels, two megabytes,
+$648\,999$ entries of the $9.6$ million that waited. It carries the
+stamps of the first checkpoint, and it is $10\GeV$ lighter around our
+jet than it was an hour ago at the door. The next stop is the second
+checkpoint, where computers open the parcels, read what was written, and
+take their time: a few hundred milliseconds.

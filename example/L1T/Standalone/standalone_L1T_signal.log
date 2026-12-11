@@ -1,0 +1,103 @@
+[0] the crossing as the front ends hold it: 6,091 pixel digis; charge on 59,486 strips; 97,755 calorimeter frames; 78 muon digis. Nothing of it has left the detector.
+    the clock: a crossing every 25 ns; the answer of the checkpoint is due 160 crossings later (4 microseconds); the strip chips remember 192 crossings
+
+[1] the trigger primitives: what the calorimeters tell the checkpoint about this crossing
+    ECAL  weights [-36, -35, 16, 31, 24]/64 on the samples 3..7 of a strip of five crystals; response to a pulse of each crossing:
+          bx -6: -0.28  bx -5: -0.40  bx -4: -0.51  bx -3: -0.53  bx -2: -0.26  bx -1: +0.50  bx +0: +1.00  bx +1: +0.75  bx +2: +0.30  bx +3: +0.01
+    EB   2448 towers,  428 send a primitive,   285.0 GeV, largest   9.0 GeV; received from our crossing   125.0 GeV, from the others    -0.0 GeV
+    EE   1584 towers,   97 send a primitive,    68.5 GeV, largest   9.0 GeV; received from our crossing    94.0 GeV, from the others     0.0 GeV
+    HB   2304 towers,   74 send a primitive,    56.5 GeV, largest   3.5 GeV; received from our crossing    79.8 GeV, from the others     0.0 GeV
+    HE   1728 towers,   34 send a primitive,    31.5 GeV, largest   4.5 GeV; received from our crossing   107.3 GeV, from the others    -0.0 GeV
+    HF    792 towers,   50 send a primitive,   117.5 GeV, largest  29.5 GeV; received from our crossing   184.6 GeV, from the others     0.0 GeV
+    all 8856 towers: 683 primitives above zero, 559.0 GeV, largest 29.5 GeV
+    ECAL: 70 of the 153 towers that received 0.25 GeV or more from our crossing send a primitive (94.0 GeV for 100.0 received); 455 primitives (259.5 GeV) come from towers below that
+    HB+HE: with the slice before taken off 88.0 GeV; without, 108.5 GeV (weight 120/256, 110/256 beyond |ieta| 20)
+
+[2] Layer-1: a factor for every primitive, by ring and by energy; ECAL + HCAL = one tower of 9 bits
+    ECAL    353.5 ->   340.0 GeV; 21 primitives (15.0 GeV) set to zero
+    HCAL     88.0 ->    60.0 GeV; 56 primitives (28.0 GeV) set to zero
+    HF      117.5 ->    98.0 GeV
+    594 towers of 5760 above zero, 498.0 GeV (the primitives held 559.0); largest 14.5 GeV
+
+[3] Layer-2, jets: a seed of at least 4 GeV, the largest of its 9 x 9 towers
+    11 towers reach the seed threshold, 6 are the largest of their window; 0 are left with nothing after the pile-up subtraction: 6 jets, 6 sent to the global trigger
+       jet     ET    eta    phi   seed   9x9  rings9    PU   left  x mult/512 + add
+      ours   92.5  -1.35  -2.75   12.5  46.0    67.5   8.0   38.0   x 1023/512 +34   (factor 2.43)   true jet 99.8 GeV
+    family   61.5  -3.58  +0.65   14.5  55.0    94.0  11.5   43.5   x  726/512  +0   (factor 1.41)   true jet 94.1 GeV
+    family   40.5  -2.11  -1.35   10.0  23.0    49.5   6.0   17.0   x 1023/512 +14   (factor 2.38)   true jet 40.7 GeV
+    family   38.5  -3.58  +1.53    6.0  31.0    94.0  11.5   19.5   x 1011/512  +0   (factor 1.97)   true jet 60.5 GeV
+    family   30.0  +0.22  -0.83    6.0  27.0   127.0  15.5   11.5   x 1023/512 +15   (factor 2.61)   true jet 48.1 GeV
+     crowd    0.5  +0.04  +2.75    4.0  16.0   127.5  15.5    0.5   x  512/512  +0   (factor 1.00)
+    our jet (axis eta -1.44, phi -2.71): the Level-1 jet at DeltaR 0.10; its 81 towers received 70.1 GeV from the family, 0.0 from the in-time crowd, 0.0 from the other crossings
+       81 towers 46.0 GeV - 67.5 x 9/72 = 8.0 -> 38.0 GeV; x 1023/512 +34 counts -> 92.5 GeV
+       the 9 x 9 towers of the jet in GeV (rows: eta, columns: phi), seed in the middle
+           0.0   0.5   0.0   0.0   0.0   0.5   0.0   0.0   0.0
+           0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.5
+           0.0   0.0   0.0   4.5   0.0   0.5   0.5   0.5   0.0
+           1.0   0.0   0.5   5.5   1.5   1.0   0.0   0.5   0.5
+           0.0   0.0   1.5   2.0  12.5   2.5   3.0   0.0   0.5
+           0.0   0.0   0.0   0.5   2.0   0.0   0.0   0.0   0.0
+           0.0   0.0   0.0   0.0   3.5   0.0   0.0   0.0   0.0
+           0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0
+           0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0
+       the seed tower as 16 bits: 0010010000011001  (ET 25 counts, ratio 2, one-is-zero 0, ECAL larger 1)
+
+[4] Layer-2, sums: 147 towers above zero in |ieta| <= 4 -> pile-up bin 29 of 32; a tower counts for the missing energy above 0.5 to 7.5 GeV, by ring (none below ring 13)
+    ETT 400.0 GeV (|ieta| <= 28);  HTT 133.0 GeV from 2 jets above 30 GeV (with HF: 233.0 from 4)
+    ETM 48.5 GeV from 399 of 544 towers;  with HF, ETMHF 15.0 GeV from 405 of 594;  HTM 107.0, HTMHF 26.0 GeV
+
+[5] the muon trigger: 78 digis in the chambers; 0 stubs (four layers of one chamber in one crossing): by crossing {}; 0 in ours
+    digis: drift tubes 0, cathode strips 64, wire groups 5, RPC 9, GEM 0; stubs: 0 in the drift tubes (0 in our crossing), 0 in the cathode strip chambers (0)
+    the track finder links stubs of different stations: 0 candidates
+
+[6] the global trigger: 465 algorithms of L1Menu_Collisions2025_v1_0_0
+    34 fire (28 of them on objects of this event, 0 with a muon), 310 do not, 121 need objects this script does not build (AXO, CICADA, EG, TAU)
+      L1_SingleJet8                    8 GeV  fires, by 84.5 GeV
+      L1_SingleJet8_BptxAND            8 GeV  fires, by 84.5 GeV
+      L1_SingleJet8er1p3               8 GeV  fires, by 84.5 GeV
+      L1_SingleJet8er1p3_BptxAND       8 GeV  fires, by 84.5 GeV
+      L1_SingleJet8er2p13              8 GeV  fires, by 84.5 GeV
+      L1_SingleJet8erHE                8 GeV  fires, by 84.5 GeV
+      L1_SingleJet10erHE              10 GeV  fires, by 82.5 GeV
+      L1_SingleJet12_BptxAND          12 GeV  fires, by 80.5 GeV
+      L1_SingleJet12er1p3_BptxAND     12 GeV  fires, by 80.5 GeV
+      L1_SingleJet12erHE              12 GeV  fires, by 80.5 GeV
+      L1_SingleJet16_BptxAND          16 GeV  fires, by 76.5 GeV
+      L1_SingleJet16er1p3_BptxAND     16 GeV  fires, by 76.5 GeV
+      L1_SingleJet20_BptxAND          20 GeV  fires, by 72.5 GeV
+      L1_SingleJet20er1p3_BptxAND     20 GeV  fires, by 72.5 GeV
+      L1_SingleJet20er2p5_NotBptxOR    20 GeV  no (its other condition fails)
+      L1_SingleJet20er2p5_NotBptxOR_3BX    20 GeV  no (its other condition fails)
+      L1_SingleJet24_BptxAND          24 GeV  fires, by 68.5 GeV
+      L1_SingleJet24er1p3_BptxAND     24 GeV  fires, by 68.5 GeV
+      L1_SingleJet35                  35 GeV  fires, by 57.5 GeV
+      L1_SingleJet35_FWD2p5           35 GeV  fires, by 57.5 GeV
+      L1_SingleJet35_FWD3p0           35 GeV  fires, by 57.5 GeV
+      L1_SingleJet35er1p3             35 GeV  no (its other condition fails)
+      L1_SingleJet35er2p5             35 GeV  fires, by 57.5 GeV
+      L1_SingleJet43er2p5_NotBptxOR_3BX    43 GeV  no (its other condition fails)
+      L1_SingleJet46er2p5_NotBptxOR_3BX    46 GeV  no (its other condition fails)
+      L1_SingleJet60                  60 GeV  fires, by 32.5 GeV
+      L1_SingleJet60_FWD2p5           60 GeV  fires, by 32.5 GeV
+      L1_SingleJet60er1p3             60 GeV  no (its other condition fails)
+      L1_SingleJet60er1p3to2p5        60 GeV  fires, by 32.5 GeV
+      L1_SingleJet60er2p5to3p0        60 GeV  no (its other condition fails)
+      L1_SingleJet60er3p0to5p0        60 GeV  no (its other condition fails)
+      L1_SingleJet90                  90 GeV  fires, by 2.5 GeV
+      L1_SingleJet90_FWD2p5           90 GeV  no (its other condition fails)
+      L1_SingleJet120                120 GeV  no, short by 27.5 GeV
+      L1_SingleJet120_FWD2p5         120 GeV  no, short by 27.5 GeV
+      L1_SingleJet120_FWD3p0         120 GeV  no, short by 27.5 GeV
+      L1_SingleJet120er1p3           120 GeV  no, short by 27.5 GeV
+      L1_SingleJet120er2p5           120 GeV  no, short by 27.5 GeV
+      L1_SingleJet140er2p5           140 GeV  no, short by 47.5 GeV
+      L1_SingleJet160er2p5           160 GeV  no, short by 67.5 GeV
+      L1_SingleJet180                180 GeV  no, short by 87.5 GeV
+      L1_SingleJet180er2p5           180 GeV  no, short by 87.5 GeV
+      L1_SingleJet200                200 GeV  no, short by 107.5 GeV
+    the OR of all algorithms: yes. The event is accepted.
+    fired: L1_SingleJet35, L1_SingleJet60er1p3to2p5, L1_SingleJet60, L1_SingleJet90, L1_SingleJet35er2p5, L1_SingleJet35_FWD2p5, L1_SingleJet60_FWD2p5, L1_SingleJet35_FWD3p0, L1_SingleJet8erHE, L1_SingleJet10erHE, L1_SingleJet12erHE, L1_DoubleJet40er2p5, L1_HTT120er, L1_SingleJet8_BptxAND, L1_SingleJet12_BptxAND, L1_SingleJet16_BptxAND, L1_SingleJet20_BptxAND, L1_SingleJet24_BptxAND, L1_SingleJet8er1p3_BptxAND, L1_SingleJet12er1p3_BptxAND, L1_SingleJet16er1p3_BptxAND, L1_SingleJet20er1p3_BptxAND, L1_SingleJet24er1p3_BptxAND, L1_SingleJet8, L1_SingleJet8er1p3, L1_SingleJet8er2p13, L1_AlwaysTrue, L1_ZeroBias, L1_ZeroBias_copy, L1_MinimumBiasHF0_AND_BptxAND, L1_MinimumBiasHF0, L1_BptxOR, L1_BptxPlus, L1_BptxMinus
+
+[7] the event is as it was: the trigger read a summary and wrote nothing. The frames still wait in the memories of the front ends; what the boards behind the wall write of them after this yes is chapter 13 (standalone_FED.py).
+
+signal: 683 primitives, 594 towers, 6 jets (largest 92.5 GeV at eta -1.35); 34 of 465 algorithms fire: accepted  [0.5 s]

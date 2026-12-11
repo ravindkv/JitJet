@@ -1,0 +1,134 @@
+{
+ "sample": "mixed",
+ "rows": {
+  "SingleJet": {
+   "value": 86.0,
+   "thresholds": [
+    8.0,
+    35.0,
+    60.0,
+    90.0,
+    120.0,
+    180.0,
+    200.0
+   ],
+   "fired": [
+    8.0,
+    35.0,
+    60.0
+   ],
+   "passes": 60.0,
+   "fails": 90.0
+  },
+  "SingleJet..er2p5": {
+   "value": 86.0,
+   "thresholds": [
+    35.0,
+    120.0,
+    140.0,
+    160.0,
+    180.0
+   ],
+   "fired": [
+    35.0
+   ],
+   "passes": 35.0,
+   "fails": 120.0
+  },
+  "SingleJet.._FWD3p0": {
+   "value": 72.0,
+   "thresholds": [
+    35.0,
+    120.0
+   ],
+   "fired": [
+    35.0
+   ],
+   "passes": 35.0,
+   "fails": 120.0
+  },
+  "DoubleJet..er2p5": {
+   "value": 59.0,
+   "thresholds": [
+    40.0,
+    100.0,
+    120.0,
+    150.0
+   ],
+   "fired": [
+    40.0
+   ],
+   "passes": 40.0,
+   "fails": 100.0
+  },
+  "HTT..er": {
+   "value": 248.0,
+   "thresholds": [
+    120.0,
+    160.0,
+    200.0,
+    255.0,
+    280.0,
+    320.0,
+    360.0,
+    400.0,
+    450.0
+   ],
+   "fired": [
+    120.0,
+    160.0,
+    200.0
+   ],
+   "passes": 200.0,
+   "fails": 255.0
+  },
+  "ETT": {
+   "value": 992.5,
+   "thresholds": [
+    2000.0
+   ],
+   "fired": [],
+   "passes": null,
+   "fails": 2000.0
+  },
+  "ETMHF": {
+   "value": 20.5,
+   "thresholds": [
+    70.0,
+    80.0,
+    90.0,
+    100.0,
+    110.0,
+    120.0,
+    130.0,
+    140.0,
+    150.0
+   ],
+   "fired": [],
+   "passes": null,
+   "fails": 70.0
+  },
+  "SingleMu": {
+   "value": 3.0,
+   "thresholds": [
+    3.0,
+    5.0,
+    7.0,
+    18.0,
+    20.0,
+    22.0,
+    25.0
+   ],
+   "fired": [
+    3.0
+   ],
+   "passes": 3.0,
+   "fails": 5.0
+  }
+ },
+ "menu": {
+  "fired": 48,
+  "algorithms": 465,
+  "not_evaluated": 126
+ }
+}

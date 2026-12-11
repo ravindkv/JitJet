@@ -1,0 +1,38 @@
+% chapter 12, the picture to carry: the two roads of the event. Above, the short road of the summary: primitives every
+% 25 ns to the Level-1 trigger. Below, the long wait of the data in the memories on the detector, 160 crossings, until
+% the answer comes back; on a yes the front-end drivers of chapter 13 take over. Numbers: standalone_L1T.log (family with crowd).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=14mm},
+  hd/.style={font=\scriptsize\bfseries,text=black!70},
+  nt/.style={font=\scriptsize,align=center}]
+\fill[blue!4] (-0.4,-3.1) rectangle (4.3,3.2);
+\fill[black!4] (5.1,-3.1) rectangle (18.4,3.2);
+\fill[pattern=north east lines,pattern color=black!50] (4.3,-3.1) rectangle (5.1,3.2);
+\node[hd,anchor=west] at (-0.3,2.95) {on the detector};
+\node[hd,anchor=east] at (18.3,2.95) {behind the wall: the service cavern};
+% the front end
+\node[b,text width=3.6cm,minimum height=20mm] (fe) at (1.95,1.55) {\textbf{calorimeters, muon chambers}\\at every crossing:\\$8\,856$ trigger primitives,\\stubs of the chambers};
+\node[b,text width=3.6cm,minimum height=22mm,fill=orange!12] (mem) at (1.95,-1.5) {\textbf{the memories}\\every channel of chapter 11\\waits: pixels, strips ($192$ cells),\\crystals, tiles, chambers};
+% the trigger chain
+\node[b,text width=2.3cm] (l1) at (6.9,2.05) {\textbf{Layer-1}\\calibrate, add:\\$5\,760$ towers};
+\node[b,text width=2.5cm] (l2) at (9.9,2.05) {\textbf{Layer-2}\\jets of $9\times9$,\\e/$\gamma$, $\tau$, sums};
+\node[b,text width=2.3cm] (mu) at (6.9,0.25) {\textbf{track finders}\\barrel, overlap,\\endcap};
+\node[b,text width=2.5cm] (gmt) at (9.9,0.25) {\textbf{$\mu$GMT}\\the eight best\\muons};
+\node[b,text width=2.7cm,fill=blue!10,minimum height=32mm] (gt) at (13.25,1.15) {\textbf{global trigger}\\$465$ algorithms\\on jets, sums, muons\\[2pt]their OR:\\\textbf{yes} or \textbf{no}};
+\draw[->,thick] ([yshift=4mm]fe.east) -- (l1.west);
+\draw[->,thick] ([yshift=-4mm]fe.east) -- (mu.west);
+\draw[->,thick] (l1) -- (l2); \draw[->,thick] (mu) -- (gmt);
+\draw[->,thick] (l2.east) -- (l2.east -| gt.west); \draw[->,thick] (gmt.east) -- (gmt.east -| gt.west);
+\node[nt,text=black!65,anchor=west] at (5.2,2.95) {$40$ million times a second, on fibres: the summary};
+% the answer
+\node[b,text width=2.9cm,fill=green!12,minimum height=24mm] (ro) at (9.2,-1.8) {\textbf{front-end drivers}\\(chapter 13)\\they write the crossing,\\and not all of it};
+\node[b,text width=2.6cm,minimum height=24mm] (hlt) at (16.6,-1.8) {\textbf{second checkpoint}\\(chapter 14)\\$110$~kHz in,\\a few kHz out};
+\draw[->,very thick,blue!70!black] (gt.south) |- ([yshift=7mm]ro.east);
+\draw[->,very thick,blue!70!black] ([yshift=7mm]ro.west) -- ([yshift=4mm]mem.east);
+\node[nt,text=blue!70!black,fill=black!4,inner sep=1.5pt] at (13.25,-0.75) {the answer: $4\,\mu$s $=160$ crossings later};
+\node[nt,text=blue!70!black,fill=white,inner sep=1.5pt] at (6.0,-0.72) {on a yes};
+\draw[->,thick] ([yshift=-5mm]mem.east) -- ([yshift=-5mm]ro.west);
+\node[nt,fill=white,inner sep=1.5pt] at (6.0,-2.3) {the data of that crossing};
+\draw[->,thick] ([yshift=-5mm]ro.east) -- ([yshift=-5mm]hlt.west);
+\node[nt,text=red!70!black] at (1.95,-2.85) {on a no: overwritten};
+\end{tikzpicture}

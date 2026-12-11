@@ -1,0 +1,90 @@
+% written by example/FED/Standalone/tables_FED.py: do not edit
+\newcommand{\fedReadoutRows}{%
+pixels & threshold in the chip (chapter 11) & 95\,764 & 6\,091 & 93\,902 & 95\,764 & 66\,773 \\
+strips & $5\sigma$, or $2\sigma$ with a neighbour & 9\,316\,352 & 38\,161 & 397\,187 & 514\,983 & 373\,891 \\
+EB & tower flag, else filter $\ge9.5$ counts & 61\,200 & 589 & 1\,816 & 1\,837 & 766 \\
+EE & supercrystal flag, else $\ge6.0$ counts & 17\,376 & 306 & 724 & 832 & 623 \\
+ES & second sample $\ge6$ counts & -- & 1\,904 & 13\,446 & 24\,680 & 18\,287 \\
+HB & slice of interest $\ge$ level & 9\,072 & 1\,193 & 1\,492 & 1\,932 & 2\,518 \\
+HE & slice of interest $\ge$ level & 6\,768 & 1\,585 & 2\,825 & 3\,805 & 4\,557 \\
+HF & all & 1\,728 & 1\,728 & 1\,728 & 1\,728 & 3\,456 \\
+CSC strips & a stub in the chamber, $\bx=-3\ldots+1$ & 7\,856 & 0 & 1\,152 & 3\,040 & 1\,456 \\
+CSC wires & a stub in the chamber, $\bx=-3\ldots+3$ & 321 & 0 & 59 & 175 & 79 \\
+GEM & $\bx=-3\ldots+4$ & 165 & 0 & 10 & 74 & 38 \\
+RPC & $\bx=-2\ldots+2$ & 38 & 6 & 7 & 17 & 4 \\
+DT & all & 132 & 0 & 1 & 132 & 24 \\
+\midrule
+all & & 9\,599\,454 & 51\,563 & 514\,349 & 648\,999 & 472\,483 \\}
+\newcommand{\fedSelectiveRows}{%
+EB & 4 & 29 & 25 & 58 towers & 1\,450 & 387 & 1\,837 & 18 & 450 & 316 & 766 \\
+EE & 2 & 6 & 10 & 22 supercrystals & 550 & 282 & 832 & 18 & 401 & 222 & 623 \\}
+\newcommand{\fedFamilyRows}{%
+EB & 181.0 & 88.0 & 92.5 & 93.9 & 23 of 23 & 67.1 & 20.6 \\
+EE & 457.0 & 149.3 & 212.2 & 158.3 & 29 of 65 & 288.6 & 102.5 \\
+\midrule
+ECAL & 638.0 & 237.3 & 304.7 & 252.2 & 52 of 88 & 355.7 & 123.0 \\}
+\newcommand{\fedCircleRows}{%
+the family & 36.9 & $+36.6$ & 33.2 & $+30.2$ & 70.1 & $+66.8$ \\
+in-time crowd & 13.3 & $+12.9$ & 11.5 & $+9.4$ & 24.8 & $+22.3$ \\
+early crossings & 115.5 & $-18.2$ & 104.0 & $+7.6$ & 219.6 & $-10.6$ \\
+late crossings & 33.5 & $+10.9$ & 28.4 & $+2.0$ & 61.9 & $+12.9$ \\
+\midrule
+sum & 199.2 & $+42.2$ & 177.1 & $+49.2$ & 376.4 & $+91.4$ \\
+every frame, with noise & & 45.8 & & 49.0 & & 94.8 \\
+the frames that are written & \multicolumn{2}{r}{302 of 1\,404: 36.2} & \multicolumn{2}{r}{130 of 286: 48.2} & & 84.4 \\}
+\newcommand{\fedOriginRows}{%
+the family & 66.04 & 66.15 & -- \\
+\quad with the in-time crowd & 87.80 & 87.96 & $+21.81$ \\
+\quad with the early crowd, $\bx=-12\ldots-1$ & 124.12 & 77.54 & $-10.42$ \\
+\quad with the late crowd, $\bx=+1\ldots+3$ & 133.47 & 90.14 & $+12.60$ \\
+\quad with noise, pedestals and rounding & 138.28 & 93.53 & $+3.39$ \\
+the frames that are written & -- & 83.35 & $-10.18$ \\}
+\newcommand{\fedThreeRows}{%
+the family alone & 62.95 & 57.65 & $-5.30$ & 255 of 1\,404 & 95 of 286 & 10.89 \\
+with its own crossing & 84.79 & 73.52 & $-11.26$ & 321 of 1\,404 & 110 of 286 & 9.35 \\
+with all sixteen crossings & 93.53 & 83.35 & $-10.18$ & 302 of 1\,404 & 130 of 286 & 8.31 \\}
+\newcommand{\fedRawRows}{%
+strip tracker & 380 & 1\,108.6 & 54.7 & 2.2 & 381 & 902.8 & 52.1 & 2.5 \\
+pixel tracker & 104 & 375.9 & 18.5 & 4.0 & 108 & 263.0 & 15.2 & 4.0 \\
+HCAL (HB, HE, HF) & 24 & 175.0 & 8.6 & 24.0 & 44 & 252.5 & 14.6 & 24.5 \\
+ECAL preshower & 40 & 195.3 & 9.6 & 8.1 & 40 & 155.6 & 9.0 & 8.7 \\
+CSC & 36 & 76.7 & 3.8 & 24.4 & 36 & 77.9 & 4.5 & 49.5 \\
+ECAL & 54 & 82.9 & 4.1 & 31.8 & 54 & 53.3 & 3.1 & 39.3 \\
+Level-1 trigger & 6 & 11.6 & 0.6 & -- & 7 & 26.8 & 1.5 & -- \\
+DT, RPC, GEM & 8 & 1.4 & 0.1 & -- & 8 & 2.4 & 0.1 & -- \\
+\midrule
+the raw event & 652 & 2\,027.4 & 100.0 & & 678 & 1\,734.1 & 100.0 & \\}
+\newcommand{\fedRawSampleRows}{%
+the family alone & 51\,563 & 652 & 575.6 & 369.9 & 25.6 & 54.7 & 111.4 \\
+with its own crossing & 514\,349 & 652 & 1\,656.4 & 919.4 & 368.6 & 185.9 & 144.4 \\
+with all sixteen crossings & 648\,999 & 652 & 2\,027.4 & 1\,108.6 & 375.9 & 278.2 & 175.0 \\}
+\newcommand{\fedRoundRows}{%
+pixel digis & 95\,764 & 95\,764 & identical \\
+strip digis & 514\,983 & 514\,983 & identical \\
+ECAL frames (EB, EE) & 2\,669 & 2\,669 & identical \\
+ECAL trigger primitives & 4\,032 & 4\,032 & identical \\
+ECAL selective-readout flags & 3\,600 & 3\,600 & identical \\
+preshower strips & 24\,680 & 24\,680 & identical \\
+HB, HE frames & 5\,737 & 5\,737 & identical \\
+HF frames & 1\,728 & 1\,728 & identical \\
+HCAL trigger primitives & 4\,824 & 4\,824 & identical \\
+CSC strip digis & 3\,040 & 4\,496 & identical; 1\,456 more, all zero \\
+CSC wire digis & 175 & 175 & identical \\
+DT digis & 132 & 132 & identical \\
+RPC digis & 17 & 17 & identical \\
+GEM digis & 74 & 74 & identical \\
+Level-1 towers & 5\,760 & 5\,760 & identical \\
+Level-1 jets & 8 & 8 & identical \\
+Level-1 algorithm bits & 48 & 48 & identical \\}
+\newcommand{\fedJetLedgerRows}{%
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
+\ledgerrow{the Level-1 jet that said yes (chapter 12)}{86.0}{--}{81}{--}
+\ledgerrow{the frames of its circle, as the readout filters see them}{93.53}{--}{1\,690}{--}
+\ledgerrow{\quad of which the family}{66.15}{--}{--}{--}
+\ledgerrow{the frames that are written}{83.35}{--}{432}{$-10.18$}
+\ledgerrow{\quad of the family, in frames nobody will read}{8.31}{--}{1\,258}{$-8.31$}}
+\newcommand{\fedJetLedgerCmsswRows}{%
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
+\ledgerrow{the family in all crystals, energy of its own crossing}{355.7}{--}{--}{--}
+\ledgerrow{\quad in the crystals that are written}{123.0}{--}{1\,389}{$-232.7$}
+\ledgerrow{\quad with the barrel threshold of 2024}{159.6}{--}{--}{$-196.1$}}

@@ -1,0 +1,30 @@
+validate_FED: the readout after the accept and the raw event of CMSSW_15_0_5 without an event
+
+[1] the six-weight filter of the ECAL readout, response to a unit pulse of bunch crossing bx relative to bx 0
+  EB: early -1.953, late +1.036; a crowd equal in all sixteen crossings counts as 0.083 of one; the weights add up to +0.0000: the pedestal drops out
+  EE: early -2.060, late +1.178; a crowd equal in all sixteen crossings counts as 0.119 of one; the weights add up to +0.0000: the pedestal drops out
+  CMSSW companion, payload EcalSimPulseShapePhaseI: steady 0.084
+
+[2] strips of an empty tracker written by the FED: 9,316,352 strips x 1.016e-03 = 9,463 (formula), 9,394 (toy); of them 2.7 alone above 5 sigma; CMSSW, signal alone: 12,184
+
+[3] EB: the noise after the six weights is 2.87 counts; the threshold of 9.5 counts is 3.3 sigma: 4.6e-04 of the empty crystals pass, 28.0 of 61,200
+[3] EE: the noise after the six weights is 2.05 counts; the threshold of 6.0 counts is 2.9 sigma: 1.7e-03 of the empty crystals pass, 29.2 of 17,376
+
+[4] HB: 9.31 dark counts per slice -> 466 +- 161 fC, code 20; level 25.4 keeps 12.7 % = 1150 of 9072 empty channels
+[4] HE: 1.68 dark counts per slice -> 98 +- 69 fC, code 5; level 9.0 keeps 17.4 % = 1181 of 6768 empty channels
+    HB + HE: 2331 noise frames expected; CMSSW writes 7075 with its crowd, of which about 3600 are noise
+
+[5] the checksum of the trailer (x^16 + x^15 + x^2 + 1, start 0xFFFF) on the test string '123456789': 0xAEE7 by table, 0xAEE7 bit by bit; the catalogue value is 0xAEE7
+
+[6] the size of the raw event from the counts alone: headers, and the words of each digi
+    strip tracker           1,133,769 bytes expected,  1,135,168 in the file (+1,399: padding to words of 32 and 64 bits)
+    pixel tracker             384,720 bytes expected,    384,936 in the file (+216: padding to words of 32 and 64 bits)
+    HCAL (HB, HE, HF)         178,534 bytes expected,    179,192 in the file (+658: padding to words of 32 and 64 bits)
+    ECAL preshower            200,000 bytes expected,    200,000 in the file (+0: padding to words of 32 and 64 bits)
+    CSC                        78,512 bytes expected,     78,544 in the file (+32: padding to words of 32 and 64 bits)
+    ECAL                       84,592 bytes expected,     84,872 in the file (+280: padding to words of 32 and 64 bits)
+
+[7] raw_mixed.dat: 2,076,056 bytes; walked from its end by the lengths in the trailers: 652 blocks, 0 with a wrong marker or checksum; the same as standalone_FED.py reports
+
+[8] without zero suppression: strips 11.6 MB (10 bits each), crystals 1.89 MB, tiles 0.37 MB, preshower 1.10 MB: 15.4 MB per event, 7.4 times what is written;
+    at 110 kHz: 1.69 terabytes per second instead of 228 gigabytes

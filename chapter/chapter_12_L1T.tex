@@ -1,223 +1,1193 @@
 % ---------------------------------------------------------------------------
 % Chapter 12: The First Checkpoint: Level-1 Trigger
-% SKELETON (2026-11-15), laid out after Constitution.md rules B-E. Every
-% \todo marks text, numbers or figures still to come.
-% The scripts, records, logs and films of this stop will live in example/L1T/,
-% the technical companion is chapter/chapter_12_L1T.md, and the CMSSW side
-% (the L1 emulation of the digitised event) is chapter 12 of JitJetSW,
-% linked from example/L1T/CMSSW/README.md.
-% What this stop is: a checkpoint. Nothing is added to the event or taken
-% from it; the event is stamped, accepted or not, with the L1 seeds it fired.
+% Written 2026-12-05 after Constitution.md rules A-E. The numbers are those of
+% example/L1T/Standalone/standalone_L1T.py (standalone_L1T.log,
+% standalone_L1T_<sample>.json), of validate_L1T.py (validate_L1T.log) and of
+% plot_theory_L1T.py; the CMSSW numbers are those of chapter 12 of JitJetSW
+% (the CMSSW dict of validate_L1T.py; example/L1T/CMSSW/README.md links the
+% companion). The tables are the macros of
+% example/L1T/Standalone/l1t_ledger.tex.
+% What this stop is: a checkpoint, and nothing but a decision. The calorimeters
+% and the muon chambers send a summary at every crossing; the Level-1 trigger
+% answers yes or no four microseconds later. It changes nothing in the event:
+% no energy is lost here. What the yes sets in motion (the zero suppression of
+% the front-end drivers, the raw event) moved to chapter 13 (chapter_13_FED)
+% on 2026-12-07.
 % ---------------------------------------------------------------------------
 %% chapter-local shorthands
-\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\providecommand{\akfour}{\code{ak4GenJets}\xspace}
+\providecommand{\ns}{\ensuremath{\,\mathrm{ns}}\xspace}
 \providecommand{\us}{\ensuremath{\,\mu\mathrm{s}}\xspace}
+\providecommand{\bx}{\ensuremath{\mathrm{bx}}\xspace}
+\providecommand{\bits}[1]{\texttt{#1}}
+\input{example/L1T/Standalone/l1t_ledger}
 \chapter{The First Checkpoint: Level-1 Trigger}
 \chaptermark{The First Checkpoint}
 \label{ch:first_checkpoint}
 
 \begin{journeybox}
-At the first checkpoint a guard with a coarse ledger has a few microseconds
-to decide whether the family may continue at all. He sees only towers, not
-people, and his thresholds are the first place where families are lost with
-a probability rather than a certainty. Those who pass get a stamp that says
-which rule let them through. \todo{Polish the metaphor paragraph (B1).}
+The family stands on a moving walkway with every other traveller of its
+bunch crossing. Every twenty-five nanoseconds the walkway moves one step
+and another crossing steps on behind, and one place in three is empty,
+because the collider did not fill it. Along the walkway stand clerks who
+have never seen a traveller. They read a summary that the calorimeters and
+the muon chambers wrote while the family was still walking, eight bits for
+each of $8\,856$ towers, and each clerk does one small thing to it and
+passes it on: add towers in squares of nine by nine, subtract what the
+crowd is believed to have brought, look the result up in a price list,
+compare it with the $465$ questions of the menu. After $160$ steps the last
+clerk says yes or no, and the walkway is only $192$ steps long. On a yes
+the whole crossing is let through, the crowd with the family. Nobody
+touches a traveller: the clerks take nothing and give nothing. Our family
+passes. One of the stamps it hoped for, it does not get, and the crowd is
+the reason.
 \end{journeybox}
 
-\physicsline{forty million crossings per second and a hundred thousand
-kept; trigger primitives and calorimeter trigger towers; Layer-1
-calibration and Layer-2 jets of $9\times9$ towers; Level-1 pileup
-subtraction; the global trigger menu, seeds and prescales; efficiency
-turn-on curves. The one number to take away: \todo{the L1 jet of our
-event against the jet of \cref{ch:family_photograph}, and the seed that
-let it through}.}
+\physicsline{forty million ticks of the clock a second, twenty-seven
+million of them crossings with collisions, a hundred and ten thousand kept;
+why the answer takes four microseconds and who waits meanwhile; the
+trigger primitives of the ECAL and of the HCAL and the filter whose weights
+sum to zero; the stubs of the muon detectors and the three track finders;
+Layer-1 calibration; the Level-1 jet of $9\times9$ towers, its pile-up
+subtraction and its calibration; energy sums; the menu, seeds, prescales
+and the turn-on curve; and why a decision costs the event no energy. The
+one number to take away: our jet of $99.8\GeV$ is a Level-1 jet
+of $86.0\GeV$. It passes \code{L1\_SingleJet60} by $26.0\GeV$ and misses
+\code{L1\_SingleJet90} by $4.0\GeV$; without its crowd it would have been
+$92.5\GeV$ and passed.}
 
 \section{What we will see at this stop}
 \label{sec:first_checkpoint:what_we_compute}
 
-% (C1-1) motivation, connected to the previous chapter
-\todo{Motivation (C1-1). \Cref{ch:customs_form} wrote the event as the
-detector writes it, every crossing. Nothing can store forty million of
-them a second: a decision has to be taken in a few microseconds, on
-coarse information, by custom hardware. This stop is that decision for our
-event. Give the four numbers to take away.}
+\Cref{ch:customs_form} ended with one bunch crossing in the memories of the
+front ends: $95\,764$ pixel digis, charge on $2\,366\,487$ strips,
+$178\,826$ calorimeter frames, $8\,512$ muon digis, and nothing of it
+outside the detector. How many such crossings arrive in a second? Ask in
+the corridor and most people will say forty million: ``the LHC collides at
+$40$~MHz''. It does not. Forty million is the \emph{clock}: the ring has
+$3\,564$ places for a bunch, $25\ns$ apart, and they pass CMS $11\,245$
+times a second, $40.08$ million ticks. But a place gives collisions only
+if both beams have a bunch in it, and a third of the places are empty: the
+kickers that inject and dump the beam need gaps. A fill of 2025 has about
+$2\,400$ colliding pairs, so that
+\begin{equation}
+  f_{\mathrm{coll}}=n_{\mathrm{b}}\,f_{\mathrm{rev}}=2\,400\times11\,245\ \mathrm{s^{-1}}=27.0\ \text{million crossings a second},
+  \label{eq:first_checkpoint:rate}
+\end{equation}
+not forty, and the machine as designed, with $2\,808$ bunches, would give
+$31.6$. The difference is not pedantry: every rate, every prescale and
+every luminosity of this book is counted in filled crossings. One of them,
+written the way CMS writes it, is two megabytes
+(\cref{ch:avatar_at_the_cavern}): $54$ terabytes a second. The readout can
+follow $110\,000$ crossings a second, one filled crossing in $245$.
+
+Which one? The Level-1 trigger~\cite{CMS:2016ngn,CMS:2020cmk} decides,
+with custom electronics and without ever seeing a frame of
+\cref{ch:customs_form}, and it answers $160$ ticks, $4\us$, after the
+collision. Two questions come up at this point in every lecture. Why not
+at once, crossing by crossing, as they come? Because a pulse needs time to
+rise, a signal needs time to travel and an addition needs a tick, and
+$160$ of these do not fit into $25\ns$. And if the answer takes $4\us$,
+what happens to the $160$ crossings that arrive meanwhile: do they queue,
+is it first come, first served? They do not queue. The trigger is a belt,
+not a desk: at every tick a new crossing steps on, every crossing on the
+belt moves one step, and the one that stepped on $160$ ticks ago steps
+off with its own yes or no. Every crossing is judged, in the order of
+arrival, none waits for another, and none can overtake.
+\Cref{sec:first_checkpoint:clock} draws the ring and the belt.
+
+This stop follows our crossing along that belt, in six steps:
+the message of the calorimeters and of the muon detectors (the trigger
+primitives and the stubs), the towers of Layer-1, the jets and sums of
+Layer-2, the muon candidates, the $465$ algorithms of the menu, and the
+answer. It is a stop of pure decision:
+the checkpoint reads a copy, and the event itself is the same after it as
+before. What the yes sets in motion is \cref{ch:avatar_at_the_cavern}. The
+script is
+\file{example/L1T/Standalone/standalone_L1T.py}. It reads the file of
+\cref{ch:customs_form} and nothing else, it is configured with the tables
+of the release (the Layer-1 factors, the jet calibration, the menu
+\code{L1Menu\_Collisions2025\_v1\_0\_0}), and it runs in a second. Four
+numbers are to be taken away. The calorimeters send $2\,100$ primitives
+with $2\,964.5\GeV$, of which Layer-1 keeps $2\,653.5$ in $2\,690$ towers.
+The $81$ towers of our jet hold $51.5\GeV$; the trigger calls $17.5$ of
+them pile-up and multiplies the rest by $2.5$: $86.0\GeV$. Of the $465$
+algorithms $48$ fire, and their OR is yes. And the frames in the circle of
+our jet hold $138.3\GeV$ before the answer and $138.3\GeV$ after it.
 
 \paragraph{The film.}
 \label{sec:first_checkpoint:animation}
-% (C1-2) one paragraph, at most one figure of key frames
-\todo{One paragraph on the twelfth film of the playlist of \jitjetworld.}
+The twelfth film of the playlist of \jitjetworld starts where the eleventh
+ended, with every channel waiting. It opens with the two things people get
+wrong: the ring with its empty places, forty million ticks and
+twenty-seven million crossings, and the belt on which $160$ crossings
+travel at once, each to its own answer. Then it follows the summary: a
+trigger tower inside the detector, its strips of five crystals and the
+tiles behind them, the five weights, the towers of the event before and
+after Layer-1, the window of nine by nine towers closing on our jet and
+the nine rings that pay for its pile-up, the stubs of two soft muons of
+the crowd in four stations, the ladder of single-jet thresholds with our
+jet between two rungs, and the OR of the menu
+(\cref{fig:first_checkpoint:stills}). It ends on the yes; the film of
+\cref{ch:avatar_at_the_cavern} takes it from there.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{Key frames of the film, from
-\file{example/L1T/Standalone/animate_standalone_L1T_stills.pdf}.}
-\caption[Key frames of the animated Level-1 stage]{Key frames of the
-animated Level-1 stage. \todo{Caption.}}
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{L1T/Standalone/animate_standalone_L1T_stills.pdf}
+\caption[Key frames of the film of the first checkpoint]{Key frames of the
+film of this stop (\file{animate_standalone_L1T.py}), ten from its six scenes: the
+ring and its empty places; the belt of $160$ crossings; a trigger tower in
+the detector; the five weights; Layer-1;
+the Level-1 jet with its window and its rings; the ten jets; the muons; the
+ladder, and the answer. Every number on the screen is read from the
+files of \file{standalone_L1T.py}.}
 \label{fig:first_checkpoint:stills}
 \end{figure}
 
-\paragraph{The picture to carry: the guard's ledger.}
-% (C1-3) a sketch or diagram
-\todo{The picture to carry: the towers of our event as the L1 calorimeter
-trigger sees them, the $9\times9$ window around our jet, the pileup
-estimate around it, and the menu with the seed that fired. TikZ in
-\file{chapter/tikz/l1t_*.tex}.}
+\paragraph{The picture to carry: two roads.}
+\Cref{fig:first_checkpoint:carry} is the stop in one drawing. The event
+takes two roads at once. The summary takes the short one: at every
+crossing, without being asked, the calorimeters send one number per
+trigger tower and the muon chambers their stubs, over fibres, to
+processors in the service cavern. The data take no road at all: they wait
+on the detector. When the global trigger has combined the summary into
+jets, sums and muons and one of its algorithms says yes, a signal travels
+back, and each front end hands over the cell of its memory that is $160$
+crossings old, to the boards behind the wall. What those boards do with
+it is the next stop. A no costs nothing: the cell is overwritten.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{TikZ: trigger towers and the L1 jet window
-(\file{chapter/tikz/l1t_towers.tex}).}
-\caption[The first checkpoint]{The first checkpoint. \todo{Caption.}}
-\label{fig:first_checkpoint:towers_sketch}
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_checkpoint}}
+\caption[The first checkpoint: two roads]{The first checkpoint. Top: the
+summary, forty million times a second: trigger primitives to Layer-1 and
+Layer-2 of the calorimeter trigger, stubs to the muon track finders, and
+the global trigger with its menu. Bottom: the data wait in the memories of
+the front ends, untouched; the answer comes $4\us$ later, and on a yes
+they are handed to the front-end drivers of
+\cref{ch:avatar_at_the_cavern}.}
+\label{fig:first_checkpoint:carry}
 \end{figure}
 
 \paragraph{The number, three ways.}
 \label{sec:first_checkpoint:validation}
-% (C1-4) the agreement table, one or two paragraphs
-\todo{One or two paragraphs on the agreement table: the standalone script
-(the Layer-1/Layer-2 jet algorithm and a menu ported to NumPy), the
-official package (the L1 emulator with the 2025 menu), and \CMSSW (the L1
-step of JitJetSW). How each column is produced is in the companion,}
+\Cref{tab:first_checkpoint:numbers} puts three columns side by side. The
+first is the standalone script on our event. The second is the release
+without our script: its filters evaluated on a single pulse, toys of an
+empty detector, and two second computations, namely the loops of the C++
+jet finder transcribed line by line and run on our towers, and the
+arithmetic of the emulator applied to the numbers \CMSSW printed for its
+own jets (\file{validate_L1T.py}). The third is \CMSSW 15\_0\_5 with the
+conditions of 2025 on its own event, a different collision with a
+different crowd, so that its column agrees with ours in kind and not digit
+by digit. Where the same input goes in, the same number comes out: the
+loops find our ten jets, tower for tower, and our tables turn the
+$43.0\GeV$ of the companion's $b$ jet into its $93.5\GeV$ and the
+$116.5\GeV$ of its forward jet into its $122.5$. The rest is two events.
+Ours sends more to the checkpoint, $2\,964$ against $1\,804\GeV$, most of
+it in the forward calorimeter. How each
+column is produced is in the companion,
 \begin{center}
   \companion{chapter_12_L1T}
 \end{center}
 
-\begin{table}[htbp]\centering\small
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption[The first checkpoint obtained three ways]{The first checkpoint
-obtained three ways. \todo{Caption: what each column is.}}
+obtained three ways: \file{standalone_L1T.py} on our event with its
+sixteen crossings; the release without an event, or a second computation
+(\file{validate_L1T.py}); \CMSSW on its own event. Energies in GeV.}
 \label{tab:first_checkpoint:numbers}
-\begin{tabular}{lrrr}\toprule
- & standalone & emulator & \CMSSW 2025 \\ \midrule
-trigger towers above threshold & \todo{} & \todo{} & \todo{} \\
-L1 jets above $30\GeV$ & \todo{} & \todo{} & \todo{} \\
-our L1 jet: $E_T$ [GeV], $\eta$, $\phi$ & \todo{} & \todo{} & \todo{} \\
-pileup subtracted from our L1 jet [GeV] & \todo{} & \todo{} & \todo{} \\
-$H_T$ [GeV] & \todo{} & \todo{} & \todo{} \\
-seeds fired & \todo{} & \todo{} & \todo{} \\
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & standalone & release alone & \CMSSW 2025 \\ \midrule
+ECAL primitive filter: early, late crossings & -- & $-2.00$, $+1.06$ & $-2.00$, $+1.06$ \\
+\quad a steady crowd of sixteen crossings counts as & -- & $0.060$ & $0.059$ \\
+HB, HE primitive: a pulse of $\bx=-1$ counts as & -- & $-0.08$ & -- \\
+barrel towers sending a primitive from noise alone & -- & $404$ of $2\,448$ & -- \\
+primitives above zero, of $8\,856$ & $2\,100$ & -- & $1\,715$ \\
+\quad their sum & $2\,964.5$ & -- & $1\,804.0$ \\
+towers after Layer-1, of $5\,760$; their sum & $2\,690$; $2\,653.5$ & -- & $1\,799$; $1\,443.0$ \\
+jets found & $10$ & $10$, identical & $4$ \\
+muon stubs; in our crossing; candidates & $34$; $9$; $2$ & -- & $5$; $0$; $0$ \\
+our jet: $81$ towers, pile-up, left & $51.5$, $17.5$, $34.0$ & -- & $56.0$, $13.0$, $43.0$ \\
+our Level-1 jet & $86.0$ & $93.5$ from $43.0$ & $93.5$ \\
+\quad over the true jet & $0.86$ & -- & $0.79$ \\
+$H_T$ (HTT) & $248.0$ & -- & $132.5$ \\
+algorithms that fire, of $465$ & $48$ & -- & $54$ \\
+\quad not evaluated (e/$\gamma$, $\tau$, anomaly scores) & $126$ & -- & $0$ \\
+ticks of the clock; crossings with collisions [$10^6$/s] & -- & $40.08$; $27.0$ & -- \\
+the answer after, crossings; microseconds & $160$; $4.0$ & $160$; $4.0$ & -- \\
+\quad crossings on their way meanwhile; of them kept & -- & $160$; $0.44$ & -- \\
+digis changed by the checkpoint & $0$ & -- & $0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Let us dive into the details: the theory}
 \label{sec:first_checkpoint:theory}
-% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
-% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
 
-\subsection{Forty million times per second: the Level-1 problem}
-\label{sec:first_checkpoint:l1_problem}
-\todo{(C2-1) Why a hardware trigger, and why so fast.
-(C2-2) TikZ: the L1 data flow, calorimeter and muon paths to the global
-trigger.
-(C2-3) The rate $R=L\,\sigma_{\mathrm{eff}}$ and the latency budget.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the rate against the jet threshold.}
+\subsection{The clock: forty million ticks, twenty-seven million crossings, a belt of 160}
+\label{sec:first_checkpoint:clock}
+Everything at this stop is counted in ticks of one clock, and the first
+thing to get right is what the clock counts. The radio frequency of the
+LHC makes $35\,640$ buckets around the ring, and every tenth may hold a
+bunch: $3\,564$ places, $25\ns$ apart, $88.9\us$ for the turn. Not all are
+filled (\cref{fig:first_checkpoint:orbit}). Bunches are injected in trains,
+and the magnets that kick a train into the ring need a gap to rise; so do
+the magnets that kick the beam out at the end of a fill, and that gap is
+$3\us$, $119$ places, in every turn. What CMS sees is therefore a
+pattern: trains of collisions $25\ns$ apart, gaps of a few hundred
+nanoseconds, a long gap once per turn. The rate of collisions is
+\cref{eq:first_checkpoint:rate}, $27.0$ million a second for $2\,400$
+colliding pairs, and $33\,\%$ of the ticks pass with no beam in the
+detector. The trigger runs on all of them: it answers $40.08$ million
+times a second, and on an empty tick the answer is almost always no, since
+the towers hold nothing but noise; a cosmic muon may still fire a muon
+algorithm. The empty places are not wasted. Calibration is done in the
+long gap, where the laser of the ECAL fires, and the first bunches after a
+gap are special: they have no early crossings behind them, and a filter
+that subtracts the past (\cref{sec:first_checkpoint:tp}) has nothing to
+subtract there.
 
-\subsection{Trigger primitives and towers}
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_orbit}}
+\caption[The clock and the collisions]{``$40$~MHz'' is the clock, not the
+collisions. Top: one turn of the LHC, schematic: trains of filled places,
+the gaps between them, and the $3\us$ without beam. Bottom: a few places
+at the end of a train; the clock ticks in the empty ones too. Below: the
+two rates, \cref{eq:first_checkpoint:rate}.}
+\label{fig:first_checkpoint:orbit}
+\end{figure}
+
+The second thing is the wait. Why can the checkpoint not decide on a
+crossing before the next one arrives? Count what has to happen. The
+detector itself is slow: a crystal pulse peaks after tens of nanoseconds
+and the filter of \cref{eq:first_checkpoint:tp_ecal} needs samples from
+two crossings after the peak; a drift tube collects its electrons for up
+to $382\ns$, fifteen crossings, before it can say where the muon went
+(\cref{ch:customs_form}). The summary then travels on fibres to the
+service cavern at $5\ns$ a metre, so that a hundred metres are twenty
+crossings, and the answer must travel back. In between, thousands of
+towers are calibrated, added, sorted and compared, and electronics do one
+such operation per tick. Added up, the yes for crossing $n$ reaches the
+front ends at
+\begin{equation}
+  n+N_{\mathrm{lat}},\qquad N_{\mathrm{lat}}=160\ \text{crossings}=4.0\us ,
+  \label{eq:first_checkpoint:latency}
+\end{equation}
+the \emph{latency}. It is the same for every crossing, to the nanosecond,
+because the front ends do not know which crossing is asked for: they are
+told ``now'' and hand over the cell they filled $N_{\mathrm{lat}}$
+crossings ago. An answer that comes one tick late reads out the wrong
+collision.
+
+So $4\us$ is not the time the trigger \emph{spends} on a crossing while
+others wait outside. It is the length of a belt
+(\cref{fig:first_checkpoint:pipeline}). Every board of the trigger is a
+\emph{pipeline}: at each tick it takes what the board before it has
+finished, does its one step, and hands the result on. At any instant
+$160$ crossings are on the belt, each at a different step, $108$ of them
+with collisions. Each gets its own answer, in the order in which it
+came. There is no queue, because nobody waits; and no first come, first
+served, because nobody is served instead of another. A yes is rare: at
+$110\,000$ accepts a second,
+\begin{equation}
+  \langle n_{\mathrm{yes}}\rangle=N_{\mathrm{lat}}\times25\ns\times110\ \mathrm{kHz}=0.44
+  \label{eq:first_checkpoint:queue}
+\end{equation}
+of the $160$ on the belt will be kept, on average. Most of the time,
+$64\,\%$, none of them will; in $28\,\%$ one; in $7\,\%$ two or more, and
+then both are kept, each at its own tick. (Two rules limit this: after a
+yes the next two ticks are refused, and there are caps on the number of
+yeses in longer windows, so that no memory downstream overflows. They
+cost about a percent of the collisions.) The time-multiplexed
+calorimeter trigger~\cite{Zabi:2017cal} is the belt made visible: the
+towers of one crossing are streamed into one processor board, the towers
+of the next crossing into the next board, and some ten boards take turns.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_pipeline}}
+\caption[The belt: 160 crossings on their way]{The Level-1 trigger is a
+belt, not a desk. Top: $160$ crossings are inside the trigger at any
+instant (one cell stands for four); the filled ones carry collisions, the
+orange one is the crossing that will get a yes; all move one step per
+tick. Middle: what the steps are. Bottom: the memory of a strip chip in
+the same instant: every crossing waits in its cell for $160$ ticks, and a
+cell that got a yes is kept in the $32$ spare cells until it is read.}
+\label{fig:first_checkpoint:pipeline}
+\end{figure}
+
+And the data? They wait on the detector, one cell per crossing. The
+shortest memory is the analogue pipeline of a strip chip
+(\cref{ch:customs_form}), $192$ cells. The chip allows a latency of up to
+$160$ of them; the other $32$ are not a margin for a late answer. They are
+where the cells of an accepted crossing stay until the chip has sent them
+out, three cells per yes in the mode the tracker runs in, so that ten
+accepted crossings can be waiting at once. The latency of CMS sits at the
+limit of that chip: $160$ ticks are all the checkpoint will ever get.
+
+\subsection{The message of the ECAL: strips of five crystals, and a filter that forgets the past}
+\label{sec:first_checkpoint:tp}
 \label{sec:first_checkpoint:towers}
-\todo{(C2-1) The guard sees towers, not crystals.
-(C2-2) TikZ: crystals summed into a tower, ECAL and HCAL.
-(C2-3) The tower transverse energy and its compression.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the towers of our event.}
+\label{sec:first_checkpoint:l1_problem}
+The checkpoint cannot look at a hundred million channels in $4\us$. So
+the calorimeters send it a summary, at every tick: the \emph{trigger
+primitives}. The calorimeters are divided into $8\,856$ \emph{trigger
+towers}, $0.087\times0.087$ in $\eta$ and $\phi$ in the barrel ($5\times5$
+crystals, and the HCAL tower behind them,
+\cref{fig:first_checkpoint:towers3d}), wider in the endcaps and in the
+HF, and every tower sends its transverse energy on eight bits,
+\begin{equation}
+  n_{\mathrm{TP}}=\min\!\Big(255,\ \Big\lfloor\frac{E_T}{0.5\GeV}\Big\rfloor\Big),
+  \label{eq:first_checkpoint:tp}
+\end{equation}
+so that one count is $0.5\GeV$ and a tower can say $127.5\GeV$ at most.
+That is $70\,848$ bits every $25\ns$, less than three gigabits per second
+for both calorimeters, where the frames of the barrel crystals alone would
+be four hundred. The primitives are made by the front-end electronics of
+\cref{ch:customs_form} from the same samples
+(\cref{fig:first_checkpoint:tp_sketch}), before anybody has decided
+anything, and they are all the checkpoint will ever see of a calorimeter.
 
-\subsection{The Level-1 jet: calibration and pileup subtraction}
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{L1T/Standalone/towers3d_L1T.png}
+\caption[A trigger tower inside CMS]{Where a trigger tower is
+(\file{plot_towers3d_L1T.py}). Left: the detector of
+\cref{ch:crossing_the_border} with one quadrant cut away and turned about
+the beam so that our jet faces the reader; on the front face of the ECAL
+the $9\times9$ trigger towers of our Level-1 jet, coloured by their
+energy, and the seed tower drawn as a solid, from the crystals to the back
+of the HCAL. Right: the seed tower alone, to scale: $25$ crystals in five
+strips of five, a strip running along $\phi$, and the three depths of
+tiles behind them. One number leaves each half at every tick: $22$ counts
+($11.0\GeV$) from the crystals and $6$ counts ($3.0\GeV$) from the tiles
+at our crossing.}
+\label{fig:first_checkpoint:towers3d}
+\end{figure}
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_tp}}
+\caption[From samples to a trigger primitive]{How a calorimeter makes a
+trigger primitive, at every bunch crossing. Top: the ECAL adds the five
+crystals of a strip on a common scale of transverse energy, applies five
+weights that sum to zero to five consecutive samples, sets what is negative
+to zero, keeps a value only at a peak in time, and adds the five strips of
+a tower. Bottom: the HCAL turns the codes of the depths of a tower back
+into transverse energy, adds them, and subtracts a fixed share of the slice
+before. Right: either way the tower sends eight bits, here the hottest ECAL
+tower of our jet.}
+\label{fig:first_checkpoint:tp_sketch}
+\end{figure}
+
+How can a crystal say anything about one crossing? The barrel received
+$11\,178\GeV$ in our event and $181$ of them from the family: every one of
+its $61\,200$ crystals holds a deposit from some crossing, and a pulse of
+three hundred nanoseconds keeps twelve crossings alive
+(\cref{ch:customs_form}). The electronics use the oldest trick of the
+laboratory: measure the baseline just before the signal and subtract it.
+They do it with a weighted sum of samples,
+\begin{equation}
+  A=\sum_{i}w_i\,S_i,\qquad \sum_i w_i=0 ,
+  \label{eq:first_checkpoint:filter}
+\end{equation}
+whose weights add up to zero, negative on the samples before the peak and
+positive on it and after: ``after minus before''. The pedestal drops out,
+whatever its value. So does anything else that is the same in all
+samples. And a pulse of an earlier crossing, which arrives in our frame as
+a falling tail, larger in the early samples, gives a \emph{negative}
+amplitude. In the ECAL the work is done strip by strip, a strip being five
+crystals side by side in $\phi$: the magnet spreads the energy of an
+electron and of the photons it radiates along $\phi$, and a strip collects
+it before anything is cut. A table turns each sample of each crystal into
+transverse energy and gives back the light the crystal has lost; the five
+crystals are added; and five weights act on five consecutive samples,
+\begin{equation}
+  E_T^{\mathrm{ECAL}}=\sum_{s=1}^{5}\ \max\!\Big(0,\ \sum_{i=1}^{5}w_i\,L_{s,\,i+2}\Big),\qquad
+  w=\tfrac{1}{64}\,(-36,\,-35,\,16,\,31,\,24),
+  \label{eq:first_checkpoint:tp_ecal}
+\end{equation}
+where $L_{s,k}$ is the sum of the five crystals of strip $s$ in sample $k$,
+and a strip counts only if its value is larger than the ones the same
+weights give one crossing earlier and one later, a \emph{peak finder}. The
+weights are whole numbers of sixty-fourths because the chip multiplies
+with integers. \Cref{fig:first_checkpoint:filter} (middle) is the answer
+of \cref{eq:first_checkpoint:tp_ecal} to one pulse from each crossing:
+$+0.50$ for $\bx=-1$, $-0.26$ for $-2$, about $-0.5$ for $-3$ and $-4$,
+and $+0.75$, $+0.30$, $+0.01$ for the three late ones. Summed over the
+twelve early crossings it is $-2.00$, over the late ones $+1.06$. A crowd
+that is the same in every crossing, as it is on average, therefore adds
+\begin{equation}
+  1-2.00+1.06=0.06
+  \label{eq:first_checkpoint:steady}
+\end{equation}
+of one crossing's energy to ours. The filter takes the steady flow of the
+crowd for a raised pedestal and subtracts it; only the fluctuations from
+crossing to crossing survive. The window of the mixing matters as much as
+the number of collisions: with the crossings $-1$ to $+1$ alone the sum
+would be $2.25$, and with $-3$ to $+3$, the window the release mixes for
+its Phase-2 samples, $1.76$.
+
+In our event the crystals send $739$ primitives, $593$ from the barrel and
+$146$ from the endcaps, $584.5\GeV$ in all
+(\cref{tab:first_checkpoint:tp}). Most primitives of the ECAL are noise.
+The family alone makes $525$ ECAL towers send a primitive, and
+$455$ of these received less than $0.25\GeV$; they send $259.5$ of the
+$353.5\GeV$. A tower is $25$ crystals, each with a noise of a tenth of a
+\GeV, which grows when the table gives back the lost light, and
+\cref{eq:first_checkpoint:tp_ecal} keeps what is positive and drops what
+is negative. Noise cannot cancel there: an empty barrel tower sends at
+least one count in $16.5\,\%$ of the crossings (\file{validate_L1T.py}),
+$404$ towers of the $2\,448$.
+Where the family did leave energy the primitive is faithful: the $70$
+towers that received at least $0.25\GeV$ and send a primitive got
+$100.0\GeV$ and say $94.0$.
+
+\subsection{The message of the HCAL: the depths of a tower, minus the slice before}
+\label{sec:first_checkpoint:tp_hcal}
+Behind the crystals of a tower stand the tiles of the HCAL
+(\cref{fig:first_checkpoint:towers3d}, right): four depths in the barrel,
+three in the last barrel ring where the endcap begins, up to seven in the
+endcap, each read by its own SiPM. A hadron does not care about depths,
+and neither does the trigger: the tower is their sum. The HCAL has no
+strips and no five weights. Its pulse is short, $64\,\%$ in one slice of
+$25\ns$, and its problem is only the slice before. A table turns each
+code back into transverse energy, in steps
+of a sixteenth of a \GeV on ten bits, the depths of a tower are added, and
+the tail of the crossing before is taken out with one subtraction,
+\begin{equation}
+  E_T^{\mathrm{HCAL}}=\max\!\Big(0,\ T_{0}-\frac{w}{256}\,T_{-1}\Big),\qquad
+  w=120\ \ (110\ \text{for}\ |i\eta|>20),
+  \label{eq:first_checkpoint:tp_hcal}
+\end{equation}
+with $T_0$ the tower in the slice of our crossing and $T_{-1}$ in the
+slice before. A pulse leaves $25\,\%$ in the slice after its own for
+$64\,\%$ in its own, $0.39$ of what the slice before shows, and the share
+$120/256=0.47$ takes a little more: a pulse of the crossing before counts
+as $-0.08$ of itself where it would count $+0.39$, and a steady crowd as
+$0.82$ of one crossing instead of $1.53$
+(\cref{fig:first_checkpoint:filter}, right). In our event the primitives
+of HB and HE sum to $495.0\GeV$; without the subtraction
+(\code{--no-prime}) they would sum to $833.0$. Beyond $|i\eta|=20$ a tile
+is ten degrees wide and feeds two towers, half to each. The forward
+calorimeter is a third instrument: steel with quartz fibres, long ones and
+short ones, read by phototubes whose pulse is over within one crossing.
+Its primitive is the sum of the long and the short fibres of a tower in
+the slice of our crossing, and nothing is subtracted.
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=1,width=\textwidth]{L1T/Standalone/theory_L1T.pdf}
+\caption[The filter that forgets the past]{\Cref{eq:first_checkpoint:filter,eq:first_checkpoint:tp_ecal,eq:first_checkpoint:tp_hcal}
+(\file{plot_theory_L1T.py}). Left: the ten samples of the hottest strip of
+five crystals of our jet, by origin, and the five weights of the
+primitive. Middle: what the filter of the primitive returns for a unit
+pulse of each bunch crossing; the bars left of $-1$ point down, and the twelve early crossings together
+weigh $-2.00$. Right: the same for the HB and HE primitive, with and
+without the subtraction of the slice before.}
+\label{fig:first_checkpoint:filter}
+\end{figure}
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption[The trigger primitives of our event]{The trigger primitives of
+our event at our bunch crossing (\file{standalone_L1T.log}, step 1): the
+towers of each calorimeter, the towers that send a primitive above zero
+and their summed transverse energy [GeV], for the family alone, with the
+$63$ collisions of its own crossing, and with all sixteen crossings, where
+the largest primitive is also given; and \CMSSW with its crowd.}
+\label{tab:first_checkpoint:tp}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{family alone} & \multicolumn{2}{c}{with \bx $=0$} & \multicolumn{3}{c}{with sixteen crossings} & \multicolumn{3}{c}{\CMSSW, with its crowd} \\
+ & towers & sent & $\sum E_T$ & sent & $\sum E_T$ & sent & $\sum E_T$ & max & sent & $\sum E_T$ & max \\ \midrule
+\lonePrimRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:first_checkpoint:tp} is the message of both calorimeters and
+\cref{fig:first_checkpoint:tp_map} shows it over the detector. Two
+things are to be read from them, besides the noise of the crystals. The
+past subtracts in the crystals and
+adds in the tiles: with its own crossing alone the barrel sends $735$
+primitives and with all sixteen $593$, while the HB goes from $196$ to
+$228$. And the forward calorimeter is where the crowd is. Of its $792$
+towers $768$ send a primitive, $1\,885\GeV$ in all, two thirds of
+everything the checkpoint receives.
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=1,width=0.78\textwidth]{L1T/Standalone/tp_L1T.pdf}
+\caption[The trigger towers of our event: received and sent]{The trigger
+towers of our event with its crowd in the $(\eta,\phi)$ plane
+(\file{plot_tp_L1T.py}): the ECAL on top, the HCAL with the HF below.
+Left: the transverse energy each tower received from our bunch crossing,
+family and in-time crowd. Right: the primitive each tower sends; a grey
+tower sends zero. On the left every tower has a colour. On the right the
+ECAL is mostly empty, since half a \GeV is a high step for one tower, and
+what is left is scattered: jets and noise look alike. The HF sends
+everywhere. The circle is our jet, the square the $9\times9$ towers around
+its axis.}
+\label{fig:first_checkpoint:tp_map}
+\end{figure}
+
+\subsection{The message of the muon detectors: stubs, and a turn in the iron}
+\label{sec:first_checkpoint:muon}
+A muon is the one particle that walks through the calorimeters, the coil
+and the iron, and the chambers behind them send their own summary. They
+cannot send an energy, because a muon leaves none worth sending. They
+send a piece of track. In each chamber the hits of the layers are
+searched for a short straight pattern, a \emph{stub}
+(\cref{fig:first_checkpoint:muon_sketch}), and the three kinds of chamber
+of \cref{ch:customs_form} do it in three ways. A \emph{drift-tube} chamber
+of the barrel has eight layers that measure $\phi$ and, in three of the
+four stations, four that measure along the beam. Its tubes are slow, up to $382\ns$, but the layers are
+staggered by half a tube, so that for a straight track the drift times of
+neighbouring layers add up to a constant; the electronics find the
+crossing for which they do, and with it the stub: a position and a
+\emph{bending angle}, the direction of the track in the chamber. A
+\emph{cathode strip chamber} of the endcaps has six layers. Its wires,
+read in groups, are fast: they give the crossing and the radius. Its
+strips give $\phi$ to half a strip, by comparing each strip with its
+neighbours, and a stub is a pattern of wire groups and one of strips in at
+least four layers. The \emph{resistive plate chambers} measure badly in
+space and to a nanosecond in time: their hits confirm the crossing of a
+stub and fill holes. And the \emph{GEM} chambers, new in Run~3 in front of
+the first endcap station, add a second point a few centimetres before it,
+which turns that station into a lever arm where the rate is highest and
+the field weakest.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_muon}}
+\caption[The message of the muon detectors]{Left: a quarter of CMS with
+the four barrel stations (MB, drift tubes) and the four endcap stations
+(ME, cathode strip chambers) between the iron of the return yoke, and the
+regions of the three track finders. Right: a stub is a straight piece of
+track in the layers of one chamber; between two stations the iron bends
+the muon, and the turn in azimuth is inversely proportional to its
+transverse momentum, \cref{eq:first_checkpoint:muon_pt}.}
+\label{fig:first_checkpoint:muon_sketch}
+\end{figure}
+
+A stub is not a muon; a track through several stations is. Three
+\emph{track finders} share the detector by pseudorapidity~\cite{CMS:2021yvr},
+because the field does: in the barrel ($|\eta|<0.83$) it is uniform in the
+iron and a track is a simple curve from station to station, which the
+barrel finder follows with a Kalman filter; in the endcaps
+($1.24<|\eta|<2.4$) it changes with every disk, and the endcap finder
+looks its momentum up in a table filled by a boosted decision tree from
+the differences in $\phi$ and $\theta$ between stations; in the overlap
+between them a muon crosses chambers of both kinds, and the finder
+compares its stubs with stored patterns, one set per momentum. All three
+rest on one fact,
+\begin{equation}
+  \Delta\phi_{12}=\phi_2-\phi_1\simeq-\,q\,\frac{k}{p_T}\qquad\Longrightarrow\qquad p_T=\frac{k}{|\Delta\phi_{12}|},\quad q=-\mathrm{sign}(\Delta\phi_{12}) ,
+  \label{eq:first_checkpoint:muon_pt}
+\end{equation}
+with $k$ fixed by the field between the stations: the stiffer the muon,
+the smaller the turn. Each finder sends its best candidates to the global
+muon trigger, which removes the copies at the borders, extrapolates each
+track back to the beam and passes the eight best on: a transverse
+momentum on nine bits in steps of $0.5\GeV$, a direction, a charge and
+four bits of \emph{quality}, which counts the stations. The menu asks for
+a quality of twelve for a single muon, eight for a pair, four for
+``open''. The assigned momentum is not the best guess: it is scaled so
+that a threshold is about $90\,\%$ efficient for muons of that true
+momentum, since a trigger would rather keep a muon too many than lose one.
+
+Our pocket version is honest about what it is: it asks for hits in four
+layers of one chamber in one crossing, links stubs of at least two
+stations within $0.3$ in $\eta$ and $\phi$, and reads the momentum from
+\cref{eq:first_checkpoint:muon_pt} with one constant, $k=0.2\GeV$~rad.
+The $8\,512$ muon digis are $132$ of drift tubes, $7\,856$ cathode strips
+with $321$ wire groups, $38$ of the RPCs and $165$ of the GEMs. They hold
+$34$ stubs, $6$ in the barrel and $28$ in the endcaps, and only $9$ of
+them, all in the endcaps, belong to our crossing: here the past is not
+subtracted with weights, as in the calorimeters, but sorted out by the
+clock of the chamber. Those nine are two muons. Two
+$\mu^+$ of the in-time crowd, with momenta of $4.3$ and $4.8\GeV$ at the
+first station, cross all four stations of the endcaps at $\eta=-1.65$ and
+$+2.24$, and lose half of their momentum and more in the iron on the way. Their
+turns between the first two stations are $0.060$ and
+$0.120$~rad, which our single constant reads as $3.0$ and $1.5\GeV$; their
+true transverse momenta are $1.7$ and $1.1\GeV$. The family sent no muon.
+The crowd did, and two soft muons are enough to answer twelve questions of
+the menu.
+
+\subsection{Layer-1: one tower from two calorimeters}
+\label{sec:first_checkpoint:layer1}
+A primitive is not yet an energy the trigger can add: an ECAL primitive is
+calibrated for photons, an HCAL primitive for nothing in particular, and a
+hadron leaves a part in each. The first layer of the calorimeter
+trigger~\cite{Zabi:2017cal} repairs what it can with a table. Each
+primitive is multiplied by a factor that depends on its ring $i\eta$ and on
+its own energy, and the two are added to one tower of nine bits
+(\cref{fig:first_checkpoint:layer1}),
+\begin{equation}
+  n_{\mathrm{tower}}=\min\!\Big(511,\ \big\lfloor f_E(i\eta,n_E)\,n_E\big\rfloor+\big\lfloor f_H(i\eta,n_H)\,n_H\big\rfloor\Big) ,
+  \label{eq:first_checkpoint:layer1}
+\end{equation}
+where $n_E$ and $n_H$ are the counts of \cref{eq:first_checkpoint:tp} and
+the products are cut, not rounded. The factors of 2025 are modest, $1.00$
+to $1.26$ for the ECAL and $1.00$ for the HCAL, with two exceptions that
+are thresholds in disguise. An ECAL primitive of the last three endcap
+rings, where the crystals have lost most of their light, is set to zero
+below $3$, $6$ and $9\GeV$. And an HCAL primitive of one count is set to
+zero in the barrel rings $1$ to $15$: the dark counts of the SiPMs of
+\cref{ch:customs_form} send too many of them. An HF primitive is ten or
+twenty degrees wide and is split between two or four towers of five
+degrees, half or a quarter to each, cut again. In our event the ECAL goes
+from $584.5$ to $567.0\GeV$, with $27$ primitives ($21.5\GeV$) set to
+zero; the HCAL from $495.0$ to $425.5$, with $139$ primitives of one count
+($69.5\GeV$) removed; the HF from $1\,885.0$ to $1\,661.0$ by the cutting
+alone. The checkpoint now holds $2\,690$ towers above zero of $5\,760$,
+$2\,653.5\GeV$, the largest $15.5\GeV$; \CMSSW has $1\,799$ towers with
+$1\,443.0\GeV$ (\cref{tab:first_checkpoint:layer1}). A tower travels to
+Layer-2 as a word of sixteen bits: nine of energy, three for the ratio of
+its two parts in powers of two, two flags, and two bits left empty. The seed tower of our jet is
+\bits{0010010000011100}: $28$ counts, the ECAL the larger part.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_layer1}}\\[2mm]
+\includegraphics[page=3,width=\textwidth]{L1T/Standalone/theory_L1T.pdf}
+\caption[Layer-1: factors and towers]{\Cref{eq:first_checkpoint:layer1}.
+Top: an ECAL and an HCAL primitive, each with the factor of its ring and
+its energy, make one tower, here the seed of our jet with its sixteen
+bits. Bottom (\file{plot_theory_L1T.py}): the factors of the release
+against the energy of the primitive for a few rings, and the sum of each
+ring of our event before and after.}
+\label{fig:first_checkpoint:layer1}
+\end{figure}
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[Layer-1 on our event]{Layer-1 on our event with its crowd
+(\file{standalone_L1T.log}, step 2): the sum of the primitives before and
+after the factors [GeV], the primitives set to zero with their energy in
+brackets, and the same sums in \CMSSW.}
+\label{tab:first_checkpoint:layer1}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & before & after & change & set to zero & \CMSSW before & \CMSSW after \\ \midrule
+\loneLayerRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Level-1 jet: nine by nine towers, minus nine rings, times a table}
 \label{sec:first_checkpoint:l1_jet}
-\todo{(C2-1) A jet in a few hundred nanoseconds.
-(C2-2) TikZ: the $9\times9$ window and the surrounding strips used for the
-pileup estimate.
-(C2-3) The jet sum, the pileup subtraction and the calibration look-up
-table.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the L1 jet response against the jet of chapter 7.}
+\Cref{ch:family_photograph} built a jet from particles, pair by pair. The
+checkpoint has $4\us$ and no particles. Its jet is a square
+(\cref{fig:first_checkpoint:jet_sketch}): a \emph{seed} tower of at least
+$4\GeV$ that is the largest of the $9\times9$ towers around it, and the sum
+of those $81$ towers~\cite{CMS:2020cmk}. Nine towers are $0.78$ in $\eta$
+and $0.79$ in $\phi$ in the barrel, the square that holds a circle of
+radius $0.4$. Two equal towers must not both become a seed, nor neither;
+the firmware compares the seed with ``larger or equal'' against the forty
+towers on one side of a diagonal and with ``strictly larger'' against the
+forty on the other. Then the crowd is taken out. The trigger has no
+vertices to count, so it uses the event itself: the nine rings in $\eta$
+that the jet covers are summed all around the beam, and the jet, which
+covers $9$ of their $72$ towers in $\phi$, is charged that share,
+\begin{equation}
+  E_T^{\mathrm{jet}}=\sum_{81}E_T^{\mathrm{tower}}-\frac{9}{72}\sum_{9\ \mathrm{rings}}E_T^{\mathrm{tower}} ,
+  \label{eq:first_checkpoint:jet}
+\end{equation}
+in whole counts. The rings contain the jet itself, so that a jet pays an
+eighth of its own energy as well; the calibration gives that back. A jet
+with nothing left is dropped. What is left is looked up in a table by ring
+and energy,
+\begin{equation}
+  n^{\mathrm{cal}}=\Big\lfloor\frac{m\,n}{512}\Big\rfloor+a ,
+  \label{eq:first_checkpoint:calib}
+\end{equation}
+with a multiplier $m$ of ten bits and an addend $a$ of eight, both from
+simulated jets: the table turns what the towers kept into the energy of
+the particle jet, on average.
 
-\subsection{Efficiency turn-on curves: the mathematics of a threshold}
-\label{sec:first_checkpoint:turn_on}
-\todo{(C2-1) A threshold on a smeared quantity is a probability.
-(C2-2) TikZ: a threshold on the L1 scale seen on the offline scale.
-(C2-3) $\varepsilon(\pt)=\frac12\left[1+\mathrm{erf}\left(\frac{\pt-\mu}{\sqrt2\,\sigma}\right)\right]$.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the turn-on of the seed our event fired.}
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_jet}}
+\caption[The Level-1 jet]{The Level-1 jet,
+\cref{eq:first_checkpoint:jet,eq:first_checkpoint:calib}. Left: the seed
+and its $80$ neighbours, with the two kinds of comparison that make two
+equal towers give one jet. Right: the pile-up estimate, the nine rings of
+the jet all around the beam, of which the jet is charged $9/72$.}
+\label{fig:first_checkpoint:jet_sketch}
+\end{figure}
 
-\subsection{The menu: seeds and prescales}
+In our event $23$ towers reach $4\GeV$, $12$ of them are the largest of
+their window, and $2$ are left with nothing after the subtraction: ten
+jets (\cref{tab:first_checkpoint:jets}), of which the six largest of each
+side of the detector, here eight, go to the global trigger. The largest is
+ours. Its seed, $0.1$ from the axis of the jet of
+\cref{ch:family_photograph}, holds $14.0\GeV$ and its $81$ towers
+$51.5\GeV$ (\cref{fig:first_checkpoint:jet}, left); they received
+$70.1\GeV$ from the family, $28.6$ from the in-time crowd and $340$ from
+the fifteen other crossings, which the filters have already forgotten. The
+nine rings hold $140.5\GeV$, so $17.5\GeV$ are called pile-up and
+$34.0\GeV$ are left. The table multiplies them by $1023/512$ and adds $37$
+counts: $86.0\GeV$, for a true jet of $99.83$. The factor of $2.5$ is the
+largest number of this chapter, and it is honest: a third of the family's
+energy never became a primitive, an eighth of the jet was subtracted with
+the rings, and the table knows both.
+
+\Cref{tab:first_checkpoint:ourjet} is the same jet with less crowd. Alone,
+the family gives $46.0\GeV$ in the window and $8.0\GeV$ of ``pile-up'',
+which is the family's own energy in the rings, and the jet is calibrated
+to $92.5\GeV$. The $960$ collisions of the crowd add $5.5\GeV$ to the
+window and $9.5\GeV$ to the estimate. The subtraction is right on average
+and wrong for one jet: the crowd in nine rings fluctuates, the jet sits on
+one eighth of it, and after a factor of two every \GeV of that fluctuation
+is two. Our jet loses $6.5\GeV$. The six true jets of the family above
+$30\GeV$ all have a Level-1 jet (\cref{fig:first_checkpoint:calib},
+right), with ratios between $0.59$ and $1.42$; the two forward ones, where
+a tower is all crowd and the table multiplies by $1.4$ and $1.6$ only, come
+out low.
+Without the subtraction (\code{--no-pus}) there would be twelve jets and
+ours would be $115.0\GeV$; without the table (\code{--no-calib}) it would
+be $34.0$.
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{4.2pt}
+\caption[The Level-1 jets of our event]{The Level-1 jets of our event with
+its crowd (\file{standalone_L1T.log}, step 3), in GeV: the calibrated
+energy, the position of the seed, the seed, the $81$ towers, the pile-up
+estimate, what is left, the factor of the table, and the true jet of
+\cref{ch:family_photograph} at its place with the ratio to it. ``Crowd'':
+no true jet of the family above $30\GeV$ within $0.5$.}
+\label{tab:first_checkpoint:jets}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+ & $E_T$ & $\eta$ & $\phi$ & seed & $9\times9$ & pile-up & left & factor & true jet & ratio \\ \midrule
+\loneJetRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[Our jet at Level-1 with more and more crowd]{Our jet at Level-1
+with more and more crowd (GeV): the seed, the $81$ towers, the nine rings,
+the pile-up estimate, what is left, the entry of the table, the jet.}
+\label{tab:first_checkpoint:ourjet}
+\begin{tabular}{@{}lrrrrrcr@{}}\toprule
+ & seed & $9\times9$ & nine rings & pile-up & left & table & jet \\ \midrule
+\loneOurJetRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=4,width=\textwidth]{L1T/Standalone/theory_L1T.pdf}
+\caption[Our jet as the checkpoint sees it]{\Cref{eq:first_checkpoint:jet}
+on our event (\file{plot_theory_L1T.py}). Left: the $81$ towers of our
+Level-1 jet [GeV], the seed in the middle. Right: the sum of each of the
+$80$ rings of towers; shaded, the nine rings of our jet, whose sum times
+$9/72$ is its pile-up estimate, and the nine rings of the forward jet of
+the family, where the HF makes the estimate four times larger.}
+\label{fig:first_checkpoint:jet}
+\end{figure}
+
+\begin{figure}[!htb]\centering
+\includegraphics[page=5,width=\textwidth]{L1T/Standalone/theory_L1T.pdf}
+\caption[The calibration of the Level-1 jets]{\Cref{eq:first_checkpoint:calib}.
+Left: the table of the release, the calibrated energy against the energy
+left after the subtraction, for several rings, with the ten jets of our
+event on their curves. Right: the Level-1 jet against the true jet for the
+six jets of the family above $30\GeV$, the family alone and with its
+crowd (alone, the jet of $46\GeV$ has no Level-1 jet); on the diagonal the
+checkpoint would be right.}
+\label{fig:first_checkpoint:calib}
+\end{figure}
+
+\subsection{Sums and the menu: 465 questions}
 \label{sec:first_checkpoint:menu}
-\todo{(C2-1) The stamp says which rule let the family through.
-(C2-2) TikZ: the global trigger as a list of conditions.
-(C2-3) The prescaled rate $R/P$ and the total within the budget.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the seeds of the menu our event fired.}
+\label{sec:first_checkpoint:turn_on}
+A jet is one of the objects of Layer-2. The others are sums over the
+whole detector. The scalar sum of all towers up to ring $28$ is ETT,
+$992.5\GeV$ in our event. $H_T$, HTT, adds the jets above $30\GeV$ up to
+ring $26$: four of them, $248.0\GeV$. The missing transverse energy is
+the vector sum of the towers, and here the crowd is fought tower by tower:
+the trigger counts the towers above zero in the eight central rings,
+$202$ of $576$ in our event, the highest of $32$ pile-up classes, and
+looks up a threshold per ring, from $0.5\GeV$ in ring $13$ to $7.5\GeV$ in
+ring $28$; $625$ of the $1\,120$ towers above zero up to ring $28$ pass and their vector sum
+is $57.0\GeV$ (ETM), $20.5$ with the HF. None of it is a neutrino's. The
+script builds no electron, photon or $\tau$ candidates.
+
+Jets, sums and muons arrive at the global trigger, which holds the
+\emph{menu}: $465$ algorithms, each a logical expression such as ``a jet of
+at least $90\GeV$'' or ``two muons of opposite charge with a mass above
+$1\GeV$''. Each algorithm $i$ gives a bit $b_i$, each has a
+\emph{prescale} $N_i$ that keeps one of its yeses in $N_i$, and the answer
+of the checkpoint is their OR,
+\begin{equation}
+  \mathrm{accept}=\bigvee_{i=1}^{465}\ b_i\ \wedge\ (\text{counter}_i \bmod N_i=0) ,
+  \label{eq:first_checkpoint:menu}
+\end{equation}
+so that the rate of the experiment is a budget shared among questions: a
+question that is too easy is asked of every $N$-th crossing only. The
+simulation runs every algorithm with $N_i=1$. A threshold on the Level-1
+jet is not a threshold on the true jet
+(\cref{fig:first_checkpoint:menu_sketch}): because the Level-1 energy
+scatters around the true one, the probability to pass rises from zero to
+one over a range of true energies, the \emph{turn-on curve},
+\begin{equation}
+  \varepsilon(p_T^{\mathrm{true}})=\tfrac12\Big[1+\mathrm{erf}\Big(\frac{r\,p_T^{\mathrm{true}}-E_T^{\mathrm{thr}}}{\sqrt2\,\sigma}\Big)\Big] ,
+  \label{eq:first_checkpoint:turnon}
+\end{equation}
+with $r$ the mean response of the Level-1 jet and $\sigma$ its resolution.
+An analysis may use a trigger only where the curve is flat, which is far
+above the threshold.
+
+\begin{figure}[!htb]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/l1t_menu}}
+\caption[Turn-on, prescale and the OR]{Left:
+\cref{eq:first_checkpoint:turnon} for two thresholds (a sketch, not a
+measurement); our jet stands high on the curve of \code{SingleJet60} and
+on the slope of \code{SingleJet90}. Right:
+\cref{eq:first_checkpoint:menu}: algorithms, prescales, masks, the OR.}
+\label{fig:first_checkpoint:menu_sketch}
+\end{figure}
+
+Our event is a lesson in \cref{eq:first_checkpoint:turnon}. Of the $465$
+algorithms $48$ fire: six that ask for no object (a filled crossing is
+enough), $30$ on jets and sums, and $12$ with a muon, among them
+\code{L1\_SingleMu3} and \code{L1\_DoubleMu0}, which the two soft muons of
+the crowd answer by themselves. $291$ do not fire, and $126$ need an
+electron, a photon, a $\tau$ or an anomaly score and are not evaluated.
+\Cref{tab:first_checkpoint:ladder} is the ladder of the single-jet
+algorithms. Our jet of $86.0\GeV$ passes \code{L1\_SingleJet60} by
+$26.0\GeV$ and misses \code{L1\_SingleJet90} by $4.0$. Alone it would
+have passed, by $2.5$. That bit is the seed from which the second
+checkpoint starts its paths for jets of $110$ and $140\GeV$: for those
+paths a true jet of $99.8\GeV$ is on the slope, and this time it fell on
+the wrong side. \CMSSW, on its event, fires $54$ algorithms; its forward
+jet of $122.5\GeV$ passes \code{L1\_SingleJet90} by $32.5$ and
+\code{L1\_SingleJet120} by $2.5$ (\cref{fig:first_checkpoint:ladders}).
+The OR is yes in both. The event is accepted.
+
+\begin{table}[!htb]\centering\footnotesize
+\caption[The single-jet ladder and our event]{The single-jet ladder of
+\code{L1Menu\_Collisions2025\_v1\_0\_0} and our event
+(\file{standalone_L1T.log}, step 6): whether the algorithm fires and by
+how many GeV the largest jet is above or below its threshold, for the
+family alone, with its own crossing and with all sixteen; and the paths of
+the second checkpoint that start from it.}
+\label{tab:first_checkpoint:ladder}
+\begin{tabular}{@{}lrllll@{}}\toprule
+algorithm & [GeV] & family alone & with \bx $=0$ & sixteen crossings & seed of \\ \midrule
+\loneLadderRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\begin{subfigure}[t]{\textwidth}\centering
+\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{L1T/Standalone/pages/l1t_mixed_12_L1T_ladders.png}
+\caption{Standalone (\file{plot_ladders_L1T.py}).}
+\end{subfigure}\\[1mm]
+\begin{subfigure}[t]{\textwidth}\centering
+\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{L1T/CMSSW/l1t_12_L1T_global_ladders_run1_event1.png}
+\caption{\CMSSW, its own event.}
+\end{subfigure}
+\caption[The ladders of the menu and the two events]{The ladders of the
+menu: each line is one family of algorithms, each tick a threshold, green
+if it fires and red if not; the triangle is the event. Our event stands
+between $60$ and $90\GeV$ on the single-jet ladder, the companion's
+between $120$ and $180$.}
+\label{fig:first_checkpoint:ladders}
+\end{figure}
+
+\subsection{The answer: yes, and nothing touched}
+\label{sec:first_checkpoint:answer}
+The yes for our crossing reaches the front ends $160$ ticks after the
+collision (\cref{eq:first_checkpoint:latency}); by then $160$ younger
+crossings are on the belt, $108$ of them with collisions, and each will
+get its own answer. At
+$110\,000$ accepts for $27$ million filled crossings the checkpoint keeps
+one in $245$, and the other $244$ are overwritten, cell by cell, without
+anybody having looked at them.
+
+What did the checkpoint do to our event? Nothing. This is the point of
+the stop, and it is easy to miss after so many tables of energies. The
+primitives are copies, made from the samples and sent away; the samples
+stay. The $2\,964.5\GeV$ of primitives that became $2\,653.5\GeV$ of
+towers, the $51.5\GeV$ that became $34.0$ and then $86.0$: all of this
+happened to the copy, in the processors, and the copy is thrown away
+with the decision. The Level-1 jet of $86.0\GeV$ is not a measurement
+that anything downstream will correct or improve; no later stop starts
+from it. The frames in the circle of our jet held $138.28\GeV$ when
+\cref{ch:customs_form} ended, and they hold $138.28\GeV$ now,
+\begin{equation}
+  \Delta E^{\mathrm{event}}_{\mathrm{L1}}=0 ,
+  \label{eq:first_checkpoint:nothing}
+\end{equation}
+in every channel of every subdetector. What the event gains is $512$
+bits: the answers of the algorithms, which travel with it from here on
+and tell every analysis through which door it came in. Energy is lost at
+the next stop, where the boards behind the wall decide which of the
+waiting numbers are worth writing (\cref{ch:avatar_at_the_cavern}); the
+ECAL will even consult the primitives of this chapter to do so. The
+decision and the loss are two different things, done by two different
+sets of boards, and this book keeps them in two chapters.
 
 \paragraph{The recipe.}
-\todo{The recipe, step by step, that the standalone script runs.}
+\label{sec:first_checkpoint:recipe}
+(1) At every crossing each trigger tower sends eight bits: the ECAL from
+five weights that sum to zero on strips of five crystals, the HCAL from
+its depths minus $120/256$ of the slice before. (2) Layer-1 multiplies
+each primitive by the factor of its ring and energy and adds the two
+calorimeters to towers of nine bits. (3) Layer-2 takes every tower of
+$4\GeV$ that is the largest of its $9\times9$, adds the $81$, subtracts
+$9/72$ of the nine rings, and calibrates with a table; it adds sums. (4)
+The muon chambers send stubs, and the track finders link stubs of
+different stations and read the momentum from the turn between them. (5) The global
+trigger evaluates $465$ algorithms and ORs them. (6) The answer reaches
+the front ends $160$ crossings after the collision, while $160$ younger
+crossings are on their way through the same boards; the event is as it
+was.
 
-\section{The energy ledger: our jet at this stage}
+\section{Our jet at this stage}
 \label{sec:first_checkpoint:ledger}
-% (C3-1) the ledger table, "The same event in CMSSW", one figure page
-\todo{What the record \file{example/L1T/event_L1T.*} holds, and what the
-ledger says: this stop adds and removes nothing; the L1 jet is a coarse
-copy, and the stamp is the decision.}
+The record \file{example/L1T/event_L1T.lhe} is the record of
+\cref{ch:customs_form} followed by four tables: the summary of the three
+samples, the ten Level-1 jets, the $81$ towers of ours, and the $48$
+algorithms that fire. The primitives, the towers and the jets are in
+three binary files, one per sample; the digi files of
+\cref{ch:customs_form} are not rewritten, because nothing in them changed.
+\Cref{tab:first_checkpoint:ledger} follows the photograph of
+\cref{ch:family_photograph} through the checkpoint. It has two lives
+here. For the decision it is $81$ towers: $46.0\GeV$ alone, $51.5$ with
+the crowd, $34.0$ after the rings, $86.0$ after the table. For the record
+it is the $1\,690$ calorimeter channels of its circle, which hold
+$138.28\GeV$ before the answer and after it: the column of changes ends
+on a zero. The two numbers never meet: the Level-1 jet is thrown away
+with the towers, and only the bits it fired travel on with the event.
 
-\begin{ledgerboth}{The First Checkpoint}{tab:first_checkpoint:ledger}{%
-\todo{What the two blocks are.}}
-\ledgerblock{Standalone (seed 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
-\ledgerrow{digitised, above threshold (chapter 11)}{\todo{}}{--}{\todo{}}{\todo{}}
-\ledgerrow{the L1 jet}{\todo{}}{--}{--}{\todo{}}
+{\setlength{\tabcolsep}{4pt}%
+\begin{ledgerboth}{The First Checkpoint}{tab:first_checkpoint:ledger}{From
+the second row on, \pt is a sum of transverse energies: the vector sum of
+the calorimeter cells in the circle $\Delta R<0.4$ where
+$n_{\mathrm{const}}$ counts cells, the scalar sum of towers where it is
+$81$. The \CMSSW rows are its $b$ jet.}
+\ledgerblock{Standalone (seed 1, \file{event_L1T.lhe})}
+\loneJetLedgerRows
 \ledgerblock{\CMSSW (run 1, event 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
-\ledgerrow{the L1 jet}{\todo{}}{--}{--}{\todo{}}
-\end{ledgerboth}
+\loneJetLedgerCmsswRows
+\end{ledgerboth}}
 
 \paragraph{The same event in \CMSSW.}
 \label{sec:first_checkpoint:cmssw_event}
-\todo{The L1 emulation of JitJetSW on our event: the L1 jets, the sums and
-the seeds, read from the log of the analyser.}
+The companion runs the emulators of the release on its event with $995$
+collisions in sixteen crossings. Its calorimeters send $1\,715$
+primitives with $1\,804.0\GeV$, Layer-1 keeps $1\,443.0\GeV$ in $1\,799$
+towers, and Layer-2 finds four jets: the forward $\bar b$ jet with
+$122.5\GeV$ at $\eta=-3.74$ (seed $44.5$, window $170.0$, pile-up $53.5$,
+a factor of $1.05$, true jet $115.9$), the $b$ jet with $93.5\GeV$ for a
+true $117.8$ (window $56.0$, pile-up $13.0$, a factor of $2.17$), and two
+jets of its crowd with $39.0$ and $28.0\GeV$. It also builds nine
+e/$\gamma$ and twelve $\tau$ candidates, which we do not. Its muon
+chambers send five stubs, none in the crossing of the signal, and no
+candidate; our crowd happened to send two muons through four stations
+each. Of its $465$ algorithms $54$ fire, and its event is accepted as
+ours is. \Cref{fig:first_checkpoint:display} shows our event as the
+checkpoint sees it: not a digi is on the page.
 
-\begin{figure}[p]\centering
-\placeholderfig{Standalone display: \file{L1T/journey_L1T.pdf}.}\\[2mm]
-\placeholderfig{\CMSSW display: \file{L1T/CMSSW/l1tAnalyzer_12_L1T.pdf}.}
-% when the files exist:
-% \ledgerdisplays
-%   {L1T/journey_L1T.pdf}{Standalone: ...}{fig:first_checkpoint:journey}
-%   {L1T/CMSSW/l1tAnalyzer_12_L1T.pdf}{\CMSSW: ...}{fig:first_checkpoint:cmssw}
-\caption[The event at Level~1, standalone and \CMSSW]{The event at
-Level~1, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
-\label{fig:first_checkpoint:displays}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{L1T/Standalone/pages/l1t_mixed_12_L1T_etaphi.png}
+\caption[Our event as the first checkpoint sees it]{Our event in the
+$(\eta,\phi)$ plane as the first checkpoint sees it
+(\file{plot_display_L1T.py}): the $2\,690$ towers of Layer-1 coloured by
+their transverse energy, the ten Level-1 jets as open squares with their
+energy in GeV and, dashed, the $9\times9$ towers of the four largest; the
+true jets of the family as circles; the two muon candidates of the crowd
+as diamonds; the arrow along the missing transverse energy. Compare with
+the displays of \cref{ch:customs_form}: every dot, square and triangle of
+those pages is still on the detector.}
+\label{fig:first_checkpoint:display}
 \end{figure}
 
-\subsection{What this stop is, and what it is not}
+\paragraph{What this stop is, and what it is not.}
 \label{sec:first_checkpoint:caveats}
-\begin{itemize}
-  \item \todo{A checkpoint, not a measurement: the L1 jet is never used
-    in an analysis, only its decision is.}
-  \item \todo{The menu is the 2025 menu at one luminosity.}
-  \item \todo{One event is one sample: the turn-on is the ensemble.}
-\end{itemize}
+It is the logic of the Level-1 trigger, with the tables of the release,
+on one event. The calorimeter path is a port: the
+weights, the Layer-1 factors, the jet finder, the subtraction and the
+calibration are those of the emulator, checked against its loops and its
+numbers. Seven things are ours and are listed in \file{release_L1T.py}.
+Our towers are named from $\phi=-\pi$, not from zero. The missing energy
+uses a cosine and a division where the firmware has a table and a CORDIC.
+The six largest jets of each side are taken without the sorting network of
+the firmware. No e/$\gamma$, $\tau$ or anomaly score is built, so
+$126$ algorithms are not evaluated. The minimum-bias bits are read from
+the HF towers. The muon trigger is a pocket version
+on the ideal chambers of \cref{ch:customs_form}, with one constant for
+the momentum; it shows what a stub and a track are, and its two muons are
+real particles of our crowd, but their momenta are not those a track
+finder would assign, and its chambers are slices in azimuth, so that a
+muon where two real chambers overlap gives one stub with more than six
+layers. And the endcap towers of the ECAL are cut in
+$(\eta,\phi)$ and not by the cabling. Beyond that, the checkpoint is asked once:
+the turn-on curve of \cref{eq:first_checkpoint:turnon} needs thousands of
+jets, and we have one, on the slope. The filling of the ring is a round
+number, $2\,400$ pairs; prescales, dead time and the rules
+that forbid two accepts within three crossings are described, not
+simulated.
 
 \section{Further reading}
 \label{sec:first_checkpoint:further_reading}
-The trigger system of CMS is described in \cite{CMS:2016ngn} and the
-performance of its Level-1 trigger in \cite{CMS:2020cmk}; the Run-3 state
-of the detector and its trigger is in \cite{CMS:2024aqx}. \todo{Literature
-survey: the Run-3 calorimeter trigger, the L1 pileup subtraction, the
-2025 menu.}
+The trigger of CMS is described in~\cite{CMS:2016ngn} and its Level-1
+performance in Run~2 in~\cite{CMS:2020cmk}; the upgrade that introduced
+the time-multiplexed calorimeter trigger of this chapter
+in~\cite{CMS:2013l1t,Zabi:2017cal}; the muon trigger
+in~\cite{CMS:2021yvr}; the Run-3 detector and trigger
+in~\cite{CMS:2024aqx}. The pulses of neighbouring crossings in the ECAL
+are treated in~\cite{CMS:2020uim}, and the HCAL electronics that make the
+primitives are in~\cite{CMS:2012tda}. What the front-end drivers do after
+the yes is \cref{ch:avatar_at_the_cavern}.
 
 \begin{pitfalls}
 \begin{itemize}[nosep]
-  \item \todo{Pitfall 1.}
-  \item \todo{Pitfall 2.}
+  \item \emph{``The LHC collides at $40$~MHz.''} The clock ticks $40.08$
+    million times a second. A third of the ticks are empty places: with
+    $2\,400$ colliding pairs there are $27$ million crossings a second, and
+    with the design filling $31.6$. Rates and prescales are counted in
+    filled crossings.
+  \item \emph{``The trigger needs $4\us$ per event, so the others wait.''}
+    Nobody waits. $160$ crossings are inside the trigger at once, each at
+    its own step; one steps off with its answer at every tick. It is not
+    first come, first served: every crossing is served.
+  \item \emph{``The strip memory has $192$ cells, so the answer may take
+    $192$ ticks.''} It may take $160$. The other $32$ cells hold crossings
+    that got a yes until they are read.
+  \item \emph{``The trigger looks at the event.''} It looks at a summary
+    made before the event was read: eight bits per tower. The frames of
+    \cref{ch:customs_form} are still on the detector when it answers.
+  \item \emph{``The trigger costs the jet energy.''} It costs the jet
+    nothing: the $86.0\GeV$ are a property of the copy. The frames of the
+    circle hold $138.3\GeV$ before and after. Energy is lost one stop
+    later, by other boards (\cref{ch:avatar_at_the_cavern}).
+  \item \emph{``A Level-1 jet of $86\GeV$ is a jet of $86\GeV$.''} It is
+    $34\GeV$ of towers times $2.5$. The table is right on average; one jet
+    is not an average.
+  \item \emph{``Pile-up subtraction removes the pile-up.''} It removes an
+    eighth of nine rings, the jet's own energy included. For our jet the
+    crowd added $5.5\GeV$ to the window and the subtraction took $9.5$
+    more.
+  \item \emph{``Out-of-time pile-up adds energy.''} For the ECAL
+    primitive the twelve early crossings weigh $-2.00$ of one. With all
+    sixteen crossings the barrel sends \emph{fewer} primitives than with
+    its own crossing alone: $593$ instead of $735$.
+  \item \emph{``A tower that sends a primitive has energy in it.''} Of
+    the $525$ ECAL primitives of the family alone, $455$ come from towers
+    that received less than $0.25\GeV$.
+  \item \emph{``The threshold is $90\GeV$, so jets above $90\GeV$ pass.''}
+    Our true jet has $99.8\GeV$ and does not. Where the curve is flat is a
+    measurement, and analyses start well above it.
+  \item \emph{``The event fired the trigger.''} It fired $48$ algorithms.
+    Which one, and with which prescale, decides what an analysis may do
+    with it; twelve of ours needed a muon, and both muons came from the
+    crowd, with true transverse momenta of $1.7$ and $1.1\GeV$.
+  \item \emph{``The Level-1 jet is the first measurement of the jet.''}
+    It is the last use of a summary. No later stop starts from it; the
+    second checkpoint builds its jets again, from what is written.
 \end{itemize}
 \end{pitfalls}
 
 \begin{exercises}
-\item \todo{Exercise 1.}
-\item \todo{Exercise 2.}
+\item A fill has $2\,352$ colliding pairs. How many crossings with
+  collisions does CMS see per second, and which fraction of them can a
+  readout of $110$~kHz keep? Repeat for $2\,808$ and for a ring with every
+  place filled. Why can the last one not exist?
+\item With \cref{eq:first_checkpoint:queue} and a Poisson distribution,
+  what is the probability that two of the $160$ crossings inside the
+  trigger get a yes? How does it change at $750$~kHz and a latency of
+  $12.5\us$, the numbers of the Phase-2 trigger?
+\item From the listing of \file{event_DIGI.lhe}, take the ten samples of
+  three crystals of our jet and apply the weights of
+  \cref{eq:first_checkpoint:tp_ecal} by hand. Then shift the samples by
+  one and by two places: where is the amplitude largest, and what does a
+  peak finder conclude?
+\item Show that weights that sum to zero remove a pedestal. With the
+  answers of \cref{fig:first_checkpoint:filter}, what does a crowd of
+  equal crossings add for the windows $-1\ldots+1$, $-3\ldots+3$ and
+  $-12\ldots+3$?
+\item Run \code{standalone\_L1T.py --no-prime -v}. By how much do the
+  primitives of HB and HE grow, and what happens to our jet and to
+  \code{L1\_SingleJet90}? Explain the direction with
+  \cref{eq:first_checkpoint:tp_hcal}.
+\item The $81$ towers of our jet are printed by \code{-vv} and are in
+  \file{event_L1T.lhe}. Add them. Which towers would a circle of radius
+  $0.4$ around the seed leave out, and how much do they hold?
+\item Run \code{standalone\_L1T.py --no-pus -v} and \code{--no-calib -v}.
+  Which jets appear or vanish, what is $H_T$, and how many algorithms
+  fire? Why is the table useless without the subtraction it was made for?
+\item With \cref{eq:first_checkpoint:calib} and the entry
+  $(m,a)=(1023,37)$, which Level-1 energies can a jet of ring $16$ have
+  between $80$ and $95\GeV$? What is the smallest step, and what does it
+  mean for a threshold at $90\GeV$?
+\item Run \code{standalone\_L1T.py --seed-gev 8 -v}. Which jets are lost?
+  Is ours changed? What would a lower seed do to the rate?
+\item Take $r=0.86$ and $\sigma=12\GeV$ in
+  \cref{eq:first_checkpoint:turnon}. At which true \pt is
+  \code{L1\_SingleJet90} $50\,\%$ and $99\,\%$ efficient? Where would an
+  analysis start?
+\item An algorithm fires at $2$~kHz and may use $20$~Hz of the budget.
+  Which prescale does it get? If it is ORed with an unprescaled algorithm
+  that shares half of its events, what is the rate of the pair?
+\item The answer comes after $160$ crossings, the largest latency the
+  strip chip allows. If the cables of one part of the tracker were a metre longer
+  ($5\ns$), what would have to change? What does an event look like if the
+  latency of one subdetector is set one crossing too short?
+\item The two muons of our crowd turn by $0.060$ and $0.120$~rad between
+  the first two endcap stations and have true transverse momenta of $1.7$
+  and $1.1\GeV$. Which constant $k$ of \cref{eq:first_checkpoint:muon_pt}
+  would each need? Why can one constant not serve the whole endcap?
+\item Make the list of everything that is different in the files of our
+  event before and after \file{standalone_L1T.py}. Which of the two
+  events, ours or one with a Level-1 jet of $200\GeV$ at the same place,
+  has more energy in its frames?
+\item For the HL-LHC: $200$ collisions per crossing instead of $60$, the
+  same trigger. By what factor does the pile-up estimate of our jet grow,
+  and its fluctuation? What happens to the factor of $2.5$?
 \end{exercises}
 
 \subsection*{Open problems in the context of Phase-2 LHC}
 \label{sec:first_checkpoint:open_problems}
-\todo{Literature survey: the Phase-2 Level-1 trigger~\cite{CMS:2020jkc},
-tracks and particle flow at Level~1, $12.5\us$ of latency and $750$~kHz.}
 \begin{enumerate}
-  \item \todo{Open problem 1.}
-  \item \todo{Open problem 2.}
+  \item \textbf{A different machine.} The Phase-2 Level-1
+    trigger~\cite{CMS:2020jkc} gets tracks above $2\GeV$ from the outer
+    tracker~\cite{CMS:2017lum}, single crystals from the
+    barrel~\cite{CMS:2017barrel}, three-dimensional clusters from the
+    endcap calorimeter~\cite{CMS:2017jpq}, $12.5\us$ instead of $4$ and
+    $750$~kHz instead of $110$. Its jets are no longer squares of towers
+    but particle-flow candidates cleaned of pile-up per
+    particle~\cite{Kreis:2018l1pf}. None of the six steps of this
+    chapter survives unchanged.
+  \item \textbf{The old trigger inside the new one.} In the release of
+    this book the Phase-2 emulation still runs the Run-3 primitives,
+    Layer-1, Layer-2 and global trigger of this chapter on the Phase-2
+    detector, and several Phase-2 modules read the Run-3 HCAL primitives
+    as their input. Which Run-3 pieces are a placeholder and which a
+    decision is not written where a newcomer would find it.
+  \item \textbf{Calibrations fitted once.} The pile-up subtraction of the
+    Phase-2 calorimeter towers and the corrections of its jets were
+    derived years before the detector description they now run on; the
+    cuts of the particle-flow jets are marked as to be tuned. How a table
+    like \cref{eq:first_checkpoint:calib} is kept in step with a detector
+    that is still being designed is an open workflow.
+  \item \textbf{The window of the crowd.} A filter whose weights sum to
+    zero counts a steady crowd as $0.06$ of a crossing with the window
+    $-12\ldots+3$ and as $1.76$ with the $-3\ldots+3$ that the release
+    mixes for Phase-2. Trigger rates at $200$ collisions simulated with
+    the short window are rates of a different filter.
+  \item \textbf{A menu for $200$ collisions.} The Phase-2 menu of the
+    release calls itself a first prototype. Thresholds that keep the
+    physics of Run~3 at seven times the luminosity rest on track matching
+    and on vertexing at Level-1, whose efficiency for the soft, displaced
+    and forward objects of this chapter is under study.
+  \item \textbf{Deciding without thresholds.} In Run~3 two anomaly
+    detectors, small neural networks in the calorimeter trigger and in the
+    global trigger, already fire algorithms of the menu of this
+    chapter~\cite{CMS:2023cicada,CMS:2023axol1tl}. How to measure the
+    efficiency of a trigger that has no turn-on curve in any one variable
+    is new territory.
+  \item \textbf{No checkpoint at all.} Scouting at
+    $40$~MHz~\cite{Badaro:2020scouting} stores the objects of the Level-1
+    trigger for every crossing, without an accept. What physics can be
+    done with jets like those of \cref{tab:first_checkpoint:jets}, at
+    their resolution, is being explored.
 \end{enumerate}
-The next stop is the second checkpoint, where the family is looked at more
-closely.
+The family is through, with $48$ stamps and without the one for
+$90\GeV$, and exactly as heavy as it came. The yes is on its way back
+to the detector. The next stop is behind the wall, in the service cavern,
+where $9.6$ million waiting numbers arrive at the boards that must write
+them, and cannot write them all.

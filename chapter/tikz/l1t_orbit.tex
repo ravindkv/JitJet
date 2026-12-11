@@ -1,0 +1,29 @@
+% chapter 12: "40 MHz" is the clock, not the collisions. One turn of the LHC is 3564 places of 25 ns; only the places
+% in which both beams have a bunch give collisions. Numbers: validate_L1T.log [8] (release_L1T.py, the clock).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  nt/.style={font=\scriptsize,align=left},hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% ---- one turn
+\node[hd,anchor=west] at (0,2.55) {one turn of the LHC: $3\,564$ places, $25\ns$ apart, $88.9\us$};
+\draw[black!60,thick] (0,1.6) rectangle (16.4,2.2);
+% trains (schematic): blocks of filled places separated by the gaps the injection kickers need
+\foreach \a/\b in {0.15/1.05,1.25/2.15,2.35/3.25,3.75/4.65,4.85/5.75,5.95/6.85,7.35/8.25,8.45/9.35,9.55/10.45,10.95/11.85,12.05/12.95,13.15/14.05,14.45/15.35}
+  { \fill[blue!55] (\a,1.6) rectangle (\b,2.2); }
+\fill[pattern=north east lines,pattern color=red!70!black] (15.85,1.6) rectangle (16.4,2.2);
+\draw[black!60,thick] (0,1.6) rectangle (16.4,2.2);
+\node[nt,text=blue!60!black,anchor=north west] at (0,1.52) {trains of filled places: about $2\,400$ in a fill of 2025};
+\node[nt,anchor=north,text=black!70] at (8.9,1.52) {gaps: the injection kickers};
+\draw[black!60,line width=0.3pt] (7.1,1.6) -- (7.9,1.3);
+\node[nt,text=red!70!black,anchor=north east] at (16.4,1.52) {no beam for $3\us$: the dump};
+% ---- the zoom
+\draw[black!50,line width=0.3pt] (3.25,1.6) -- (2.0,0.55); \draw[black!50,line width=0.3pt] (3.75,1.6) -- (10.4,0.55);
+\foreach \i in {0,...,11} { \draw[black!60] (2.0+0.7*\i,-0.05) rectangle (2.7+0.7*\i,0.55); }
+\foreach \i in {0,...,6} { \fill[blue!55] (2.05+0.7*\i,0.0) rectangle (2.65+0.7*\i,0.5); \node[font=\tiny,text=white] at (2.35+0.7*\i,0.25) {pp}; }
+\foreach \i in {0,...,12} { \draw[black!70] (2.0+0.7*\i,-0.05) -- (2.0+0.7*\i,-0.2); }
+\draw[<->,black!70] (2.0,-0.32) -- (2.7,-0.32); \node[font=\tiny,anchor=north] at (2.35,-0.32) {$25\ns$};
+\node[nt,anchor=west,text=black!70] at (10.6,0.25) {empty places: the clock ticks,\\nothing collides};
+% ---- the two rates
+\node[draw,rounded corners=2pt,fill=black!5,align=center,font=\scriptsize,inner sep=3pt] at (8.2,-1.25)
+  {\textbf{the clock}: $3\,564\times11\,245$ turns $=40.08$ million ticks a second\qquad
+   \textbf{the collisions}: $2\,400\times11\,245=27.0$ million crossings a second\\[1pt]
+   even the machine as designed, with $2\,808$ bunches: $31.6$ million};
+\end{tikzpicture}

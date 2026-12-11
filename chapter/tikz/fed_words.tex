@@ -1,0 +1,30 @@
+% chapter 13: the words of the raw event. Top: the block of one FED, a header and a trailer of 64 bits around the
+% payload. Below: a pixel as one word of 32 bits, a strip cluster as bytes, one sample of a crystal as 16 bits; the bits
+% are those of our event (standalone_FED.log, -vv).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  f/.style={draw,minimum height=6.5mm,inner sep=1pt,font=\scriptsize\ttfamily,anchor=west},
+  lb/.style={font=\tiny,text=black!70,anchor=north},
+  hd/.style={font=\scriptsize\bfseries,anchor=west}]
+% ---- the envelope
+\node[hd] at (0,4.55) {the block of one FED};
+\node[f,fill=blue!10,minimum width=4.6cm,font=\scriptsize] (h) at (0,3.9) {header: 64 bits};
+\node[f,fill=green!10,minimum width=7.4cm,font=\scriptsize] (p) at (4.6,3.9) {payload: the words of this subdetector, a multiple of 64 bits};
+\node[f,fill=blue!10,minimum width=4.6cm,font=\scriptsize] (t) at (12.0,3.9) {trailer: 64 bits};
+\node[lb,align=center] at (2.3,3.55) {\texttt{0101}\,$|$\,type 4\,$|$\,event number 24\,$|$\,crossing 12\,$|$\,FED number 12\,$|$\,8};
+\node[lb,align=center] at (14.3,3.55) {\texttt{1010}\,$|$\,4\,$|$\,length in words 24\,$|$\,checksum 16\,$|$\,status 16};
+% ---- a pixel
+\node[hd] at (0,2.55) {a pixel: one word of 32 bits};
+\foreach \x/\w/\b/\l/\c in {0/1.9/000001/{link, 6}/blue!8, 1.9/1.6/00100/{chip, 5}/blue!8, 3.5/1.6/00111/{double column, 5}/orange!12, 5.1/2.4/01011111/{pixel in it, 8}/orange!12, 7.5/2.4/01011101/{pulse height, 8}/green!12}
+{ \node[f,fill=\c,minimum width=\w cm] at (\x,1.95) {\b}; \node[lb] at (\x+0.5*\w,1.6) {\l}; }
+\node[font=\scriptsize,anchor=west,align=left] at (10.3,1.9) {a pixel of the family in layer 1:\\link $1$, chip $4$, column pair $7$, pixel $95$, ADC $93$};
+% ---- a strip cluster
+\node[hd] at (0,0.75) {a strip cluster: two bytes, and one per strip};
+\foreach \x/\b/\l/\c in {0/00001111/{first strip}/blue!8, 1.9/00000011/{width}/blue!8, 3.8/00100000/{ADC}/green!12, 5.7/11010001/{ADC}/green!12, 7.6/01001001/{ADC}/green!12}
+{ \node[f,fill=\c,minimum width=1.9cm] at (\x,0.15) {\b}; \node[lb] at (\x+0.95,-0.2) {\l}; }
+\node[font=\scriptsize,anchor=west,align=left] at (10.3,0.1) {a cluster of the family: strip $15$ of its pair of chips,\\$3$ strips, pulse heights $32$, $209$, $73$: five bytes};
+% ---- a crystal sample
+\node[hd] at (0,-1.05) {a crystal: ten samples of 16 bits behind its address};
+\foreach \x/\w/\b/\l/\c in {0/1.0/00/{--}/black!6, 1.0/1.0/01/{gain, 2}/orange!12, 2.0/3.6/000100001111/{pulse height, 12}/green!12}
+{ \node[f,fill=\c,minimum width=\w cm] at (\x,-1.65) {\b}; \node[lb] at (\x+0.5*\w,-2.0) {\l}; }
+\node[font=\scriptsize,anchor=west,align=left] at (6.0,-1.7) {the fifth sample of the hottest crystal of our jet ($4.75\GeV$): gain $\times12$, $271$ counts.\\With its address and one empty field: $12\times16$ bits $=24$ bytes per crystal};
+\end{tikzpicture}

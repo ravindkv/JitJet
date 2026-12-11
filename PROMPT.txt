@@ -1,17 +1,69 @@
 
 --------------------------------------------
-2026-12-04| P46_RefactorCh12L1TAddedCh13FED
+2026-12-11| P49_AddedCh12L1TCh13FED
 --------------------------------------------
 
-I am thinking of keeping a separate chapter for FED so that the L1T is pure decision 
+The two chapters (L1T and FED) and films look good:
++ Create the corresponding entry in the smpost/SMPost.md
++ and thumbnail in smpost/thumbnail
+
+
+--------------------------------------------
+2026-12-09| P48_GeneralCommentsOnCh13FED
+--------------------------------------------
+A few comment on the example/FED/ and chapter/chapter_13_FED.tex:
+
+(1) Move the section "RAW2DIGI: the way back" to the next chapter chapter/chapter_14_HLT.tex
+as that is how it is done in CMS. For now, just write that part in the HLT chapter. We will
+write full chapter later on.
+
+(2) Generate the film. In the film, we can again show quickly the location of FED similar
+to what we have in scene-2 from example/DIGI/Standalone/animate_standalone_DIGI.py. We can
+say that we got "yes" from L1T and now the avatars go to the FED and non-suppressed avatars
+will leave the cavern. Feel free to rephrase.
+
+
+--------------------------------------------
+2026-12-08| P47_GeneralCommentsOnCh12L1T
+--------------------------------------------
+General comments on example/L1T/ and chapter/chapter_12_L1T.tex
+
+(1) In the .tex, in the begining of the chapter just emphasis why 40 MHz rate recived at
+L1T is not correct due to empty bunches. If you ask people, most of them say 40 MHz which
+is not true
+
+(2) The second point is on the 4 micro second latency. When we have collisions comming at
+every 25 ns why we can not have L1T at the same time and decide the event whether to keep
+or drop at the same time. Now if we wait for 4 micro seconds, then show how many events
+would be in the que by that time and which of those many events the L1T will mark yes. Is
+it one first come first serve basis. These are common confusions a reader have so maybe
+we can have some sketch in the .tex and also in the begining of the film.
+
+(3) We can have a separate subsections for ECAL, HCAL, Muon Dectors (in the current text,
+the muon part is explained very briefly which we can expand a bit)
+
+(4) The ECAL strips and HCAL towers can have 3D visualisation inside the CMS detector (we
+can pull 3D CMS from the SIM chapter or something similar)
+
+(5) We can update the film based on the above comments. Also we can drop the Scene-7 which
+is on the FED (which we cover in the next chapter). We can also generate the new film.
+
+(6) Double check different numbers in this chapter and fix if any bug/pitfalls found
+
+
+
+--------------------------------------------
+2026-12-07| P46_RefactoredCh12L1TAddedCh13FED
+--------------------------------------------
+
+Let us keep a separate chapter for FED so that the L1T is pure decision 
 making chapter (as we know) and FED would assemble the digi with zero suppression. In 
 the FED, we can also cover the DIGI2RAW part that is passed/used at HLT:
-Ch11 DIGI: hits to digi making (as it stands now) -> minimal loss in energy from the event
 Ch12 L1T: decision making -> no loss in energy
-Ch13 FED: assembler -> loss in energy
-Ch14 HLT: decision making -> no loss in energy
+Ch13 FED: assembler -> loss in energy (chapter name: "The Non-Zero-Suppressed Avatar at 
+the Cavern: The FED". I have the corresponding files from CMSSW in example/FED/CMSSW.
 
-what do you say?
+Films can also split between the two chapters but just have stills for now
 
 --------------------------------------------
 2026-12-04| P45_RefactoredCh11DIGI

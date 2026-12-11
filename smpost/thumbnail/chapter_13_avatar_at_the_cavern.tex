@@ -1,0 +1,66 @@
+%% smpost/thumbnail/chapter_13_avatar_at_the_cavern.tex : thumbnail of video 13/30,
+%% "Chapter-13 | Non-Suppressed Packed Avatars Leave the Cavern: The FED". Motif:
+%% one front-end driver at work. From the left the avatar arrives as it was made,
+%% not zero suppressed: every channel, nearly all of them noise (grey), a few
+%% above the rule of the board (gold). The board (one of 652) drops the grey ones
+%% and packs the rest into a sealed block: a header of 64 bits, the words, and a
+%% trailer with the length and the checksum. Numbers: standalone_FED.log
+%% (9.6 M channels, 649 K digis, 2.0 MB; the circle of our jet 93.5 -> 83.3 GeV).
+%% Compile: make thumbnails-youtube   (or: pdflatex chapter_13_avatar_at_the_cavern)
+\documentclass[tikz,border=0pt]{standalone}
+\input{thumbnail_common}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\thumbbackground
+\thumbtext{13}{Chapter 13}{13 / 30}{Packed Avatars\\Leave the Cavern}{Zero suppression and DIGI2RAW: what is written, and what is gone}
+
+%% ---- what arrives: every channel -------------------------------------------
+\begin{scope}[shift={(0.15,0.1)}]
+\pgfmathsetseed{13}
+\foreach \i in {0,...,7}{
+  \foreach \j in {0,...,12}{
+    \pgfmathsetmacro{\x}{11.25+0.25*\i}
+    \pgfmathsetmacro{\y}{3.75+0.25*\j}
+    \pgfmathparse{rnd<0.09 ? 1 : 0}
+    \ifnum\pgfmathresult=1
+      \node[circle, fill=gold, draw=navy, line width=0.3pt, inner sep=0pt, minimum size=5.4pt] at (\x,\y) {};
+    \else
+      \node[circle, fill=pu, opacity=0.8, inner sep=0pt, minimum size=3.6pt] at (\x,\y) {};
+    \fi}}
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=north, align=center, inner sep=1pt] at (12.12,3.5) {every channel,\\as it was made};
+\draw[arrowg] (13.2,5.25) -- (13.75,5.25);
+
+%% ---- the board ---------------------------------------------------------------
+\fill[ecalcol!55!navy, draw=ecalcol, line width=1.2pt, rounded corners=3pt] (13.9,3.6) rectangle (15.2,6.9);
+\foreach \y in {3.95,4.45,...,6.6}
+  \draw[gold, line width=1.6pt, line cap=butt] (13.9,\y) -- (13.72,\y);
+\foreach \x/\y in {14.25/6.3, 14.85/6.3, 14.25/4.2, 14.85/4.2}
+  \fill[navy, draw=trackcol, line width=0.4pt] (\x-0.17,\y-0.17) rectangle (\x+0.17,\y+0.17);
+\node[white, font=\sffamily\bfseries\large, inner sep=0pt] at (14.55,5.45) {FED};
+\node[gold, font=\sffamily\bfseries\footnotesize, inner sep=0pt] at (14.55,4.95) {$\times$ 652};
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=north, align=center, inner sep=1pt] at (14.55,3.5) {keeps what is\\above its rule};
+\draw[arrowg] (15.35,5.25) -- (15.9,5.25);
+
+%% ---- what leaves: a sealed block --------------------------------------------
+\fill[gold, draw=navy, line width=0.6pt] (16.05,6.25) rectangle (18.1,6.7);
+\node[navy, font=\sffamily\bfseries\scriptsize] at (17.075,6.475) {header: 64 bits};
+\foreach \k in {0,...,4}
+  \foreach \i in {0,...,6}{
+    \pgfmathparse{(\k==4 && \i>3) ? 0 : 1}
+    \ifnum\pgfmathresult=1
+      \fill[navy, draw=gold, line width=0.7pt] ({16.05+0.293*\i},{5.83-0.36*\k}) rectangle ++(0.293,0.36);
+      \node[circle, fill=gold, inner sep=0pt, minimum size=4.2pt] at ({16.05+0.293*\i+0.146},{5.83-0.36*\k+0.18}) {};
+    \fi}
+\fill[bred, draw=navy, line width=0.6pt] (16.05,3.85) rectangle (18.1,4.3);
+\node[navy, font=\sffamily\bfseries\scriptsize] at (17.075,4.075) {trailer: checksum};
+\draw[gold, line width=1.2pt] (16.05,3.85) rectangle (18.1,6.7);
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=north, align=center, inner sep=1pt] at (17.075,3.5) {packed and sealed:\\up the shaft};
+\end{scope}
+
+%% the numbers to take away
+\node[yellow, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (18.3,9.05)
+  {9.6 million numbers in, 649 thousand digis out};
+\node[pu!40!white, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (18.3,8.45)
+  {our jet: 93.5 $\to$ 83.3 GeV \,$\cdot$\, raw event: 2.0 MB};
+\end{tikzpicture}
+\end{document}

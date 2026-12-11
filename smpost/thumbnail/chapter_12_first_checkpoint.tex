@@ -1,0 +1,52 @@
+%% smpost/thumbnail/chapter_12_first_checkpoint.tex : thumbnail of video 12/30,
+%% "Chapter-12 | The First Checkpoint: Level-1 Trigger". Motif: the ladder of the
+%% single-jet algorithms of the Level-1 menu (35, 60, 90, 120 GeV) and our jet on
+%% it. The nine by nine trigger towers around the seed (14 GeV) give, after the
+%% pileup subtraction and the calibration, 86 GeV: the jet passes the rung at 60
+%% and misses the one at 90 by 4 GeV (standalone_L1T.log). The dashed ring is the
+%% same family alone in the detector, 92.5 GeV, which would have passed it.
+%% Compile: make thumbnails-youtube   (or: pdflatex chapter_12_first_checkpoint)
+\documentclass[tikz,border=0pt]{standalone}
+\input{thumbnail_common}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\thumbbackground
+\thumbtext{12}{Chapter 12}{12 / 30}{The First\\Checkpoint}{Level-1 trigger: 27 million crossings a second, 110 thousand may leave}
+
+%% ---- the ladder: y = 1.7 + 0.065 (E - 25) --------------------------------
+\def\yof#1{1.7+0.065*(#1-25)}
+\foreach \x in {15.1,16.5}
+  \draw[steel, line width=3.2pt, line cap=round] (\x,1.75) -- (\x,7.95);
+\foreach \e/\c/\m in {35/fsr/\checkmark, 60/fsr/\checkmark, 90/bred/$\times$, 120/bred/$\times$}{
+  \draw[\c, line width=3.6pt, line cap=round] (15.1,{\yof{\e}}) -- (16.5,{\yof{\e}});
+  \node[\c, font=\sffamily\bfseries\normalsize, anchor=west, inner sep=2pt] at (16.68,{\yof{\e}}) {\e\ \m};}
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=south, align=center, inner sep=1pt] at (16.4,8.08) {is there a jet above \dots\ GeV?};
+%% the family alone: 92.5 GeV, above the rung
+\node[circle, draw=trackcol, line width=1.1pt, dash pattern=on 2pt off 1.5pt, inner sep=0pt, minimum size=10pt] (alone) at (15.8,{\yof{92.5}+0.14}) {};
+\node[trackcol, font=\sffamily\scriptsize\itshape, anchor=east, inner sep=2pt] (alonel) at (14.75,6.75) {without the crowd: 92.5};
+\draw[trackcol, line width=0.5pt, opacity=0.8] (alonel.east) -- (alone);
+%% our jet: 86 GeV, just under the rung
+\node[circle, fill=gold, draw=white, line width=1.3pt, inner sep=0pt, minimum size=12pt] (jet) at (15.8,{\yof{86}-0.12}) {};
+\node[gold, font=\sffamily\bfseries\normalsize, anchor=east, inner sep=2pt] (jetl) at (14.75,5.45) {our jet: 86 GeV};
+\draw[gold, line width=0.9pt] (jetl.east) -- (jet);
+
+%% ---- the nine by nine towers of the jet -----------------------------------
+\begin{scope}[shift={(12.45,3.3)}]
+\pgfmathsetseed{12}
+\foreach \i in {-4,...,4}{
+  \foreach \j in {-4,...,4}{
+    \pgfmathsetmacro{\w}{min(100, 100*exp(-(\i*\i+\j*\j)/5.5)*(0.55+0.9*rnd) + 9*rnd)}
+    \fill[gold!\w!navy] ({0.29*\i-0.135},{0.29*\j-0.135}) rectangle ++(0.27,0.27);}}
+\draw[white, line width=1.2pt] (-0.145,-0.145) rectangle (0.145,0.145);
+\draw[gold, line width=1.1pt] (-1.36,-1.36) rectangle (1.36,1.36);
+\node[pu!40!white, font=\sffamily\scriptsize\itshape, anchor=north, align=center, inner sep=1pt] at (0,-1.46) {9 $\times$ 9 towers, seed 14 GeV};
+\draw[arrowg] (0,1.42) -- (0,1.88);
+\end{scope}
+
+%% the numbers to take away
+\node[yellow, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (18.3,9.05)
+  {true jet 99.8 GeV, Level-1 reads 86};
+\node[pu!40!white, motiflabel, anchor=north east, fill=navy, fill opacity=0.85, text opacity=1, rounded corners=2pt, align=right] at (14.6,8.45)
+  {accepted: 48 of 465 say yes};
+\end{tikzpicture}
+\end{document}

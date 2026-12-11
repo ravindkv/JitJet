@@ -1,0 +1,36 @@
+% chapter 12 (moved from chapter 11): the trigger primitive, the message of a calorimeter tower to the Level-1 trigger. ECAL: the five weights on
+% every strip of five crystals, a peak finder, five strips added. HCAL: the depths added, the slice before subtracted.
+% Both end in 8 bits of 0.5 GeV per tower and bunch crossing. Numbers: standalone_L1T.log [1] (family with crowd).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=15mm},
+  hd/.style={font=\scriptsize\bfseries,text=black!70},
+  bt/.style={font=\scriptsize\ttfamily}]
+% ---------------- ECAL row
+\node[hd,anchor=west] at (-0.2,4.55) {ECAL: a tower of $5\times5$ crystals};
+\begin{scope}[shift={(0,2.35)}]
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} \draw[black!40,line width=0.2pt,fill=orange!12] (0.36*\i,0.36*\j) rectangle ++(0.36,0.36);
+\fill[orange!55,opacity=0.6] (0,0.72) rectangle ++(1.8,0.36); \draw[thick,orange!85!black] (0,0.72) rectangle ++(1.8,0.36);
+\draw[black!70] (0,0) rectangle (1.8,1.8);
+\node[font=\scriptsize,anchor=west,text=orange!85!black] at (-0.1,-0.25) {a strip: 5 crystals};
+\end{scope}
+\node[b,text width=2.7cm] (lin) at (3.85,3.25) {every sample of a crystal $\to$ $E_T$ (table); 5 crystals added};
+\node[b,text width=3.5cm] (fil) at (7.5,3.25) {five weights on five samples\\$\tfrac{1}{64}(-36,-35,16,31,24)$\\negative $\to0$};
+\node[b,text width=2.3cm] (pk) at (10.95,3.25) {kept only if larger than in the crossings before and after};
+\node[b,text width=1.6cm] (sum) at (13.45,3.25) {the 5 strips of the tower added};
+\draw[->,thick] (1.95,3.25) -- (lin); \draw[->,thick] (lin) -- (fil); \draw[->,thick] (fil) -- (pk); \draw[->,thick] (pk) -- (sum);
+% ---------------- HCAL row
+\node[hd,anchor=west] at (-0.2,1.55) {HCAL: a tower of up to 7 depths};
+\begin{scope}[shift={(0,-0.5)}]
+\foreach \i/\c in {0/red!18,1/red!28,2/red!38,3/red!48} { \fill[\c] (0.45*\i,0) -- (0.45*\i+0.45,0) -- (0.45*\i+0.45,1.25+0.12*\i) -- (0.45*\i,1.13+0.12*\i) -- cycle; \draw[black!60] (0.45*\i,0) -- (0.45*\i+0.45,0) -- (0.45*\i+0.45,1.25+0.12*\i) -- (0.45*\i,1.13+0.12*\i) -- cycle; }
+\node[font=\scriptsize,anchor=west,text=red!70!black] at (-0.1,-0.25) {depths 1, 2, 3, 4};
+\end{scope}
+\node[b,text width=2.7cm] (hlin) at (3.85,0.25) {every code $\to$ $E_T$ in steps of $1/16\GeV$ (table); depths added};
+\node[b,text width=6.2cm] (hfil) at (9.1,0.25) {slice of our crossing $-\,\tfrac{120}{256}\,\times$ the slice before\\negative $\to0$: the tail of the crossing before is taken off};
+\draw[->,thick] (1.95,0.25) -- (hlin); \draw[->,thick] (hlin) -- (hfil);
+% ---------------- the word and where it goes
+\node[b,fill=green!12,text width=3.0cm,minimum height=27mm] (tp) at (17.0,3.05) {\textbf{trigger primitive}\\one per tower and crossing\\[2pt]8 bits of $0.5\GeV$:\\{\ttfamily 00010101} $=21\to10.5\GeV$\\at most $127.5\GeV$};
+\draw[->,thick] (sum.east) -- (sum.east -| tp.west);
+\draw[->,thick] (hfil.east) -- ++(1.9,0) |- ([yshift=-9mm]tp.west);
+\node[b,fill=blue!10,text width=3.0cm,minimum height=15mm] (l1) at (17.0,0.25) {\textbf{Level-1 trigger}\\(Layer-1, then Layer-2)\\every $25\ns$: yes or no};
+\draw[->,very thick,blue!70!black] (tp) -- (l1);
+\end{tikzpicture}

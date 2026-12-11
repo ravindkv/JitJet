@@ -1,9 +1,9 @@
 
 Physics details:
 
-https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_13_HLT.tex
+https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_14_HLT.tex
 
 
 Technical companion:
 
-https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_13_HLT.md
+https://github.com/ravindkv/JitJetSW/blob/main/Journey/doc/chapter/chapter_14_HLT.md

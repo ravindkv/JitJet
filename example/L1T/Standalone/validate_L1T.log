@@ -1,0 +1,34 @@
+validate_L1T: the Level-1 trigger of CMSSW_15_0_5 without an event
+
+[1] ECAL filters, response to a unit pulse of bunch crossing bx relative to bx 0
+  EB trigger primitive: early -1.997, late +1.056; a crowd equal in all sixteen crossings counts as 0.060 of one; with bx -1..+1 only 2.25, with bx -3..+3 1.76
+  EE trigger primitive: early -2.133, late +1.222; a crowd equal in all sixteen crossings counts as 0.088 of one; with bx -1..+1 only 2.30, with bx -3..+3 1.92
+  CMSSW companion, payload EcalSimPulseShapePhaseI: early -1.997, late 1.056, steady 0.059
+
+[2] HB/HE primitive = slice of our crossing - 120/256 of the slice before, over the 0.642 of a pulse one slice holds:
+    a pulse of bx -4: +0.002, -3: -0.010, -2: -0.093, -1: -0.080, +0: +1.000, +1: +0.000   (without the subtraction: -4: 0.017, -3: 0.032, -2: 0.090, -1: 0.389, +0: 1.000, +1: 0.000)
+    a crowd equal in every crossing counts as 0.82 of one crossing (without the subtraction 1.53)
+
+[3] an empty barrel tower (5 strips of 5 crystals, light 0.65 given back): it sends a primitive of at least one count in 16.5 % of the crossings (27 % at eta = 0, 4 % at 1.44), on average 0.59 GeV, the largest of 204,000 3.0 GeV:
+    404 of the 2448 barrel towers
+
+[4] Layer-1: an ECAL primitive survives from 0.5 GeV on in rings 1-25, from 3.0, 6.0, 9.0 GeV in rings 26, 27, 28;
+    an HCAL primitive from 1.0 GeV in rings 1-15 and from 0.5 GeV beyond; factors between 1.00 and 1.26 (ECAL), 1.00 and 1.00 (HCAL), 1.00 and 1.00 (HF)
+
+[5] the jet finder, loops of the emulator transcribed line by line, on the 2690 towers of our event: 10 jets, identical to the 10 of standalone_L1T.py (seed, 81 towers, pile-up, energy); largest 86.0 GeV
+
+[6] the bbar jet of the companion: 116.5 GeV after the subtraction in ring 33 -> x 540/512 +0 counts = 122.5 GeV (CMSSW 122.5)
+[6] the b jet of the companion: 43.0 GeV after the subtraction in ring 18 -> x 1023/512 +16 counts = 93.5 GeV (CMSSW 93.5); rings 107.5 GeV x 9/72 = 13.0 GeV (CMSSW 13.0)
+
+[7] L1Menu_Collisions2025_v1_0_0: 465 algorithms; by the first kind of object: muon 180, e/gamma 94, tau 18, jets and sums 121, anomaly 15, no object 37
+    single-jet thresholds [GeV]: 8 10 12 16 20 24 35 43 46 60 90 120 140 160 180 200
+
+[8] the clock: 3564 places x 11,245.5 turns per second = 40.08 million ticks per second (the '40 MHz'); 2400 places filled (33 % empty) -> 27.0 million crossings with collisions per second (the design filling of 2808: 31.6 million)
+    the readout follows 110 kHz: one filled crossing in 245 (one tick in 364); written without a trigger: 54 terabytes per second
+    the answer after 160 crossings = 4 microseconds; the strip memory holds 192 cells: 160 for the wait and 32 for crossings that got a yes and are not read yet
+    on their way through the trigger at any moment: 160 crossings, 108 of them with collisions; of these 0.44 will get a yes on average (none: 64 %, one: 28 %, two or more: 7 %)
+    why not at once: a drift tube needs up to 15 crossings to collect its charge; 100 m of fibre are 20 crossings
+
+[9] the muon candidates of our event in the hits of chapter 10 (simhits_intime.npz):
+    eta -1.65: mu+, 42 hits; at the first station p = 4.3 GeV, pT = 1.7 GeV; at the last p = 2.1; our track finder: turn 0.060 rad -> 3.0 GeV
+    eta +2.24: mu+, 33 hits; at the first station p = 4.8 GeV, pT = 1.1 GeV; at the last p = 1.2; our track finder: turn 0.120 rad -> 1.5 GeV

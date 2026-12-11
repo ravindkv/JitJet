@@ -1,0 +1,33 @@
+% chapter 12: the Level-1 jet. Left: the 9 x 9 towers around a seed and the rule that makes two equal towers give one
+% jet. Right: the pile-up estimate, the nine rings of the jet all around the beam. Numbers: our jet, standalone_L1T.log.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  nt/.style={font=\scriptsize,align=left}]
+% ---- the window
+\begin{scope}[shift={(0,0)}]
+\foreach \i in {0,...,8} \foreach \j in {0,...,8} {
+  \pgfmathtruncatemacro{\up}{(\i>\j) || (\i==\j && \i>4) ? 1 : 0}
+  \ifnum\up=1 \fill[blue!14] (0.42*\i,0.42*\j) rectangle ++(0.42,0.42); \else \fill[orange!16] (0.42*\i,0.42*\j) rectangle ++(0.42,0.42); \fi }
+\fill[red!70] (0.42*4,0.42*4) rectangle ++(0.42,0.42);
+\foreach \i in {0,...,9} { \draw[black!45,line width=0.2pt] (0.42*\i,0) -- (0.42*\i,3.78); \draw[black!45,line width=0.2pt] (0,0.42*\i) -- (3.78,0.42*\i); }
+\draw[thick] (0,0) rectangle (3.78,3.78);
+\draw[->] (0,-0.25) -- (3.78,-0.25) node[midway,below,font=\scriptsize] {$\eta$: nine towers $=0.78$};
+\draw[->] (-0.25,0) -- (-0.25,3.78) node[midway,above,rotate=90,font=\scriptsize] {$\phi$: nine towers $=0.79$};
+\node[nt,anchor=west,text width=4.4cm] at (4.05,3.2) {\textcolor{red!80!black}{\textbf{seed}}: a tower of at least $4\GeV$ \dots};
+\node[nt,anchor=west,text width=4.4cm] at (4.05,2.35) {\dots\ that is \textcolor{orange!80!black}{\textbf{larger or equal}} to the 40 towers on one side \dots};
+\node[nt,anchor=west,text width=4.4cm] at (4.05,1.35) {\dots\ and \textcolor{blue!70!black}{\textbf{strictly larger}} than the 40 on the other: of two equal towers only one is a seed};
+\node[nt,anchor=west,text width=4.4cm] at (4.05,0.35) {jet $=$ the sum of the 81 towers:\\ours $51.5\GeV$, seed $14.0$};
+\end{scope}
+% ---- the rings
+\begin{scope}[shift={(10.2,-0.2)}]
+\fill[black!6] (0,0) rectangle (7.6,4.2);
+\fill[blue!13] (2.3,0) rectangle (3.65,4.2);
+\foreach \i in {0,...,9} \draw[blue!45,line width=0.2pt] (2.3+0.15*\i,0) -- (2.3+0.15*\i,4.2);
+\fill[red!45] (2.3,1.0) rectangle (3.65,1.525); \draw[thick] (2.3,1.0) rectangle (3.65,1.525);
+\draw[thick] (0,0) rectangle (7.6,4.2);
+\draw[->] (0,-0.25) -- (7.6,-0.25) node[midway,below,font=\scriptsize] {$\eta$: 80 rings, $-5.2$ to $5.2$};
+\draw[->] (-0.25,0) -- (-0.25,4.2) node[midway,above,rotate=90,font=\scriptsize] {$\phi$: 72 towers, all around};
+\node[nt,anchor=west,text width=3.7cm] at (3.85,3.3) {\textcolor{blue!70!black}{the nine rings of the jet}, all $72$ towers of each: $140.5\GeV$};
+\node[nt,anchor=west,text width=3.7cm] at (3.85,2.05) {the jet covers $9$ of the $72$:\\$140.5\times\tfrac{9}{72}=17.5\GeV$\\is called pile-up};
+\node[nt,anchor=west,text width=3.7cm] at (3.85,0.75) {\textcolor{red!80!black}{jet}: $51.5-17.5=34.0\GeV$\\then the table: $86.0\GeV$};
+\end{scope}
+\end{tikzpicture}

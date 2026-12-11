@@ -1,0 +1,44 @@
+% chapter 13, the picture to carry: after the yes. Left, on the detector: the memories hand over one crossing. Middle,
+% behind the wall: the front-end drivers, each with its own rule, write a part of it (zero suppression) and pack it into
+% words (DIGI2RAW). Right: the blocks of all FEDs are the raw event, which the second checkpoint unpacks (RAW2DIGI).
+% Numbers: standalone_FED.log (family with crowd).
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=left,inner sep=3pt,font=\scriptsize,minimum height=9mm,text width=4.6cm},
+  m/.style={draw,rounded corners=2pt,fill=orange!12,align=center,inner sep=3pt,font=\scriptsize,minimum height=9mm,text width=2.9cm},
+  hd/.style={font=\scriptsize\bfseries,text=black!70},
+  nt/.style={font=\scriptsize,align=center}]
+\fill[blue!4] (-0.4,-4.3) rectangle (3.6,3.6);
+\fill[black!4] (4.4,-4.3) rectangle (18.4,3.6);
+\fill[pattern=north east lines,pattern color=black!50] (3.6,-4.3) rectangle (4.4,3.6);
+\node[hd,anchor=west] at (-0.3,3.35) {on the detector};
+\node[hd,anchor=west] at (4.6,3.35) {behind the wall: the front-end drivers};
+\node[hd,anchor=east] at (18.3,3.35) {to the surface};
+\foreach \y/\n/\t/\r/\w in {
+   2.5/pix/{pixels\\$95\,764$ digis}/{\textbf{pixel FED}: nothing to cut,\\the chip did it}/{$95\,764$},
+   1.3/str/{strips\\$9\,316\,352$ pulse heights}/{\textbf{strip FED}: $\ge5\sigma$, or\\$\ge2\sigma$ with a neighbour}/{$514\,983$},
+   0.1/ecal/{crystals, preshower\\$78\,576$ frames; strips}/{\textbf{ECAL DCC}: flagged towers;\\else six weights $\ge9.5$ counts}/{$27\,349$},
+  -1.1/hcal/{tiles, HF\\$17\,568$ frames}/{\textbf{HCAL uHTR}: slice of interest\\$\ge$ the level of the channel; HF all}/{$7\,465$},
+  -2.3/mu/{muon chambers\\$8\,512$ digis}/{\textbf{muon FEDs}: a chamber is read if\\its trigger saw a stub; windows}/{$3\,438$}}
+{
+  \node[m] (\n) at (1.6,\y) {\t};
+  \node[b] (f\n) at (7.4,\y) {\r};
+  \draw[->,thick] (\n.east) -- (f\n.west);
+  \node[nt,anchor=west,text=green!40!black] (w\n) at (10.05,\y) {\w};
+}
+\node[b,text width=4.6cm,fill=blue!8] (trg) at (7.4,-3.5) {\textbf{trigger FEDs}: towers, jets,\\muons, the $512$ decision bits};
+\node[nt,anchor=west,text=green!40!black] at (10.05,-3.5) {the record};
+\node[nt,text=blue!70!black] at (1.6,-3.5) {the yes of chapter 12,\\$160$ crossings later};
+\draw[->,very thick,blue!70!black] (3.0,-3.1) -- (3.0,-2.75);
+\node[nt,text=green!40!black,anchor=west] at (10.05,3.0) {written};
+% the packing
+\node[draw,rounded corners=2pt,fill=green!10,align=center,font=\scriptsize,text width=2.5cm,minimum height=62mm] (pack) at (13.2,-0.5)
+  {\textbf{DIGI2RAW}\\[2pt]each FED packs what\\it kept into words:\\[3pt]header, $64$ bits\\the words\\trailer, $64$ bits\\with a checksum\\[4pt]$652$ blocks};
+\foreach \y in {2.5,1.3,0.1,-1.1,-2.3,-3.5} \draw[->,thick] (11.75,\y) -- (pack.west |- 0,\y);
+\node[draw,rounded corners=2pt,fill=black!8,align=center,font=\scriptsize,text width=2.5cm,minimum height=26mm] (raw) at (16.7,1.0)
+  {\textbf{the raw event}\\$2\,076\,056$ bytes\\[2pt]$648\,999$ digis of\\$9\,599\,454$ channels};
+\node[draw,rounded corners=2pt,fill=black!5,align=center,font=\scriptsize,text width=2.5cm,minimum height=18mm] (hlt) at (16.7,-2.4)
+  {\textbf{RAW2DIGI}\\second checkpoint\\(chapter 14)};
+\draw[->,thick] (pack.east |- raw) -- (raw.west);
+\draw[->,thick] (raw) -- (hlt);
+\node[nt,text=red!70!black,anchor=north] at (11.0,-3.95) {the circle of our jet: $93.5\GeV$ in the frames, $83.3\GeV$ written. What is dropped here is gone.};
+\end{tikzpicture}

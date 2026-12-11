@@ -1,0 +1,49 @@
+% chapter 12: the message of the muon detectors. Left: a quarter of CMS in the r-z plane with the four barrel stations
+% (drift tubes), the four endcap stations (cathode strip chambers), and the three track finders by pseudorapidity.
+% Right: a stub (a straight piece of track in the layers of one chamber) and the turn in azimuth between two stations,
+% from which the track finder reads the transverse momentum. Schematic dimensions (those of the drawing of chapter 9).
+\begin{tikzpicture}[x=0.72cm,y=0.72cm,font=\footnotesize,>={Stealth[length=2mm]},
+  nt/.style={font=\scriptsize,align=center},hd/.style={font=\scriptsize\bfseries,text=black!70}]
+% ---------------- the quarter of the detector (1 unit = 1 m)
+\node[hd,anchor=west] at (0,8.35) {a quarter of CMS: who sends stubs, and to whom};
+\begin{scope}
+\clip (0,0) rectangle (11.0,7.7);
+\fill[blue!7] (0,0) -- (11,0) -- (11,2.01) -- cycle;                      % beyond 2.4: no muon trigger
+\fill[green!10] (0,0) -- (11,2.01) -- (11,6.95) -- cycle;                 % EMTF 1.24 - 2.4
+\fill[orange!14] (0,0) -- (11,6.95) -- (11,7.7) -- (7.15,7.7) -- cycle;   % OMTF 0.83 - 1.24
+\fill[red!8] (0,0) -- (7.15,7.7) -- (0,7.7) -- cycle;                     % BMTF < 0.83
+\end{scope}
+\fill[black!12] (0,0) rectangle (5.54,2.95); \node[nt,text=black!60] at (2.7,1.5) {tracker,\\calorimeters};
+\fill[black!25] (0,2.95) rectangle (6.3,3.8); \node[nt,text=black!70] at (3.1,3.37) {solenoid};
+\foreach \a/\b/\n in {3.8/4.2/1,4.8/5.2/2,5.8/6.2/3,6.7/7.05/4} { \fill[red!55!black] (0,\a) rectangle (6.5,\b); \node[font=\tiny,text=white] at (0.55,0.5*\a+0.5*\b) {MB\n}; }
+\foreach \a/\b in {4.2/4.8,5.2/5.8,6.2/6.7} { \fill[black!45] (0,\a) rectangle (6.5,\b); }
+\node[font=\tiny,text=white] at (3.3,4.5) {iron};
+\foreach \a/\b/\n in {6.7/7.0/1,7.7/8.0/2,8.7/9.0/3,9.7/10.0/4} { \fill[green!45!black] (\a,1.0) rectangle (\b,6.9); \node[font=\tiny,text=white,rotate=90] at (0.5*\a+0.5*\b,1.75) {ME\n}; }
+\foreach \a/\b in {7.0/7.7,8.0/8.7,9.0/9.7} { \fill[black!45] (\a,1.0) rectangle (\b,6.9); }
+\draw[black!70,dashed] (0,0) -- (7.15,7.7) node[font=\tiny,above,text=black] {$0.83$};
+\draw[black!70,dashed] (0,0) -- (11,6.95) node[font=\tiny,right,text=black] {$|\eta|=1.24$};
+\draw[black!70,dashed] (0,0) -- (11,2.01) node[font=\tiny,right,text=black] {$2.4$};
+\draw[->,black!70] (0,0) -- (11.4,0) node[font=\tiny,below left] {$z$, the beam [m]}; \draw[->,black!70] (0,0) -- (0,8.0) node[font=\tiny,left] {$r$};
+\fill (0,0) circle (1.5pt);
+\fill[red!8,draw=black!40] (0.2,-1.35) rectangle (0.7,-0.95); \node[nt,anchor=west,text=red!60!black] at (0.75,-1.15) {\textbf{barrel} finder};
+\fill[orange!14,draw=black!40] (4.0,-1.35) rectangle (4.5,-0.95); \node[nt,anchor=west,text=orange!60!black] at (4.55,-1.15) {\textbf{overlap}};
+\fill[green!10,draw=black!40] (7.0,-1.35) rectangle (7.5,-0.95); \node[nt,anchor=west,text=green!40!black] at (7.55,-1.15) {\textbf{endcap} finder};
+% ---------------- stub and turn
+\begin{scope}[shift={(13.6,0)}]
+\node[hd,anchor=west] at (-0.3,8.35) {a stub, and the turn between two stations};
+% two chambers seen along the beam: station 1 below, station 2 above, iron between
+\fill[black!45] (0,3.0) rectangle (9.2,4.6); \node[font=\tiny,text=white] at (8.3,3.8) {iron, $B$};
+\foreach \y in {1.5,1.8,2.1,2.4} { \draw[black!55] (0,\y) -- (9.2,\y); }
+\foreach \y in {5.2,5.5,5.8,6.1} { \draw[black!55] (0,\y) -- (9.2,\y); }
+\node[font=\tiny,anchor=west,text=black!70] at (9.3,1.95) {station 1}; \node[font=\tiny,anchor=west,text=black!70] at (9.3,5.65) {station 2};
+% the muon: straight in the chambers, bent in the iron
+\draw[very thick,blue!70!black] (2.2,0.6) -- (3.1,3.0) .. controls (3.55,3.9) and (4.3,4.3) .. (4.8,4.6) -- (7.2,7.0) node[font=\scriptsize,right] {$\mu$};
+\foreach \x/\y in {2.54/1.5,2.65/1.8,2.76/2.1,2.87/2.4} { \fill[red!75!black] (\x,\y) circle (1.6pt); }
+\foreach \x/\y in {5.4/5.2,5.7/5.5,6.0/5.8,6.3/6.1} { \fill[red!75!black] (\x,\y) circle (1.6pt); }
+\draw[black!60,line width=0.3pt] (2.6,1.95) -- (1.3,2.75);
+\node[nt,anchor=south,align=left] at (1.3,2.72) {\textbf{stub}: hits in line\\in $\ge4$ layers};
+\draw[black!50,densely dotted] (2.7,0.3) -- (2.7,7.2); \draw[black!50,densely dotted] (5.85,0.3) -- (5.85,7.2);
+\draw[<->,thick,red!70!black] (2.7,7.0) -- (5.85,7.0); \node[nt,text=red!70!black,anchor=south] at (4.3,7.0) {$\Delta\phi\propto1/p_T$};
+\node[nt,anchor=north,align=left] at (4.6,0.25) {a stiff muon goes straight: small $\Delta\phi$, large $p_T$};
+\end{scope}
+\end{tikzpicture}

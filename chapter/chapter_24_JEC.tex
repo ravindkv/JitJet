@@ -1,0 +1,216 @@
+% ---------------------------------------------------------------------------
+% Chapter 24: The Tax Office: Jet Energy Corrections
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/JEC/,
+% the technical companion is chapter/chapter_24_JEC.md, and the CMSSW side
+% is chapter 24 of JitJetSW, linked from example/JEC/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/jec_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Tax Office: Jet Energy Corrections}
+\chaptermark{The Tax Office}
+\label{ch:tax_office}
+
+\begin{journeybox}
+In the morning the tax office opens, and the family's purse is settled
+at five desks. At the first, the family pays for the uninvited: the
+average the crowd left in an area $A$ at density $\rho$ is taken out. At
+the second, the purse is compared with the family photograph, and where
+the detector under-weighed, the office pays back a fair price that
+depends on where the family crossed and how rich it was. At the third, a
+small local tax is levied in data alone, because simulation is a map and
+data is the territory. At the fourth the family learns that the ruler
+the office measures with wobbles, more in data than in simulation. And
+at the last desk it is handed the receipt, with the uncertainty of every
+line. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{the factorised jet energy correction: the pileup offset (L1), the
+simulated response in $\pt$ and $\eta$ (L2L3), the residual corrections
+from data (dijet, $Z$+jet, $\gamma$+jet, multijet; the global fit); the
+jet energy resolution, its scale factors and the smearing of simulation;
+the uncertainty sources and their correlations; flavour dependence of
+the response.
+The one number to take away: \todo{our jet from its raw $\pt$ to its corrected $\pt$, level by level, against the $99.8\GeV$ of the photograph}.}
+
+\section{What we will see at this stop}
+\label{sec:tax_office:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+The raw jet of \cref{ch:the_inn} is not at the scale of the
+photograph: the crowd added to it, and the detector's response to
+hadrons took away. The correction is factorised so that each effect is
+measured where it can be measured best. \Cref{ch:second_checkpoint} applied the online version of this chain;
+here is the full one. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:tax_office:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/JEC/Standalone/animate_standalone_JEC_stills.pdf}.}
+\caption[Key frames of the animated stage: jet energy corrections]{Key frames of the animated
+stage, jet energy corrections. \todo{Caption.}}
+\label{fig:tax_office:stills}
+\end{figure}
+
+\paragraph{The picture to carry: five desks.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: the chain raw $\to$ L1 $\to$ L2L3 $\to$ residual $\to$ smeared, with the $\pt$ of our jet under each desk and the uncertainty band at the end. TikZ in
+\file{chapter/tikz/jec_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: five desks (\file{chapter/tikz/jec_picture.tex}).}
+\caption[The Tax Office: the picture to carry]{The Tax Office: five desks. \todo{Caption.}}
+\label{fig:tax_office:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:tax_office:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (correctionlib / the JEC text files evaluated on the same jet) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_24_JEC}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Tax Office: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:tax_office:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+our jet, raw $\pt$ [GeV] & \todo{} & \todo{} & \todo{} \\
+offset factor and $\pt$ after it [GeV] & \todo{} & \todo{} & \todo{} \\
+L2L3 factor and $\pt$ after it [GeV] & \todo{} & \todo{} & \todo{} \\
+residual factor (data only) & \todo{} & \todo{} & \todo{} \\
+JER: $\sigma_{\pt}/\pt$ in simulation, scale factor & \todo{} & \todo{} & \todo{} \\
+total JES uncertainty [\%] & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:tax_office:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{Paying for the uninvited: the pileup offset}
+\label{sec:tax_office:offset}
+\todo{(C2-1) What the police could not remove is removed on average.
+(C2-2) TikZ: the hybrid offset: \rhoPU, area, $\eta$ and $\pt$.
+(C2-3) $C_{\mathrm{L1}}=1-\dfrac{\big[\rho_0(\eta)+\rhoPU\,\beta(\eta)\,(1+\gamma(\eta)\ln\pt)\big]A}{\pt}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the offset against \rhoPU for our jet; random cones in zero-bias events.}
+
+\subsection{The fair price: the simulated response}
+\label{sec:tax_office:mctruth}
+\todo{(C2-1) Compare with the photograph, in bins of $\pt$ and $\eta$, and invert.
+(C2-2) TikZ: the response distribution of one bin with its mean, median and mode.
+(C2-3) $\mathcal{R}(\pt^{\mathrm{ptcl}},\eta)=\langle\pt^{\mathrm{reco}}/\pt^{\mathrm{ptcl}}\rangle$, $C_{\mathrm{L2L3}}(\pt^{\mathrm{reco}})=1/\mathcal{R}$, closure.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the correction against $\pt$ at the $\eta$ of our jet, with our jet marked; the response by flavour.}
+
+\subsection{The local tax: residual corrections from data}
+\label{sec:tax_office:residual}
+\todo{(C2-1) Simulation does not describe the detector to a percent; data are balanced against a reference.
+(C2-2) TikZ: a dijet, a $Z$+jet and a $\gamma$+jet event with the balance arrows.
+(C2-3) $\pt$ balance $\pt^{\mathrm{jet}}/\pt^{\mathrm{ref}}$ and MPF $1+\vec p_T^{\,\mathrm{miss}}\!\cdot\vec p_T^{\,\mathrm{ref}}/|\vec p_T^{\,\mathrm{ref}}|^2$; the global fit.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the data-to-simulation ratio against $\pt$ and $\eta$ for 2025.}
+
+\subsection{The wobbly ruler: jet energy resolution}
+\label{sec:tax_office:resolution}
+\todo{(C2-1) Scale and resolution are two questions; two identical families are reported with different wealth.
+(C2-2) TikZ: the response of one bin as a Gaussian core with tails.
+(C2-3) $\dfrac{\sigma_{\pt}}{\pt}=\sqrt{\dfrac{N|N|}{\pt^2}+\dfrac{S^2}{\pt}+C^2}$; smearing $\pt\to\pt\big[1+(s-1)(\pt-\pt^{\mathrm{ptcl}})/\pt\big]$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the resolution against $\pt$ at 60 collisions, and our jet smeared.}
+
+\subsection{The receipt: uncertainties}
+\label{sec:tax_office:uncertainty}
+\todo{(C2-1) Every line of the bill has an error bar, and the lines are correlated.
+(C2-2) TikZ: the sources stacked against $\pt$.
+(C2-3) $\sigma_{\mathrm{JES}}^2=\sum_s\sigma_s^2(\pt,\eta)$; the reduced sets and their correlation between years.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the uncertainty band on the $\pt$ of our jet, by source.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:tax_office:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/JEC/event_JEC.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Tax Office}{tab:tax_office:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{the jet of the photograph (chapter 7)}{99.83}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our reconstructed jet, raw (chapter 23)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{after the offset correction}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{after the simulated-response correction}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{after smearing (simulation only)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{after smearing (simulation only)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:tax_office:cmssw_event}
+\todo{The correction levels of the 2025 global tag applied to our jet one by one, and the resolution and its scale factor, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{JEC/journey_JEC.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{JEC/CMSSW/*_24_JEC_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {JEC/journey_JEC.pdf}{Standalone: ...}{fig:tax_office:journey}
+%   {JEC/CMSSW/..._24_JEC_etaphi_run1_event1.png}{\CMSSW: ...}{fig:tax_office:cmssw}
+\caption[The event at this stage (jet energy corrections), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:tax_office:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:tax_office:caveats}
+\begin{itemize}
+  \item \todo{A correction is right on average and never for one jet.}
+  \item \todo{The standalone side reads the official text files (\cref{app:jec_files}); deriving them needs millions of events.}
+  \item \todo{The residual is for data; for our simulated jet it is shown, not applied.}
+  \item \todo{The $b$-jet response differs from the average: \cref{ch:family_allowance}.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:tax_office:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2016lmd}, \cite{CMS:2011krm}, \cite{Cacciari:2007fd}, \cite{ATLAS:2014hvo}.
+\todo{Literature survey: the Run 1 and Run 2 JES/JER papers, the Run 3 detector performance notes, the hybrid offset, the global fit, flavour uncertainties; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:tax_office:open_problems}
+\todo{Literature survey: corrections at 200 collisions, in the HGCAL, machine-learned calibration, the $b$-jet scale from $Z\to b\bar b$.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The purse is settled and the receipt is in hand; the registry office is next door.

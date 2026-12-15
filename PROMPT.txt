@@ -1,5 +1,36 @@
 
 --------------------------------------------
+2026-12-15| P50_RenamedOtherChapters
+--------------------------------------------
+Since the HLT is lite version of the offline reconstructions, I think we can first complete
+the offline too and then get back to HLT so that the relevant references are there in the
+offline. In view of this, below I list the next chapters:
+             19_PFCluster/ 25_BTag/
+             20_PFBlock/   26_BReg/
+15_CaloHit/   21_PFCand/    27_MET/
+16_Track/     22_PUMit/     28_MiniAOD/
+17_Vertex/    23_RecoJet/   29_NanoAOD/
+18_Lepton/    24_JEC/       30_TTbar/ (this is next pilgrimage from ttbar family)
+
+For these:
+(1) please create the corresponding dir in example/XYZ/CMSSW/, example/XYZ/Standalone/
+(2) please create the skeleton .tex/.md in chapter/
+(3) please pick the most apt family metaphor for the new chapters (some of them can be
+taken from the current ones)
+
+
+--------------------------------------------
+2026-12-12| P50_AddingCh14HLT
+--------------------------------------------
+
+Let us compelete the next chapter on HLT for which we have content from CMSSW inside the
+link mentioned in example/HLT/CMSSW/README.md. In the book, we have to advertise it as an
+"online" reconstruction which is a lite version of the "offline" reconstructions that we
+will follow in the next part and chapters. Therefore, whenever appropriate, refer for more
+details to the "offline" chapters.
+
+
+--------------------------------------------
 2026-12-11| P49_AddedCh12L1TCh13FED
 --------------------------------------------
 

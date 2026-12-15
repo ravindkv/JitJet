@@ -1,0 +1,23 @@
+% chapter 14, the pocket particle flow: tracks linked to towers; what the tracks explain; the excess.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},nt/.style={font=\scriptsize,align=center},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize}]
+% detector slice
+\draw[fill=green!10] (3.0,-1.6) rectangle (3.9,1.9); \node[nt,rotate=90] at (3.45,0.15) {ECAL};
+\draw[fill=red!8] (4.0,-1.6) rectangle (5.6,1.9); \node[nt,rotate=90] at (4.8,0.15) {HCAL};
+\fill[black!10] (0.3,-1.6) rectangle (2.7,1.9); \node[nt] at (1.5,1.65) {tracker};
+\fill (0,0.1) circle (1.5pt);
+\draw[blue!70!black,thick] (0,0.1) .. controls (1.2,0.6) and (2.2,0.95) .. (3.0,1.1); \draw[blue!70!black,thick,densely dotted] (3.0,1.1) -- (4.9,1.3);
+\draw[blue!70!black,thick] (0,0.1) .. controls (1.2,-0.1) and (2.2,-0.45) .. (3.0,-0.75); \draw[blue!70!black,thick,densely dotted] (3.0,-0.75)--(4.6,-1.05);
+\draw[green!50!black,thick,dashed] (0,0.1) -- (3.5,0.3);
+\draw[red!70!black,thick,dashed] (0,0.1) -- (5.0,-0.3);
+\fill[green!55!black] (3.1,0.1) rectangle (3.8,0.5); \fill[red!60] (4.2,0.95) rectangle (5.2,1.6); \fill[green!40] (3.1,0.95) rectangle (3.5,1.3);
+\fill[red!60] (4.2,-1.4) rectangle (4.9,-0.75); \fill[red!35] (4.3,-0.55) rectangle (5.3,-0.05);
+\node[nt,text=blue!70!black] at (1.3,1.05) {$\pi^+$}; \node[nt,text=blue!70!black] at (1.3,-0.6) {$K^-$};
+\node[nt,text=green!40!black] at (2.2,0.42) {$\gamma$}; \node[nt,text=red!70!black] at (2.4,-0.18) {$n$};
+% the rule
+\node[b,text width=6.0cm,anchor=west] (r1) at (6.6,1.25) {\textbf{1 a track is a charged hadron}\\with the momentum of the track};
+\node[b,text width=6.0cm,anchor=west] (r2) at (6.6,0.15) {\textbf{2 link} the towers within $\Delta R<0.15$ of where it enters;\\expect $E_{\mathrm{exp}}=0.65\sum p$ there};
+\node[b,text width=6.0cm,anchor=west,fill=orange!12] (r3) at (6.6,-1.1) {\textbf{3 the excess} $E_{\mathrm{calo}}-E_{\mathrm{exp}}>1.2\sqrt{E_{\mathrm{exp}}}$:\\a photon as far as the ECAL part reaches,\\the rest a neutral hadron};
+\node[b,text width=3.3cm,anchor=west] (r4) at (13.3,0.15) {\textbf{4 towers without a track}\\ECAL part: photon\\HCAL part: neutral hadron\\HF: HF particles};
+\draw[->] (r1) -- (r2); \draw[->] (r2) -- (r3);
+\end{tikzpicture}

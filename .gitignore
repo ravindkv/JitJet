@@ -110,6 +110,8 @@ example/FED/fed_*.npz
 example/FED/raw_*.dat
 example/FED/Standalone/*.srt
 example/FED/Standalone/*.mp4
+example/HLT/Standalone/*.srt
+example/HLT/Standalone/*.mp4
 example/L1T/Standalone/*.srt
 example/DIGI/Standalone/*.srt
 example/DIGI/Standalone/*.mp4

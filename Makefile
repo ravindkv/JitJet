@@ -189,7 +189,11 @@ FIGURES := example/ME/journey_ME.pdf \
            example/FED/Standalone/fed_ledger.tex \
            example/FED/Standalone/theory_FED.pdf \
            example/FED/Standalone/pages/fed_mixed_13_FED_etaphi.png \
-           example/FED/Standalone/animate_standalone_FED_stills.pdf
+           example/FED/Standalone/animate_standalone_FED_stills.pdf \
+           example/HLT/Standalone/hlt_ledger.tex \
+           example/HLT/Standalone/theory_HLT.pdf \
+           example/HLT/Standalone/pages/hlt_mixed_14_HLT_etaphi.png \
+           example/HLT/Standalone/animate_standalone_HLT_stills.pdf
 
 figures: $(FIGURES)
 
@@ -396,7 +400,7 @@ example/PS/Standalone/veto_algorithm.pdf: example/PS/Standalone/plot_veto_algori
 # Event records produced by the standalone scripts. They are committed; run
 # `make records` after changing a script (needs numpy + scipy).
 RECORDS := example/PS/event_PS.lhe example/MPI/event_MPI.lhe example/Had/event_Had.lhe example/Decay/event_Decay.lhe example/GenJet/event_GenJet.lhe \
-           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe example/DIGI/event_DIGI.lhe example/L1T/event_L1T.lhe example/FED/event_FED.lhe
+           example/PU/event_PU.lhe example/G4/event_G4.lhe example/SIM/event_SIM.lhe example/DIGI/event_DIGI.lhe example/L1T/event_L1T.lhe example/FED/event_FED.lhe example/HLT/event_HLT.lhe
 
 records: $(RECORDS)
 
@@ -593,6 +597,31 @@ $(FEDDIR)/pages/fed_mixed_13_FED_etaphi.png: $(FEDDIR)/plot_display_FED.py $(FED
 	example/compress_png.sh $(FEDDIR)/pages/fed_*_etaphi.png
 $(FEDDIR)/animate_standalone_FED_stills.pdf: $(FEDDIR)/animate_standalone_FED.py $(L1TDIR)/animate_standalone_L1T.py example/DIGI/Standalone/animate_standalone_DIGI.py $(FEDDIR)/theory_FED.pdf example/FED/event_FED.lhe
 	$(PYTHON) $(FEDDIR)/animate_standalone_FED.py --stills $@ --no-video
+
+# Chapter 14: the High-Level Trigger (standalone_HLT.py) on the raw file of chapter 13 and the Level-1 decision of
+# chapter 12: RAW2DIGI, calorimeter jets, tracks and vertices, particle flow, online corrections, eighteen jet paths.
+# release_tables_HLT.json (the public AK4PFHLT / AK8PFHLT text files, ported by port_release_HLT.py) is committed.
+HLTDIR := example/HLT/Standalone
+HLTS := example/HLT/hlt_signal.npz example/HLT/hlt_mixed.npz
+HLTSRC := $(HLTDIR)/standalone_HLT.py $(HLTDIR)/release_HLT.py $(HLTDIR)/release_tables_HLT.json $(FEDDIR)/standalone_FED.py
+example/HLT/hlt_signal.npz: $(HLTSRC) example/FED/fed_signal.npz
+	$(PYTHON) $(HLTDIR)/standalone_HLT.py --sample signal -vv --log $(HLTDIR)/standalone_HLT_signal.log --quiet
+example/HLT/hlt_mixed.npz: $(HLTSRC) example/FED/fed_mixed.npz
+	$(PYTHON) $(HLTDIR)/standalone_HLT.py --sample mixed -vv --log $(HLTDIR)/standalone_HLT.log --quiet
+	$(PYTHON) $(HLTDIR)/standalone_HLT.py --all-vertices --tag allvtx --no-save --quiet
+	$(PYTHON) $(HLTDIR)/standalone_HLT.py --no-l1fastjet --tag nol1 --no-save --quiet
+hlt-validate $(HLTDIR)/validate_HLT.json: $(HLTDIR)/validate_HLT.py $(HLTSRC) example/HLT/hlt_mixed.npz
+	$(PYTHON) $(HLTDIR)/validate_HLT.py > $(HLTDIR)/validate_HLT.log
+example/HLT/event_HLT.lhe: $(HLTDIR)/tables_HLT.py $(HLTS) $(HLTDIR)/validate_HLT.json example/FED/event_FED.lhe
+	$(PYTHON) $(HLTDIR)/tables_HLT.py
+$(HLTDIR)/hlt_ledger.tex: example/HLT/event_HLT.lhe
+$(HLTDIR)/theory_HLT.pdf: $(HLTDIR)/plot_theory_HLT.py $(HLTS) $(HLTDIR)/validate_HLT.json
+	$(PYTHON) $(HLTDIR)/plot_theory_HLT.py -o $@
+$(HLTDIR)/pages/hlt_mixed_14_HLT_etaphi.png: $(HLTDIR)/plot_display_HLT.py $(HLTS)
+	$(PYTHON) $(HLTDIR)/plot_display_HLT.py
+	example/compress_png.sh $(HLTDIR)/pages/hlt_*_etaphi.png
+$(HLTDIR)/animate_standalone_HLT_stills.pdf: $(HLTDIR)/animate_standalone_HLT.py $(L1TDIR)/animate_standalone_L1T.py $(HLTS)
+	$(PYTHON) $(HLTDIR)/animate_standalone_HLT.py --stills $@ --no-video
 
 clean:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \

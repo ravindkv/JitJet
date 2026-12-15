@@ -1,0 +1,212 @@
+% ---------------------------------------------------------------------------
+% Chapter 23: The Inn Where Everyone Gathers: Reconstructed Jets
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/RecoJet/,
+% the technical companion is chapter/chapter_23_RecoJet.md, and the CMSSW side
+% is chapter 23 of JitJetSW, linked from example/RecoJet/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/recojet_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Inn Where Everyone Gathers: Reconstructed Jets}
+\chaptermark{The Inn Where Everyone Gathers}
+\label{ch:the_inn}
+
+\begin{journeybox}
+At the end of the day the travellers gather at an inn. The innkeeper
+is the one who took the family photograph in \cref{ch:family_photograph},
+and the house rule is the same: the richest traveller takes a room and
+everyone within reach of $R$ joins. But the guests are no longer the
+particles of the photograph; they are the names on the census, weighted
+by the police. And not every group at the inn is a family. Some are
+noise dressed up as a jet, a hot cell or a muon from the beam halo, and
+the innkeeper checks the composition of each group before giving it a
+key. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{the \antikt algorithm on reconstructed candidates; infrared and
+collinear safety once more; the choice of $R$; jet areas with ghosts; AK4
+CHS and AK4 PUPPI jets; matching to the particle-level jet, the raw
+response; jet identification, noise, veto maps; the raw jet before any
+correction.
+The one number to take away: \todo{the raw $\pt$ of our reconstructed jet against the $99.8\GeV$ of the photograph: the raw response}.}
+
+\section{What we will see at this stop}
+\label{sec:the_inn:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+This is the stop where the object that an analysis calls a jet is
+born. Everything before it prepared its constituents, everything after
+it corrects, tags or stores it. The algorithm is that of
+\cref{ch:family_photograph}; what is new is the input, the area, the
+match to the photograph and the question whether the jet is a jet at
+all. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:the_inn:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/RecoJet/Standalone/animate_standalone_RecoJet_stills.pdf}.}
+\caption[Key frames of the animated stage: reconstructed jets]{Key frames of the animated
+stage, reconstructed jets. \todo{Caption.}}
+\label{fig:the_inn:stills}
+\end{figure}
+
+\paragraph{The picture to carry: the same inn, new guests.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: the photograph and the reconstructed jet side by side in $(\eta,\phi)$, constituent by constituent, with the active area of the jet. TikZ in
+\file{chapter/tikz/recojet_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: the same inn, new guests (\file{chapter/tikz/recojet_picture.tex}).}
+\caption[The Inn Where Everyone Gathers: the picture to carry]{The Inn Where Everyone Gathers: the same inn, new guests. \todo{Caption.}}
+\label{fig:the_inn:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:the_inn:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (FastJet on the same candidates) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_23_RecoJet}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Inn Where Everyone Gathers: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:the_inn:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+jets with $\pt>15\GeV$: CHS / PUPPI & \todo{} & \todo{} & \todo{} \\
+our jet, raw $\pt$: CHS / PUPPI [GeV] & \todo{} & \todo{} & \todo{} \\
+our jet: constituents / area & \todo{} & \todo{} & \todo{} \\
+$\Delta R$ to the jet of the photograph & \todo{} & \todo{} & \todo{} \\
+raw response $\pt^{\mathrm{raw}}/\pt^{\mathrm{ptcl}}$: CHS / PUPPI & \todo{} & \todo{} & \todo{} \\
+jet identification passed & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:the_inn:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{The house rule on the census}
+\label{sec:the_inn:clustering}
+\todo{(C2-1) The same distance measure, new inputs: weights, thresholds and massless neutrals.
+(C2-2) TikZ: the clustering sequence of our reconstructed jet.
+(C2-3) $d_{ij}=\min(p_{T,i}^{-2},p_{T,j}^{-2})\,\Delta R_{ij}^2/R^2$, $d_{iB}=p_{T,i}^{-2}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the merging history of our jet, reconstructed against photograph.}
+
+\subsection{Areas and ghosts}
+\label{sec:the_inn:area}
+\todo{(C2-1) How much of the plane a jet owns decides how much of the crowd it holds.
+(C2-2) TikZ: ghosts on the plane and the catchment of our jet.
+(C2-3) $A=N_{\mathrm{ghosts\ in\ jet}}\,a_{\mathrm{ghost}}$; for \antikt, $A\simeq\pi R^2$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the area of the jets of our crossing against $\pt$.}
+
+\subsection{Matching to the photograph: the raw response}
+\label{sec:the_inn:matching}
+\todo{(C2-1) The definition of response needs a pair.
+(C2-2) TikZ: the two jets and the matching radius $R/2$.
+(C2-3) $\mathcal{R}=\pt^{\mathrm{reco}}/\pt^{\mathrm{ptcl}}$ for $\Delta R<R/2$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the constituents of the photograph that were found, lost or added.}
+
+\subsection{Impostors at the inn: jet identification and veto maps}
+\label{sec:the_inn:jetid}
+\todo{(C2-1) A jet of one hot HCAL cell has no charged hadrons and no photons.
+(C2-2) TikZ: the energy fractions of a real jet and of three impostors.
+(C2-3) cuts on $f_{h^0}$, $f_{\gamma}$, $f_{\mathrm{ch}}$, multiplicities; the veto map in $(\eta,\phi)$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the identification variables of our jet against the cuts.}
+
+\subsection{Which inn: AK4, AK8, CHS and PUPPI}
+\label{sec:the_inn:flavours}
+\todo{(C2-1) The size of the inn and the police at the door are choices.
+(C2-2) TikZ: our event clustered with $R=0.4$ and $R=0.8$.
+(C2-3) $\langle\delta\pt\rangle$ from out-of-cone radiation $\propto\ln(1/R)$, from the underlying event and pileup $\propto R^2$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: our jet against $R$.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:the_inn:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/RecoJet/event_RecoJet.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Inn Where Everyone Gathers}{tab:the_inn:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{the jet of the photograph (chapter 7)}{99.83}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{candidates in the cone after the police (chapter 22)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our reconstructed jet, raw, CHS}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our reconstructed jet, raw, PUPPI}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{our reconstructed jet, raw, PUPPI}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:the_inn:cmssw_event}
+\todo{\code{ak4PFJetsCHS} and \code{ak4PFJetsPuppi} of our event: the raw jet matched to \code{ak4GenJets} jet [0], read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{RecoJet/journey_RecoJet.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{RecoJet/CMSSW/*_23_RecoJet_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {RecoJet/journey_RecoJet.pdf}{Standalone: ...}{fig:the_inn:journey}
+%   {RecoJet/CMSSW/..._23_RecoJet_etaphi_run1_event1.png}{\CMSSW: ...}{fig:the_inn:cmssw}
+\caption[The event at this stage (reconstructed jets), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:the_inn:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:the_inn:caveats}
+\begin{itemize}
+  \item \todo{A raw jet: no correction has been applied.}
+  \item \todo{The response of one jet is a draw from a distribution, not the response.}
+  \item \todo{Our jet passes the identification; the impostors are shown on other events.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:the_inn:further_reading}
+References already in the bibliography for this stop: \cite{Cacciari:2008gp}, \cite{Cacciari:2011ma}, \cite{Salam:2009jx}, \cite{Cacciari:2008gn}, \cite{CMS:2017yfk}, \cite{CMS:2016lmd}.
+\todo{Literature survey: anti-$k_T$, FastJet, Towards Jetography, jet areas, jet identification and veto maps in Run 3; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:the_inn:open_problems}
+\todo{Literature survey: jets in the HGCAL, PUPPI jets as the default, jets at Level-1 and in scouting.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The family has a room and a raw bill; in the morning the tax office opens.

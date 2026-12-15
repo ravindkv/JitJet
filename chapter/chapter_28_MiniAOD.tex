@@ -1,0 +1,208 @@
+% ---------------------------------------------------------------------------
+% Chapter 28: The VIPs of the Family: MiniAOD
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/MiniAOD/,
+% the technical companion is chapter/chapter_28_MiniAOD.md, and the CMSSW side
+% is chapter 28 of JitJetSW, linked from example/MiniAOD/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/miniaod_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The VIPs of the Family: MiniAOD}
+\chaptermark{The VIPs of the Family}
+\label{ch:family_vips}
+
+\begin{journeybox}
+Everything the census wrote about our family fills a trunk: every
+footprint, every weighed cell, every path. Nobody can carry millions of
+trunks, so at the door of the archive there is a guest list, and only the
+VIPs of the family go in. Every member is still on the list, but with the
+momentum noted in a shorter hand; the paths are kept only for those who
+matter; the jets go in with their bills, but not with every line of the
+calculation; and a copy of the photograph goes in for comparison. What
+passes the door is thirty times lighter than the trunk, and almost every
+question that will ever be asked of the family can be answered by its
+VIPs. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{the data tiers RAW, RECO, AOD, MiniAOD, NanoAOD and their sizes; the
+PAT objects; \code{packedPFCandidates} and lossy packing; slimmed jets:
+stored at the corrected scale with the factors to undo it, tagger scores
+as user floats; the pruned and packed generator particles; trigger
+objects and bits; what can be recomputed from MiniAOD and what cannot.
+The one number to take away: \todo{the size of our event tier by tier, and what the packing does to the $\pt$ of our jet}.}
+
+\section{What we will see at this stop}
+\label{sec:family_vips:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+The reconstruction of \crefrange{ch:weighing_the_avatars}{ch:never_arrived}
+writes some megabytes per event. An analysis reads billions of events.
+MiniAOD is the format in which CMS decided what an analysis needs, and
+knowing what was kept, rounded and dropped is knowing what can still be
+redone: the jet energy corrections can, the clustering can, the tracking
+cannot. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:family_vips:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/MiniAOD/Standalone/animate_standalone_MiniAOD_stills.pdf}.}
+\caption[Key frames of the animated stage: MiniAOD]{Key frames of the animated
+stage, MiniAOD. \todo{Caption.}}
+\label{fig:family_vips:stills}
+\end{figure}
+
+\paragraph{The picture to carry: from the trunk to the VIPs.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: the tiers as boxes scaled by size, with what each one keeps of our jet. TikZ in
+\file{chapter/tikz/miniaod_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: from the trunk to the VIPs (\file{chapter/tikz/miniaod_picture.tex}).}
+\caption[The VIPs of the Family: the picture to carry]{The VIPs of the Family: from the trunk to the VIPs. \todo{Caption.}}
+\label{fig:family_vips:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:family_vips:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (to be chosen: the packing of CMSSW reproduced on the same candidates) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_28_MiniAOD}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The VIPs of the Family: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:family_vips:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+event size: RAW / RECO / AOD / MiniAOD [kB] & \todo{} & \todo{} & \todo{} \\
+packed candidates in the event / in our jet & \todo{} & \todo{} & \todo{} \\
+our jet re-clustered from packed candidates $-$ stored [MeV] & \todo{} & \todo{} & \todo{} \\
+our jet: stored $\pt$ / raw factor / levels available & \todo{} & \todo{} & \todo{} \\
+tagger scores stored with our jet & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:family_vips:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{Data tiers and what each one is for}
+\label{sec:family_vips:tiers}
+\todo{(C2-1) Each tier is a decision about what will not be needed again.
+(C2-2) TikZ: RAW $\to$ RECO $\to$ AOD $\to$ MiniAOD $\to$ NanoAOD with sizes per event.
+(C2-3) size per event and events per year: the storage budget.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the size of our event per tier and per collection.}
+
+\subsection{Packed candidates: a shorter hand}
+\label{sec:family_vips:packing}
+\todo{(C2-1) Sixteen bits for a momentum instead of sixty-four.
+(C2-2) TikZ: a float and its packed form.
+(C2-3) $\pt$ with a relative precision of about $10^{-3}$ (a mantissa of limited bits); the covariance of a track in a few classes.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the packing error on the candidates of our jet.}
+
+\subsection{Slimmed jets}
+\label{sec:family_vips:jets}
+\todo{(C2-1) The jet is stored corrected, with the factor to undo each level.
+(C2-2) TikZ: a slimmed jet and what hangs from it: constituents, factors, scores, the generator jet.
+(C2-3) $\pt^{\mathrm{raw}}=\pt^{\mathrm{stored}}\times f_{\mathrm{raw}}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: our jet at each stored level against chapter 24.}
+
+\subsection{The photograph and the stamps}
+\label{sec:family_vips:truth_trigger}
+\todo{(C2-1) The VIPs include the generator particles, pruned, and the trigger decision of both checkpoints.
+(C2-2) TikZ: the pruned decay chain of our B~hadron.
+(C2-3) which generator particles survive the pruning.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the stamps of \cref{ch:first_checkpoint} and \cref{ch:second_checkpoint} as stored.}
+
+\subsection{What can be redone from MiniAOD}
+\label{sec:family_vips:redo}
+\todo{(C2-1) New corrections, new taggers, new clustering: yes. New tracks: no.
+(C2-2) TikZ: a tree of what depends on what.
+(C2-3) re-correction: undo, then apply the new factors.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: our jet re-corrected with a newer correction version.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:family_vips:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/MiniAOD/event_MiniAOD.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The VIPs of the Family}{tab:family_vips:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{our jet, corrected (chapter 24)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our jet as stored in MiniAOD}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our jet re-clustered from the packed candidates}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{our jet re-clustered from the packed candidates}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:family_vips:cmssw_event}
+\todo{The \code{PAT} step of JitJetSW: \code{slimmedJets}, \code{slimmedJetsPuppi} and \code{packedPFCandidates} of our event, and the size of every collection, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{MiniAOD/journey_MiniAOD.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{MiniAOD/CMSSW/*_28_MiniAOD_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {MiniAOD/journey_MiniAOD.pdf}{Standalone: ...}{fig:family_vips:journey}
+%   {MiniAOD/CMSSW/..._28_MiniAOD_etaphi_run1_event1.png}{\CMSSW: ...}{fig:family_vips:cmssw}
+\caption[The event at this stage (MiniAOD), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:family_vips:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:family_vips:caveats}
+\begin{itemize}
+  \item \todo{The standalone side imitates the packing to show its size and its error; it does not write EDM files.}
+  \item \todo{Nothing physical happens to the jet here; the ledger shows rounding.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:family_vips:further_reading}
+\todo{Literature survey: the MiniAOD paper and the CMS computing model, the PAT, data tiers in Run 3; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:family_vips:open_problems}
+\todo{Literature survey: the computing model of the HL-LHC, event sizes at 200 collisions, RAW$'$ and scouting formats.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The VIPs are in the archive. Of them, only the very, very important travel home.

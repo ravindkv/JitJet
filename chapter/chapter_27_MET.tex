@@ -1,0 +1,207 @@
+% ---------------------------------------------------------------------------
+% Chapter 27: The Families That Never Arrived: Missing Transverse Momentum
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/MET/,
+% the technical companion is chapter/chapter_27_MET.md, and the CMSSW side
+% is chapter 27 of JitJetSW, linked from example/MET/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/met_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Families That Never Arrived: Missing Transverse Momentum}
+\chaptermark{The Families That Never Arrived}
+\label{ch:never_arrived}
+
+\begin{journeybox}
+Some travellers never reach any inn: the neutrinos, and energy too
+soft or too scattered to be clustered. Nobody saw them, but their
+absence can be weighed. Before the collision nothing moved sideways; if
+everything that arrived is added up and the sum is not zero, the
+remainder is what left unseen. The sum is only as good as its parts, so
+every correction that the tax office made to a jet has to be made to the
+sum as well, and every impostor at an inn shows up here as a traveller
+who was never there. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{missing transverse momentum $\vec p_T^{\,\mathrm{miss}}=-\sum\vec p_T$; particle-flow
+and PUPPI $\ptmiss$; the type-1 correction from the jet energy
+corrections; unclustered energy; the $xy$ shift; resolution and the
+hadronic recoil; $\ptmiss$ filters; $\ptmiss$ significance.
+The one number to take away: \todo{the $\ptmiss$ of our event, raw and corrected, against the true one from the neutrinos of the photograph}.}
+
+\section{What we will see at this stop}
+\label{sec:never_arrived:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+Our event is two $b$ jets; its true missing momentum is that of the
+neutrinos of the B decays and nothing else. Whatever the reconstruction
+reports beyond that is the mismeasurement of the jets and of the crowd,
+which makes $\ptmiss$ the most demanding closure test of everything from
+\cref{ch:weighing_the_avatars} to \cref{ch:tax_office}. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:never_arrived:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/MET/Standalone/animate_standalone_MET_stills.pdf}.}
+\caption[Key frames of the animated stage: missing transverse momentum]{Key frames of the animated
+stage, missing transverse momentum. \todo{Caption.}}
+\label{fig:never_arrived:stills}
+\end{figure}
+
+\paragraph{The picture to carry: the sum that should be zero.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: the transverse plane of our event: the two jets, the unclustered candidates, their vector sum and the missing momentum, true and reconstructed. TikZ in
+\file{chapter/tikz/met_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: the sum that should be zero (\file{chapter/tikz/met_picture.tex}).}
+\caption[The Families That Never Arrived: the picture to carry]{The Families That Never Arrived: the sum that should be zero. \todo{Caption.}}
+\label{fig:never_arrived:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:never_arrived:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (to be chosen: an independent sum over the same candidates) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_27_MET}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Families That Never Arrived: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:never_arrived:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+true $\ptmiss$ (neutrinos) [GeV] & \todo{} & \todo{} & \todo{} \\
+raw particle-flow $\ptmiss$ [GeV] & \todo{} & \todo{} & \todo{} \\
+type-1 corrected $\ptmiss$ [GeV] & \todo{} & \todo{} & \todo{} \\
+PUPPI $\ptmiss$ [GeV] & \todo{} & \todo{} & \todo{} \\
+$\sum E_T$ [GeV] and the unclustered part & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:never_arrived:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{The sum of all journeys}
+\label{sec:never_arrived:definition}
+\todo{(C2-1) Momentum conservation in the transverse plane.
+(C2-2) TikZ: the vector sum of the candidates of our event.
+(C2-3) $\vec p_T^{\,\mathrm{miss}}=-\sum_i\vec p_{T,i}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the running sum over the candidates of our event.}
+
+\subsection{The type-1 correction}
+\label{sec:never_arrived:type1}
+\todo{(C2-1) Replace the raw jets in the sum by the corrected ones.
+(C2-2) TikZ: one jet's correction moving the missing momentum.
+(C2-3) $\vec p_T^{\,\mathrm{miss,T1}}=\vec p_T^{\,\mathrm{miss,raw}}-\sum_{\mathrm{jets}}\big(\vec p_T^{\,\mathrm{corr}}-\vec p_T^{\,\mathrm{L1}}\big)$, jets above $15\GeV$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: our event before and after.}
+
+\subsection{Unclustered energy and the crowd}
+\label{sec:never_arrived:unclustered}
+\todo{(C2-1) What belongs to no jet has no correction, and sixty collisions add $\sqrt{N}$.
+(C2-2) TikZ: the recoil against a $Z$ boson, parallel and perpendicular.
+(C2-3) $\sigma(u_\perp)\simeq\sqrt{\sigma_0^2+N_{\mathrm{PU}}\,\sigma_{\mathrm{PU}}^2}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the resolution against the number of vertices, PF and PUPPI.}
+
+\subsection{Filters and anomalous events}
+\label{sec:never_arrived:filters}
+\todo{(C2-1) An impostor at an inn is a traveller who was never there.
+(C2-2) TikZ: a hot cell, a beam-halo muon and a dead ECAL tower in the sum.
+(C2-3) the list of filters and what each looks for.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the tail of $\ptmiss$ with and without filters.}
+
+\subsection{Is it real? Significance}
+\label{sec:never_arrived:significance}
+\todo{(C2-1) The same 30 GeV is large in a quiet event and nothing in a busy one.
+(C2-2) TikZ: the covariance ellipse of the sum.
+(C2-3) $\mathcal{S}=(\vec p_T^{\,\mathrm{miss}})^{T}\,\mathbf{V}^{-1}\,\vec p_T^{\,\mathrm{miss}}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the significance of our event.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:never_arrived:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/MET/event_MET.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Families That Never Arrived}{tab:never_arrived:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{neutrinos of the event (truth)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{raw $\ptmiss$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{type-1 $\ptmiss$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{PUPPI $\ptmiss$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{PUPPI $\ptmiss$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:never_arrived:cmssw_event}
+\todo{\code{pfMet}, the type-1 corrected and the PUPPI missing momentum of our event, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{MET/journey_MET.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{MET/CMSSW/*_27_MET_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {MET/journey_MET.pdf}{Standalone: ...}{fig:never_arrived:journey}
+%   {MET/CMSSW/..._27_MET_etaphi_run1_event1.png}{\CMSSW: ...}{fig:never_arrived:cmssw}
+\caption[The event at this stage (missing transverse momentum), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:never_arrived:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:never_arrived:caveats}
+\begin{itemize}
+  \item \todo{The ledger of this stop is of the event, not of our jet.}
+  \item \todo{Our event has little true $\ptmiss$: what we measure is mostly resolution.}
+  \item \todo{Filters are shown on other events.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:never_arrived:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2019ctu}, \cite{CMS:2014nva}, \cite{CMS:2020ebo}.
+\todo{Literature survey: missing transverse momentum in Run 1 and Run 2, PUPPI $\ptmiss$, DeepMET, $\ptmiss$ significance; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:never_arrived:open_problems}
+\todo{Literature survey: $\ptmiss$ at 200 collisions, with timing, and at Level-1.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The census is complete. What remains is to decide who goes into the archive.

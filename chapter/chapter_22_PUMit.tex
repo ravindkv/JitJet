@@ -1,0 +1,209 @@
+% ---------------------------------------------------------------------------
+% Chapter 22: The Police: Pileup Mitigation
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/PUMit/,
+% the technical companion is chapter/chapter_22_PUMit.md, and the CMSSW side
+% is chapter 22 of JitJetSW, linked from example/PUMit/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/pumit_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Police: Pileup Mitigation}
+\chaptermark{The Police}
+\label{ch:the_police}
+
+\begin{journeybox}
+The police arrive to separate the family from the crowd of
+\cref{ch:crowd_on_the_road}. Charged travellers carry a passport, the
+place where they set out (\cref{ch:where_the_family_set_out}), and are
+sent away if it names another collision. Neutral travellers carry
+nothing, so the police judge them by the company they keep: a neutral
+standing among charged members of the family is probably family, one
+standing among strangers is probably a stranger. Each traveller gets a
+weight between zero and one, and it is the weighted family that goes on. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{charged-hadron subtraction (CHS); PUPPI: the local shape $\alpha$, its
+median and RMS from charged pileup, the weight from a $\chi^2$, the
+$\pt$ cut on neutrals; the area-median subtraction $\rhoPU A$ as the
+alternative; SoftKiller and constituent subtraction; pileup jets and the
+pileup jet identification.
+The one number to take away: \todo{the $\pt$ in the cone of our jet before the police, after CHS and after PUPPI, against the $93.6\GeV$ of the signal alone in \cref{ch:crowd_on_the_road}}.}
+
+\section{What we will see at this stop}
+\label{sec:the_police:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+\Cref{ch:crowd_on_the_road} put some thirty GeV of strangers into
+the cone of our jet. Half of it is charged and has a vertex; the other
+half has no label at all. What is not removed here has to be paid for on
+average by the offset correction of \cref{sec:tax_office:offset}, and an
+average correction does nothing for the resolution. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:the_police:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/PUMit/Standalone/animate_standalone_PUMit_stills.pdf}.}
+\caption[Key frames of the animated stage: pileup mitigation]{Key frames of the animated
+stage, pileup mitigation. \todo{Caption.}}
+\label{fig:the_police:stills}
+\end{figure}
+
+\paragraph{The picture to carry: papers, please.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: the candidates of our jet in $(\eta,\phi)$, each marked by its vertex, and the PUPPI weight of each neutral from its neighbours. TikZ in
+\file{chapter/tikz/pumit_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: papers, please (\file{chapter/tikz/pumit_picture.tex}).}
+\caption[The Police: the picture to carry]{The Police: papers, please. \todo{Caption.}}
+\label{fig:the_police:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:the_police:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (the PUPPI of fastjet-contrib / the CMSSW parameters on the same candidates) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_22_PUMit}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Police: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:the_police:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+candidates in the cone: from our vertex / other vertices / neutral & \todo{} & \todo{} & \todo{} \\
+$\sum\pt$ in the cone: all / CHS / PUPPI [GeV] & \todo{} & \todo{} & \todo{} \\
+PUPPI: median and RMS of $\alpha$ for charged pileup (central) & \todo{} & \todo{} & \todo{} \\
+mean PUPPI weight of the neutrals of the family / of the crowd & \todo{} & \todo{} & \todo{} \\
+\rhoPU after CHS [GeV per unit area] & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:the_police:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{Papers, please: charged-hadron subtraction}
+\label{sec:the_police:chs}
+\todo{(C2-1) A charged candidate is assigned to a vertex; if it is not ours, it goes.
+(C2-2) TikZ: tracks of our jet along $z$ with the vertices and the $d_z$ window.
+(C2-3) keep if associated to the leading vertex or to none: $|d_z|<0.3$\,cm for unassociated.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: $d_z$ of the charged candidates of our jet.}
+
+\subsection{No passport: the PUPPI shape $\alpha$}
+\label{sec:the_police:alpha}
+\todo{(C2-1) Pileup is soft and uniform; the family is collinear.
+(C2-2) TikZ: a neutral with its cone of neighbours, in a jet and in the crowd.
+(C2-3) $\alpha_i=\log\sum_{j\neq i,\ \Delta R_{ij}<R_0}\big(p_{T,j}/\Delta R_{ij}\big)^2$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: $\alpha$ for charged from our vertex, charged pileup and neutrals in our event.}
+
+\subsection{From $\alpha$ to a weight}
+\label{sec:the_police:weight}
+\todo{(C2-1) The charged pileup of the same event calibrates what a stranger looks like.
+(C2-2) TikZ: the $\chi^2$ and its cumulative distribution turning into a weight.
+(C2-3) $\chi_i^2=\Theta(\alpha_i-\bar\alpha_{\mathrm{PU}})\,(\alpha_i-\bar\alpha_{\mathrm{PU}})^2/\sigma_{\mathrm{PU}}^2$, $w_i=F_{\chi^2,1}(\chi_i^2)$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the weights of the candidates of our jet.}
+
+\subsection{The alternatives: $\rhoPU A$, SoftKiller, constituent subtraction}
+\label{sec:the_police:alternatives}
+\todo{(C2-1) Subtract on average, cut, or subtract particle by particle.
+(C2-2) TikZ: the three ideas on one row of particles.
+(C2-3) $\pt^{\mathrm{sub}}=\pt-\rhoPU A$; the SoftKiller cut $\pt^{\mathrm{cut}}=\mathrm{median}_{\mathrm{patches}}\{\pt^{\max}\}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: our jet under each method.}
+
+\subsection{Jets made of the crowd}
+\label{sec:the_police:pu_jets}
+\todo{(C2-1) Thirty soft strangers can gather into a jet of their own.
+(C2-2) TikZ: a pileup jet: several vertices, broad, no core.
+(C2-3) the jet-vertex fraction $\beta=\sum_{\mathrm{PV}}\pt/\sum_{\mathrm{all}}\pt$ and the width $\langle\Delta R^2\rangle$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: pileup jets of our crossing before and after the police.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:the_police:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/PUMit/event_PUMit.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Police}{tab:the_police:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{candidates in the cone, all (chapter 21)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{after charged-hadron subtraction}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{after PUPPI (weighted)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{the signal alone (chapter 8)}{93.64}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{the signal alone (chapter 8)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:the_police:cmssw_event}
+\todo{\code{packedPFCandidates} with their \code{fromPV} flags and PUPPI weights for the candidates of our jet, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{PUMit/journey_PUMit.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{PUMit/CMSSW/*_22_PUMit_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {PUMit/journey_PUMit.pdf}{Standalone: ...}{fig:the_police:journey}
+%   {PUMit/CMSSW/..._22_PUMit_etaphi_run1_event1.png}{\CMSSW: ...}{fig:the_police:cmssw}
+\caption[The event at this stage (pileup mitigation), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:the_police:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:the_police:caveats}
+\begin{itemize}
+  \item \todo{The weights are tuned on ensembles; one jet can lose a real neutral.}
+  \item \todo{PUPPI at the tune of the release; Run 2 and Run 3 tunes differ.}
+  \item \todo{The police remove particles; the average bill for what stays is \cref{sec:tax_office:offset}.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:the_police:further_reading}
+References already in the bibliography for this stop: \cite{Bertolini:2014bba}, \cite{CMS:2020ebo}, \cite{Cacciari:2014gra}, \cite{Berta:2014eza}, \cite{Cacciari:2007fd}.
+\todo{Literature survey: PUPPI, pileup mitigation at CMS at 13 TeV, SoftKiller, constituent subtraction, pileup jet ID; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:the_police:open_problems}
+\todo{Literature survey: PUPPI at 200 collisions, PUPPI at Level-1, timing as a second passport, machine-learned pileup mitigation.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The crowd has been sent away as well as it can be; the family gathers at the inn.

@@ -25,9 +25,14 @@ official paper for further reading.
 Three candidate metaphors were drafted (a family pilgrimage, a mountaineering
 expedition, an energy economy). The **Family Pilgrimage** was chosen: a quark is
 a *mother*, the parton shower produces her *children*, pileup is the *crowd on
-the road*, detector and trigger are *borders and checkpoints*, Particle Flow is
-the *census*, CHS/PUPPI are the *police*, clustering is the *inn*, JEC is the
-*tax office*, JER is the *wobbly ruler*, b-tagging is the *registry office*.
+the road*, detector and trigger are *borders and checkpoints*, the
+reconstruction is the *census* (the avatars are *weighed*, the *footprints
+followed* to *where the family set out*, the *familiar faces* ticked off, the
+*neighbourhoods drawn*, *who came with whom* tied together, and everyone named
+by the *census takers*), CHS/PUPPI are the *police*, clustering is the *inn*,
+JEC is the *tax office* (JER its *wobbly ruler*), b-tagging is the *registry
+office*, the b-jet regression the *family allowance*, MiniAOD the *VIPs
+of the family*, NanoAOD its *VVIPs*, and the top quark the *next pilgrimage*.
 The other images (barber shop for grooming, shop where we pay more and gain
 less) survive at chapter level inside the top-jet part.
 

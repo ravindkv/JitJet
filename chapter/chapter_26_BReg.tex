@@ -1,0 +1,210 @@
+% ---------------------------------------------------------------------------
+% Chapter 26: The Family Allowance: $b$-Jet Energy Regression
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/BReg/,
+% the technical companion is chapter/chapter_26_BReg.md, and the CMSSW side
+% is chapter 26 of JitJetSW, linked from example/BReg/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/breg_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Family Allowance: $b$-Jet Energy Regression}
+\chaptermark{The Family Allowance}
+\label{ch:family_allowance}
+
+\begin{journeybox}
+The tax office of \cref{ch:tax_office} treated our family like every
+other. But a $b$ family is not like every other: in one case in three a
+grandchild left the party with a neutrino that nobody saw
+(\cref{ch:children_producing_grandchildren}), and took a tenth of the
+purse along. Once the registry office has recognised the family
+(\cref{ch:registry_office}), a special allowance is due. A second
+officer looks at the family in detail, the soft lepton, the secondary
+vertex, how the energy is spread around the axis, and estimates what the
+purse would have been had everyone arrived, and how sure he is. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{why a $b$ jet is under-measured: neutrinos of semileptonic decays, the
+harder fragmentation and the different response; the target
+$\pt^{\mathrm{ptcl,\,with\ \nu}}/\pt^{\mathrm{reco}}$; inputs: jet kinematics,
+lepton, secondary vertex, energy rings; the loss: Huber and quantiles;
+the per-jet resolution estimate; validation in $Z\to b\bar b$ and
+$H\to b\bar b$; the regression in ParticleNet and the particle
+transformers.
+The one number to take away: \todo{the regression factor of our jet, and its $\pt$ after it against the photograph \emph{with} neutrinos}.}
+
+\section{What we will see at this stop}
+\label{sec:family_allowance:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+After the corrections of \cref{ch:tax_office} a $b$ jet is still some
+percent low on average and has a tail towards low response, because the
+corrections are derived for the average jet against a photograph taken
+without neutrinos. The di-jet mass resolution of $H\to b\bar b$ improves
+by some fifteen percent with a dedicated regression. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:family_allowance:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/BReg/Standalone/animate_standalone_BReg_stills.pdf}.}
+\caption[Key frames of the animated stage: $b$-jet energy regression]{Key frames of the animated
+stage, $b$-jet energy regression. \todo{Caption.}}
+\label{fig:family_allowance:stills}
+\end{figure}
+
+\paragraph{The picture to carry: who left with the neutrino.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: our jet with the B decay chain inside it: the charged lepton seen, the neutrino not, and the jet's $\pt$ with and without it. TikZ in
+\file{chapter/tikz/breg_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: who left with the neutrino (\file{chapter/tikz/breg_picture.tex}).}
+\caption[The Family Allowance: the picture to carry]{The Family Allowance: who left with the neutrino. \todo{Caption.}}
+\label{fig:family_allowance:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:family_allowance:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (the published regression network evaluated on the same inputs) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_26_BReg}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Family Allowance: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:family_allowance:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+neutrinos inside our jet: number / $\sum\pt$ [GeV] & \todo{} & \todo{} & \todo{} \\
+photograph without / with neutrinos [GeV] & \todo{} & \todo{} & \todo{} \\
+our jet, corrected (chapter 24) [GeV] & \todo{} & \todo{} & \todo{} \\
+regression factor and per-jet resolution estimate & \todo{} & \todo{} & \todo{} \\
+our jet after the regression [GeV] & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:family_allowance:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{Why a $b$ jet is under-measured}
+\label{sec:family_allowance:why}
+\todo{(C2-1) Neutrinos, and a response that is not that of the average jet.
+(C2-2) TikZ: the response of $b$ jets with and without a semileptonic decay.
+(C2-3) $\mathcal{R}_b=\pt^{\mathrm{reco}}/\pt^{\mathrm{ptcl}+\nu}$; $\mathcal{B}(b\to\ell\nu X)\simeq 10.7\%$ per lepton, as much again through charm.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the response of our jet against the two photographs.}
+
+\subsection{The target and the loss}
+\label{sec:family_allowance:target}
+\todo{(C2-1) Regress a ratio, and be robust against the tails.
+(C2-2) TikZ: the Huber loss and the quantile loss.
+(C2-3) $y=\pt^{\mathrm{ptcl}+\nu}/\pt^{\mathrm{reco}}$; $L_\delta$ (Huber) $+$ quantile losses at $25\%$ and $75\%$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the target distribution with and without a lepton.}
+
+\subsection{The inputs}
+\label{sec:family_allowance:inputs}
+\todo{(C2-1) Everything that knows about the decay and about the leakage out of the cone.
+(C2-2) TikZ: the energy rings around the jet axis by kind of candidate.
+(C2-3) energy fractions in rings $\Delta R\in[0,0.05,0.1,0.2,0.3,0.4]$; lepton $\pt^{\mathrm{rel}}$, $\Delta R$; vertex mass and flight distance.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the inputs of our jet.}
+
+\subsection{A resolution for every jet}
+\label{sec:family_allowance:resolution}
+\todo{(C2-1) The quantiles give an estimate of how wrong the correction may be.
+(C2-2) TikZ: two jets with the same $\pt$ and different estimated resolutions.
+(C2-3) $\hat\sigma=\tfrac12\,(q_{75}-q_{25})$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the estimated against the true resolution.}
+
+\subsection{Validation in data}
+\label{sec:family_allowance:validation}
+\todo{(C2-1) A resonance decaying to $b\bar b$ is the test.
+(C2-2) TikZ: the $Z\to b\bar b$ and $H\to b\bar b$ peaks before and after.
+(C2-3) $m_{jj}$ scale and resolution; the $\pt$ balance in $Z(\ell\ell)+b$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the di-jet mass before and after the regression.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:family_allowance:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/BReg/event_BReg.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Family Allowance}{tab:family_allowance:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{the photograph with neutrinos}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our jet, corrected (chapter 24)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{our jet after the regression}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{our jet after the regression}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:family_allowance:cmssw_event}
+\todo{The regression outputs stored with our jet (\code{bRegCorr}, \code{bRegRes} and the ParticleNet / transformer regression), read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{BReg/journey_BReg.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{BReg/CMSSW/*_26_BReg_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {BReg/journey_BReg.pdf}{Standalone: ...}{fig:family_allowance:journey}
+%   {BReg/CMSSW/..._26_BReg_etaphi_run1_event1.png}{\CMSSW: ...}{fig:family_allowance:cmssw}
+\caption[The event at this stage ($b$-jet energy regression), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:family_allowance:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:family_allowance:caveats}
+\begin{itemize}
+  \item \todo{The standalone side evaluates a published network or a small one trained on our own sample: say which, and what it cannot claim.}
+  \item \todo{The regression is applied after the standard corrections, not instead of them.}
+  \item \todo{Our jet may hold no neutrino: then the allowance is small, and that is the point of a per-jet correction.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:family_allowance:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2019uxx}, \cite{CMS:2018nsn}, \cite{Qu:2019gqs}, \cite{Qu:2022mxj}.
+\todo{Literature survey: the CMS $b$-jet energy regression, its use in $H\to b\bar b$ and $HH$, regression in ParticleNet and ParT, the ATLAS muon-in-jet and PtReco corrections; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:family_allowance:open_problems}
+\todo{Literature survey: regression at 200 collisions and for $HH\to 4b$ at the HL-LHC.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The purse is as complete as it will be. What of the travellers who never arrived at any inn?

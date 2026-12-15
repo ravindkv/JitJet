@@ -1,102 +1,194 @@
 % ---------------------------------------------------------------------------
 % Chapter 14: The Second Checkpoint: High-Level Trigger
-% SKELETON (2026-11-15), laid out after Constitution.md rules B-E. Every
-% \todo marks text, numbers or figures still to come.
-% The scripts, records, logs and films of this stop will live in example/HLT/,
-% the technical companion is chapter/chapter_14_HLT.md, and the CMSSW side
-% (the HLT menu run on the L1-accepted event) is chapter 14 of JitJetSW,
-% linked from example/HLT/CMSSW/README.md.
-% What this stop is: the second checkpoint. A fast reconstruction of the
-% event, online jets and online corrections, and a decision: the paths the
-% event fired, the stamp it carries into the stored data.
-% 2026-12-09: the subsection "RAW2DIGI: the way back" came here from chapter 13,
-% because in CMS the unpackers are the first modules of the HLT (and of the
-% offline reconstruction). It is written; the rest is still the skeleton. Its
-% table is the macro \fedRoundRows of example/FED/Standalone/fed_ledger.tex.
+% Written 2026-12-11 after Constitution.md rules A-E. The scripts, records and
+% logs of this stop are in example/HLT/, the technical companion is
+% chapter/chapter_14_HLT.md, and the CMSSW side (the 2025 HLT menu run on the
+% L1-accepted event) is chapter 14 of JitJetSW, linked from
+% example/HLT/CMSSW/README.md.
+% What this stop is: the second checkpoint, an ONLINE reconstruction: a lite
+% version of the OFFLINE reconstruction of Part III (chapters 15 to 26). It
+% unpacks the raw event, builds calorimeter jets, tracks, vertices, particles
+% and Particle-Flow jets, corrects them with the online tables and decides.
+% All numbers come from example/HLT/Standalone/hlt_ledger.tex (tables_HLT.py),
+% standalone_HLT.log, validate_HLT.log and plot_theory_HLT.json; the CMSSW
+% numbers are those of chapter 14 of JitJetSW (another event: its own seed).
+% KNOWN DEVIATION: the calorimeter-jet corrections are a stand-in
+% (release_HLT.py, CALO_STANDIN) until the payload AK4CaloHLT is dumped.
 % ---------------------------------------------------------------------------
 %% chapter-local shorthands
-\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
-\ifdefined\fedRoundRows\else\input{example/FED/Standalone/fed_ledger}\fi
+\providecommand{\akfour}{\code{ak4GenJets}\xspace}
+\providecommand{\kB}{\ensuremath{\,\mathrm{kB}}\xspace}
+\providecommand{\ms}{\ensuremath{\,\mathrm{ms}}\xspace}
+\providecommand{\um}{\ensuremath{\,\mu\mathrm{m}}\xspace}
+\input{example/HLT/Standalone/hlt_ledger}
 \chapter{The Second Checkpoint: High-Level Trigger}
 \chaptermark{The Second Checkpoint}
 \label{ch:second_checkpoint}
 
 \begin{journeybox}
-The second checkpoint is staffed by the same kind of officers who will later
-conduct the census, but in a hurry. They reconstruct the family quickly,
-calibrate it with an older table, and keep only about one crossing in a
-hundred of those the first guard let through. The family that passes
-carries the stamps of both checkpoints into the archive. \todo{Polish the
-metaphor paragraph (B1).}
+At the second checkpoint nobody stands at a gate. The parcels from the
+cavern arrive in a hall of computers at the surface, and there the family
+is opened and looked at properly for the first time. The officers are of
+the same school as the census takers who will meet the family later in
+the journey, and they do the same things in the same order: they read the
+parcels, find the footprints, follow the tracks to where the family set
+out, count the members, measure the jets, and correct what they measured.
+But they do each of it in a hurry, with a shorter rule book and an older
+table, and only as far as the question needs: is this family worth
+keeping? Of a hundred crossings the first guard lets through, they keep
+two or three. The family that passes is written to the archive with the
+stamps of both checkpoints, and everything else is deleted for good.
 \end{journeybox}
 
-\physicsline{from a hundred kilohertz to a few kilohertz; \code{RAW2DIGI}:
-the raw event unpacked into digis again; the HLT farm and its GPUs; paths, modules and filters; calorimeter jets and Particle-Flow
-jets online; online pileup mitigation and online jet energy corrections;
-prescales, streams and primary datasets; measuring a trigger efficiency.
-The one number to take away: \todo{the HLT jet of our event against the
-L1 jet of \cref{ch:first_checkpoint} and the jet of
-\cref{ch:family_photograph}, and the path that kept the event}.}
+\physicsline{the High-Level Trigger (HLT): \emph{online} reconstruction, a
+lite version of the \emph{offline} reconstruction of the next part;
+\code{RAW2DIGI}; paths, producers, filters and seeds; pulses fitted to
+rec-hits, towers, calorimeter jets; pixel tracks, vertices, tracks near
+the leading vertices; particle flow in a pocket; \rhoPU and the online jet
+energy corrections; prescales, datasets and streams; the efficiency of a
+path. The one number to take away: our jet of $99.8\GeV$ was $86.0\GeV$ for
+the first guard, is $72.1\GeV$ as a calorimeter jet and $92.9\GeV$ as a
+Particle-Flow jet, and that is $12.9\GeV$ above the threshold of
+\code{HLT\_PFJet80}, the path that keeps the event.}
 
 \section{What we will see at this stop}
 \label{sec:second_checkpoint:what_we_compute}
 
-% (C1-1) motivation, connected to the previous chapter
-\todo{Motivation (C1-1). \Cref{ch:first_checkpoint} let our event through on
-coarse towers. The HLT has the full event and a few hundred milliseconds:
-it runs a fast version of the reconstruction that the census of the next
-part will run, builds jets, corrects them with the online calibration and
-decides again. Give the four numbers to take away.}
+\Cref{ch:avatar_at_the_cavern} left the family as a raw event: $652$
+blocks, $2\,027.4\kB$, in which the towers that the first guard added up
+in \cref{ch:first_checkpoint} are now crystals and tiles one by one, and
+next to them are $95\,764$ pixels and half a million strips that the
+first guard never saw. The first decision was taken in four microseconds
+on $5\,760$ coarse towers. The second can afford to look at everything,
+and it has a few hundred milliseconds.
+
+The High-Level Trigger~\cite{CMS:2016ngn,CMS:2024aqx} is software. It runs
+the reconstruction programs of the experiment, the very ones that will
+process the stored event afterwards, in a configuration made for speed.
+This is why the book calls what happens here the \emph{online}
+reconstruction and what happens in the next part the \emph{offline}
+one. The online version is the lite one: three pixel-seeded tracking
+steps where offline runs a dozen, tracks only near the leading vertices,
+a jet correction derived once from simulation where offline adds
+residuals measured in data. Every step of this stop therefore has an
+offline chapter in which it is done again, slowly and completely, and we
+point to it each time: the local reconstruction to
+\cref{ch:weighing_the_avatars,ch:following_the_footprints,ch:where_the_family_set_out}, particle flow to \cref{ch:census_takers}, the
+treatment of the crowd to \cref{ch:the_police}, the clustering of jets to
+\cref{ch:the_inn}, and the corrections to
+\cref{ch:tax_office}. Here we want
+only as much of each as a decision needs.
+
+The script is \file{example/HLT/Standalone/standalone_HLT.py}. It reads
+the raw file of \cref{ch:avatar_at_the_cavern} and the Level-1 decision
+of \cref{ch:first_checkpoint}, runs six steps in ten seconds (unpacking;
+the seeds; calorimeter jets; tracks and vertices; particle flow and its
+jets; the decision of eighteen jet paths) and is configured with the
+thresholds of the 2025 menu and with the online correction tables of the
+experiment for Particle-Flow jets. Four numbers are to be taken away.
+The unpacked event is identical to the packed one, collection by
+collection. Of $1\,129$ pixel tracks and $31$ vertices, the trigger
+follows $172$ tracks at $3$ vertices, and the first of them is the
+family's own collision, found within $30\um$. Our jet is $72.1\GeV$ as a
+calorimeter jet and $92.9\GeV$ as a Particle-Flow jet, against $99.8\GeV$
+in the photograph of \cref{ch:family_photograph}. And six of the eighteen
+jet paths accept the event; the highest single-jet path among them is
+\code{HLT\_PFJet80}, because \code{HLT\_PFJet110} was never asked: its
+Level-1 seed missed by $4\GeV$ in \cref{ch:first_checkpoint}.
 
 \paragraph{The film.}
 \label{sec:second_checkpoint:animation}
-% (C1-2) one paragraph, at most one figure of key frames
-\todo{One paragraph on the fourteenth film of the playlist of \jitjetworld.}
+The fourteenth film of the playlist of \jitjetworld starts where the
+thirteenth ended, with the parcels arriving at the surface, and says at
+once what this stop is: a reconstruction in a hurry, a lite version of
+the offline one. Its eight scenes are the steps of the script
+(\cref{fig:second_checkpoint:stills}). The parcels are opened and
+compared with what was packed. A path is laid out as a chain, the cheap
+modules first, and the Level-1 jet is held against the seeds: eleven
+paths end there. Ten samples of a crystal become one energy. Towers
+appear around the axis of our jet and a first, cheap jet is made of
+them. A circle is drawn through pixel hits, the pixel tracks pile up at
+the vertices on the beam line, and only the tracks of three vertices are
+followed. Tracks and towers become particles and the jet is made a
+second time. The jet is corrected, level by level, past the threshold of
+$80\GeV$. And the list of paths turns green or grey; the census takers
+of \cref{ch:census_takers} will open the same parcels again.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{Key frames of the film, from
-\file{example/HLT/Standalone/animate_standalone_HLT_stills.pdf}.}
-\caption[Key frames of the animated High-Level-Trigger stage]{Key frames of
-the animated High-Level-Trigger stage. \todo{Caption.}}
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{HLT/Standalone/animate_standalone_HLT_stills.pdf}
+\caption[Key frames of the film of the second checkpoint]{Key frames of
+the film of this stop (\file{animate_standalone_HLT.py}), ten from its
+eight scenes: the parcels unpacked; a path; the seeds; the fit of a
+crystal; the calorimeter jet; the vertices; the tracks that are followed;
+the particles of our jet; the corrections; the decision. The dashed
+circle is $\Delta R<0.4$ around the axis of our jet; squares are
+calorimeter towers, and the dots of frame 8 are particles: red charged
+hadrons, green photons, blue neutral hadrons. Every number is read from
+the files of \file{standalone_HLT.py}.}
 \label{fig:second_checkpoint:stills}
 \end{figure}
 
 \paragraph{The picture to carry: a path.}
-% (C1-3) a sketch or diagram
-\todo{The picture to carry: one HLT path as a chain of modules and filters,
-the L1 seed at its head, the calorimeter jets, the Particle-Flow jets, the
-threshold at its end, and our event walking through it. TikZ in
-\file{chapter/tikz/hlt_*.tex}.}
+The unit of the HLT is the \emph{path}
+(\cref{fig:second_checkpoint:path_sketch}): a list of modules that is
+run in order and stops at the first filter that says no. A path begins
+with its \emph{seed}, the Level-1 bits it accepts, so that most paths end
+after a few microseconds. Then come the modules, ordered by cost. In a
+jet path the calorimeter jets come first, because they need no tracks
+and take milliseconds; only if one of them is above a loose threshold
+does the path pay for tracking and particle flow, which take most of the
+time of the farm. The last filter asks the question in the name of the
+path. An event is kept if at least one path accepts it. Two things in
+this picture return throughout the chapter: the order is an order of
+cost, and each filter is placed so that the next, more precise one can
+still correct its mistakes.
 
 \begin{figure}[htbp]\centering
-\placeholderfig{TikZ: an HLT jet path (\file{chapter/tikz/hlt_path.tex}).}
-\caption[The second checkpoint]{The second checkpoint. \todo{Caption.}}
+\resizebox{\textwidth}{!}{\input{chapter/tikz/hlt_path}}
+\caption[The second checkpoint: a path]{One path of the second
+checkpoint, \code{HLT\_PFJet80}. Boxes are producers, which make
+something; diamonds are filters, which decide. Grey: the cheap part.
+Orange: the expensive part, reached only through the calorimeter filter.
+Blue: what our event does at each module
+(\file{standalone_HLT.log}).}
 \label{fig:second_checkpoint:path_sketch}
 \end{figure}
 
 \paragraph{The number, three ways.}
 \label{sec:second_checkpoint:validation}
-% (C1-4) the agreement table, one or two paragraphs
-\todo{One or two paragraphs on the agreement table: the standalone script
-(online jets and online corrections ported to NumPy), the official package
-(\FASTJET and the online correction tables on the same inputs), and
-\CMSSW (the 2025 HLT menu of JitJetSW). How each column is produced is in
-the companion,}
+The algorithms of this stop are ports to NumPy, and each is checked
+against something that is not our code or against the truth that earlier
+stops stored (\cref{tab:second_checkpoint:numbers}, upper part;
+\file{validate_HLT.log}). Our evaluator of the correction tables gives,
+for the two jets that \CMSSW prints in its log, the factors that \CMSSW
+applied, to four digits. Our \antikt gives the same jets as ten lines of
+brute force. The first vertex is $30\um$ from the collision in which
+\cref{ch:ancestral_home} made the family. And of the family's $46$
+charged particles above $1\GeV$ inside the tracker, $44$ are found as
+tracks, with a resolution of $5\,\%$ in \pt. The lower part of the table
+puts our event next to the event of \CMSSW, which is another family in
+another crowd, reconstructed by the real menu: the numbers differ as two
+events differ, and agree in kind. One entry is marked with an asterisk.
+The table that corrects calorimeter jets online, \code{AK4CaloHLT}, is
+not public, and our script uses a stand-in read off the \CMSSW log until
+the real one is dumped (\cref{sec:second_checkpoint:caveats}); the
+Particle-Flow jets, on which the decision rests, use the real tables.
+How each number is produced is in the companion,
 \begin{center}
   \companion{chapter_14_HLT}
 \end{center}
 
 \begin{table}[htbp]\centering\small
-\caption[The second checkpoint obtained three ways]{The second checkpoint
-obtained three ways. \todo{Caption: what each column is.}}
+\caption[The second checkpoint: checks and the two events]{Upper part:
+checks of the standalone script against a reference: the factors \CMSSW
+prints for its own jets, a brute-force clustering, the true position of
+the collision. Lower part: our event (seed 1) next to the event of \CMSSW
+(run 1, event 1), which is a different event. $^\ast$: stand-in
+correction table.}
 \label{tab:second_checkpoint:numbers}
-\begin{tabular}{lrrr}\toprule
- & standalone & official & \CMSSW 2025 \\ \midrule
-our calorimeter jet online, raw / corrected [GeV] & \todo{} & \todo{} & \todo{} \\
-our Particle-Flow jet online, raw / corrected [GeV] & \todo{} & \todo{} & \todo{} \\
-online \rhoPU [GeV per unit area] & \todo{} & \todo{} & \todo{} \\
-online $H_T$ [GeV] & \todo{} & \todo{} & \todo{} \\
-jet paths fired & \todo{} & \todo{} & \todo{} \\
+\begin{tabular}{@{}lrr@{}}\toprule
+ & standalone & reference / \CMSSW 2025 \\ \midrule
+\hltNumbersRows
 \bottomrule
 \end{tabular}
 \end{table}
@@ -121,8 +213,8 @@ simulated events pass through exactly the code that data pass through.
 
 Our script takes it too. The script of the last stop,
 \file{example/FED/Standalone/standalone_FED.py}, wrote the raw event to a
-file (\file{example/FED/raw_mixed.dat}); its last step, which belongs to
-this stop and will move to the script of this chapter, reads the file back, finds the blocks
+file (\file{example/FED/raw_mixed.dat}); step~0 of the script of this
+stop reads the file back, finds the blocks
 from the lengths in their trailers, recomputes every checksum, unpacks,
 and compares channel by channel with what was packed
 (\cref{tab:second_checkpoint:roundtrip}). Every collection comes back
@@ -145,130 +237,793 @@ reconstructs from that copy.
 
 \begin{table}[!htb]\centering\footnotesize
 \caption[The round trip]{The round trip of our crossing
-(\file{example/FED/Standalone/standalone_FED.log}, step 7): what each packer was given, what the
+(\file{example/HLT/Standalone/standalone_HLT.log}, step 0): what each packer was given, what the
 unpacker returns from the file, and whether channel and content agree.}
 \label{tab:second_checkpoint:roundtrip}
 \begin{tabular}{@{}lrrl@{}}\toprule
 collection & packed & unpacked & \\ \midrule
-\fedRoundRows
+\hltRoundRows
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{From a hundred kilohertz to a few: HLT design}
+\subsection{From a hundred kilohertz to a few: paths on a farm}
 \label{sec:second_checkpoint:design}
-\todo{(C2-1) Software on a farm, with a time budget per event.
-(C2-2) TikZ: paths, modules and filters, the farm and its GPUs.
-(C2-3) The time budget $\langle t\rangle\le N_{\mathrm{cores}}/R_{\mathrm{L1}}$
-and the output rate.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the time per module for our event.}
+The first guard passes about $110\,000$ crossings a second. Storage and
+the offline computing can take a few thousand. Between them is a farm of
+about two hundred computers, each with two $64$-core processors and two
+graphics processors~\cite{CMS:2024aqx}, and one program that every core
+runs on one event at a time (\cref{fig:second_checkpoint:farm}). The
+constraint is arithmetic. If $N_{\mathrm{cores}}$ cores share an input
+rate $R_{\mathrm{L1}}$, the mean time per event is bounded,
+\begin{equation}
+  \langle t\rangle \;\le\; \frac{N_{\mathrm{cores}}}{R_{\mathrm{L1}}}
+  \;\approx\;\frac{25\,600}{110\ \mathrm{kHz}}\;\approx\;230\ms ,
+  \label{eq:second_checkpoint:budget}
+\end{equation}
+and the full offline reconstruction of one crossing with sixty
+collisions takes a hundred times longer. Nothing in the menu may be slow
+on average. A step may be slow only if it is rare, and that is what the
+order of a path arranges.
 
-\subsection{Jets online: calorimeter jets and Particle-Flow jets}
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/hlt_farm}}
+\caption[From the Level-1 accept to the streams]{From the Level-1 accept
+to storage. The event builder joins the blocks of
+\cref{ch:avatar_at_the_cavern} into one raw event; a process of the farm
+runs all paths of the menu on it; if one accepts, the raw event and the
+objects of the HLT go to a stream.}
+\label{fig:second_checkpoint:farm}
+\end{figure}
+
+The menu is the list of paths. The one \CMSSW runs on its event, the
+2025 menu of the release, has $898$ of them, $754$ with a name that
+begins with \code{HLT\_} or \code{DST\_}. A module that several paths
+ask for runs once, so that the cost of the menu is far less than the sum
+of its paths. The rate a path writes is
+\begin{equation}
+  R_{\mathrm{path}}=\frac{\mathcal{L}\,\sigma\,\varepsilon_{\mathrm{L1}}\,\varepsilon_{\mathrm{HLT}}}{f_{\mathrm{L1}}\,f_{\mathrm{HLT}}} ,
+  \qquad
+  \text{event kept}\;=\;\bigvee_{\text{paths}}\ \text{accept} ,
+  \label{eq:second_checkpoint:rate}
+\end{equation}
+with the luminosity $\mathcal{L}$, the cross section $\sigma$ of what
+the path selects, the efficiencies of seed and path, and two integers
+$f$, the \emph{prescales}: a path with prescale $f$ is run on one event
+in $f$ of those its seed lets through. A jet of $40\GeV$ is so common
+that \code{HLT\_PFJet40} is prescaled by a large factor and its events
+serve calibration; only the highest thresholds run with $f=1$. Our
+script, like the simulation, sets every prescale to one. An accepted
+event is written to the \emph{datasets} of the paths that accepted it,
+and datasets are grouped in \emph{streams}; some streams keep the raw
+event for later (parking), some keep only the objects of the HLT and no
+raw event at all (scouting)~\cite{CMS:2024zhe}.
+
+For our event the funnel is steep already at the seeds. Of the eighteen
+jet paths the script follows, $11$ stop at their seed and $7$ start
+their reconstruction; in the end $6$ accept, and the event goes to the
+datasets \code{JetMET0} and \code{JetMET1}. On the event of \CMSSW the
+whole menu behaves in the same way
+(\cref{fig:second_checkpoint:menu}): of $754$ paths $656$ stop at their
+seed, $98$ start and $33$ accept, $16$ of them on the two jets of the
+family.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=1,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[The menu as a funnel, and the time budget]{The menu as a funnel
+(\file{plot_theory_HLT.py}). Left: the paths of the 2025 menu on the
+event of \CMSSW. Middle: the eighteen jet paths of our script on our
+event. Right: \cref{eq:second_checkpoint:budget}, the mean time a farm
+may spend per event.}
+\label{fig:second_checkpoint:menu}
+\end{figure}
+
+\subsection{Pulses to towers to a first jet}
+\label{sec:second_checkpoint:local}
+The cheapest jet is made of calorimeter energy alone, and it must come
+first. But the unpacker returns no energies. For a crystal it returns ten
+samples, $25\,\mathrm{ns}$ apart, and in them is not only our crossing:
+the pulse of a crystal lasts longer than the distance between bunches,
+so that the samples hold the tails of earlier crossings and the rise of
+later ones (\cref{ch:crowd_on_the_road,ch:customs_form}). Online and
+offline, CMS solves this in the same way, and this is the first place
+where the checkpoint runs the method of \cref{ch:weighing_the_avatars} unchanged:
+the samples are written as a sum of pulses of known shape $p$, one for
+each crossing $b$, with unknown amplitudes,
+\begin{equation}
+  \chi^2=\sum_{i=1}^{10}\frac{\Big(s_i-\sum_{b}A_b\,p(t_i-25\,\mathrm{ns}\cdot b)\Big)^2}{\sigma_i^2} ,
+  \qquad A_b\ge 0 ,
+  \label{eq:second_checkpoint:multifit}
+\end{equation}
+and the energy of the rec-hit is the amplitude $A_0$ of our crossing
+times the calibration of the channel. The condition $A_b\ge0$ makes it a
+non-negative least-squares problem. For the crystals $b$ runs over ten
+crossings, $-5$ to $+4$~\cite{CMS:2020uim}; for the tiles of the HCAL
+over three, $-1$, $0$, $+1$, on eight time slices~\cite{CMS:2023hcalreco}.
+
+A crystal of our jet shows what the fit does. Its samples above pedestal
+are $1$, $-2$, $0$, $0$, $71$, $94$, $82$, $57$, $38$, $22$; the fit explains them with one pulse,
+that of our crossing, of amplitude $90$ counts, which at $52.0$~MeV a
+count is $4.68\GeV$. The crystal received $4.84\GeV$ in
+\cref{ch:customs_form}. A tile of the barrel is less clean: its slices
+hold $836$~fC before our pulse begins, and the fit assigns
+$9\,112$~fC to our crossing and $464$ to the next, $5.69\GeV$ for
+$5.96$ received. Summed over the event the effect is large
+(\cref{tab:second_checkpoint:rechits},
+\cref{fig:second_checkpoint:local}). The simple estimate, one sample for
+a crystal and two slices for a tile, would give the endcap tiles
+$7\,471\GeV$; the fit gives $3\,378$, and $3\,755$ were received in our
+crossing. The other fifteen crossings had put $9\,291\GeV$ there.
+
+\begin{table}[htbp]\centering\small
+\caption[Rec-hits: the fit against the simple estimate]{The local
+reconstruction of our crossing (\file{standalone_HLT.log}, step 2).
+Energies in GeV, summed over all rec-hits: the simple estimate (one
+sample, two slices), the fit of \cref{eq:second_checkpoint:multifit},
+what the channels received from our crossing and from the fifteen other
+crossings (\cref{ch:customs_form}). Last columns: the median of
+estimate over received for channels above $1\GeV$
+(\file{validate_HLT.log}).}
+\label{tab:second_checkpoint:rechits}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & rec-hits & simple & fit & received & other crossings & simple/rec. & fit/rec. \\ \midrule
+\hltRechitRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=2,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[Pulses fitted to rec-hits]{Local reconstruction
+(\file{plot_theory_HLT.py}). Left: the ten samples of a crystal of our
+jet and the amplitudes the fit assigns to the ten crossings. Middle and
+right: the energy of each rec-hit against the energy the channel
+received in our crossing, for the simple estimate (grey) and for the fit
+(red), crystals and tiles.}
+\label{fig:second_checkpoint:local}
+\end{figure}
+
+The $10\,134$ rec-hits are then added in \emph{towers}: a tower is one
+tile of the HCAL in $(\eta,\phi)$ and the crystals in front of it, and
+a rec-hit enters only above a threshold of its subdetector. Our event
+has $2\,389$ towers with $3\,347.7\GeV$ of transverse energy, $2\,149.5$
+of them in the HF. The towers above $0.3\GeV$, taken as massless
+particles, go to the \antikt algorithm with
+$R=0.4$~\cite{Cacciari:2008gp,Cacciari:2011ma} exactly as the particles
+of \cref{ch:family_photograph} did; how CMS clusters jets is the subject
+of \cref{ch:the_inn}. The result is $188$ calorimeter jets. The one on
+our axis has $33$ towers and a raw \pt of $55.2\GeV$, $47\,\%$ of it
+electromagnetic. It is a little over half of the true jet. A hadron
+leaves only about two thirds of its energy as signal in these
+calorimeters, the field of the magnet has swept the soft charged
+particles out of the circle, thresholds were applied three times (the
+readout of \cref{ch:avatar_at_the_cavern}, the rec-hit, the tower), and
+the crowd adds some of it back. Correcting this is
+\cref{sec:second_checkpoint:online_jec}. The path does not need
+precision here. It needs a number that is cheap and never too low for a
+jet it wants: \code{HLT\_PFJet80} asks for a corrected calorimeter jet
+above $50\GeV$, and ours has $72.1$.
+
+\subsection{Tracks and vertices, as few as possible}
+\label{sec:second_checkpoint:tracks}
+A calorimeter cannot tell which collision a deposit came from, and it
+measures hadrons badly. The tracker does both well and is the expensive
+part: our crossing has $28\,171$ pixel clusters and $148\,884$ strip
+clusters, and a track is a choice of about ten of them. Offline,
+\cref{ch:following_the_footprints} will find the tracks in a dozen passes, from the
+easiest to the hardest. Online the search is cut down by three
+decisions (\cref{fig:second_checkpoint:tracks_sketch}).
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/hlt_tracks}}
+\caption[Online tracking in five steps]{Online tracking. Left, across
+the beam: pairs of pixel hits (1) grow to three hits that define a
+circle (2) and to four (3). Right, along the beam: the pixel tracks meet
+at vertices; only the leading ones are kept (4), and only pixel tracks
+that come from them are followed into the strips (5).}
+\label{fig:second_checkpoint:tracks_sketch}
+\end{figure}
+
+First, tracks are sought in the pixel detector alone: four layers,
+close to the beam, with few hits per area. Pairs of hits in
+neighbouring layers that point to the beam line are joined; a third hit
+makes a circle, and in the field $B=3.8$~T a circle is a momentum,
+\begin{equation}
+  \pt\,[\mathrm{GeV}]=0.3\,B\,[\mathrm{T}]\,R\,[\mathrm{m}] ,
+  \label{eq:second_checkpoint:helix}
+\end{equation}
+so that a cut on \pt and on the distance $d_0$ of the circle from the
+beam line removes most wrong combinations before a fourth hit is asked
+for. Every pair can be tested independently of every other, which is why
+this step runs on graphics processors in CMS~\cite{Bocci:2020pmi}. In our
+event $331\,735$ pairs give $14\,041$ sets of three hits on a circle,
+and $1\,129$ pixel tracks remain: $373$ with four hits and $756$ with
+three.
+
+Second, the pixel tracks are sorted along the beam line into
+\emph{vertices}, and the vertices are ranked by
+\begin{equation}
+  S=\sum_{\text{tracks}}\min\!\big(\max(\pt,1\GeV),\,20\GeV\big)^2 ,
+  \qquad\text{kept if } S\ge0.3\,S_{\mathrm{first}} .
+  \label{eq:second_checkpoint:vertex}
+\end{equation}
+The square favours the collision with hard particles over the many soft
+ones, and the two limits keep one mismeasured track from deciding. Of
+our $64$ collisions in this crossing $31$ are found as vertices, and
+$3$ are kept, with $S=1\,177$, $442$ and $438\GeV^2$
+(\cref{fig:second_checkpoint:tracks}). The first is at
+$z=+0.154$~cm. \Cref{ch:crowd_on_the_road} placed the family's collision
+at $+0.157$. The other two are real collisions of the crowd, $1.3$ and
+$2.3$~mm away.
+
+Third, and this is the largest saving, only the pixel tracks within
+$0.3$~cm of a kept vertex are followed outwards through the strip
+layers and fitted: $189$ of $1\,129$. They become $172$ full tracks
+with $3.6$ pixel and $6.3$ strip hits on average, $70$ of them at the
+first vertex. The $28$ other vertices are not reconstructed further at
+all. Run with \code{--all-vertices}, the script follows $960$ tracks,
+and that is what offline does, for every collision. The price of the
+shortcut is that a track which does not point to a kept vertex does not
+exist for the HLT; for a displaced decay such as that of the family's
+$B$ hadrons (\cref{ch:children_producing_grandchildren}) the window is wide enough, for a
+long-lived particle it is not. Against the truth of
+\cref{ch:crowd_at_the_border}, $44$ of the $46$ charged particles of
+the family above $1\GeV$ are found, with a spread of $5\,\%$ in \pt;
+$12$ of the $13$ in our jet, carrying $62.5$ of their $66.9\GeV$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=3,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[Pixel tracks, vertices and full tracks]{Tracks and vertices
+(\file{plot_theory_HLT.py}). Left: where the pixel tracks meet the
+beam line, weighted as in \cref{eq:second_checkpoint:vertex}; triangles
+are vertices, red ones are kept, ticks below the axis are the true
+collisions of the crossing. Middle: the same within $8$~mm of the
+centre. Right: the \pt of the pixel tracks, of the full tracks, and of
+those in the circle of our jet.}
+\label{fig:second_checkpoint:tracks}
+\end{figure}
+
+\subsection{Jets online: particle flow in a pocket}
 \label{sec:second_checkpoint:online_jets}
-\todo{(C2-1) A calorimeter jet first because it is cheap, a Particle-Flow jet
-when the event deserves it.
-(C2-2) TikZ: the two kinds of jet on our event.
-(C2-3) The \antikt jet on online inputs and the regional reconstruction.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the online jets against the jet of chapter 7.}
+With tracks, the jet can be made again and better. The idea is the one
+of the census of \cref{ch:census_takers}, particle
+flow~\cite{CMS:2017yfk}: do not add up detector signals, but decide
+which particle made them, and measure each kind of particle where it is
+measured best. A charged hadron is measured by its track, to a few per
+cent, and not by the calorimeter, to several tens. Calorimeter energy is
+then needed only for what leaves no track
+(\cref{fig:second_checkpoint:pf_sketch}). The HLT runs the offline
+algorithm with fewer inputs. Our script runs a pocket version of it on
+towers, with one rule: around the tracks that enter a group of towers,
+the calorimeter is expected to hold
+\begin{equation}
+  E_{\mathrm{exp}}=r\sum_{\text{tracks}}p ,\qquad
+  E_{\mathrm{calo}}-E_{\mathrm{exp}}>1.2\sqrt{E_{\mathrm{exp}}\,[\mathrm{GeV}]}
+  \;\Rightarrow\;\text{neutral particles carry the excess} ,
+  \label{eq:second_checkpoint:pf}
+\end{equation}
+with $r=0.65$, the part of its momentum that a lone hadron of the
+family leaves in our towers. An excess is a photon as far as the ECAL
+part of the towers reaches and a neutral hadron beyond. A tower with no
+track nearby is a photon and a neutral hadron by its two parts, and in
+the HF, where there is no tracker, every tower is a particle.
+
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/hlt_pf}}
+\caption[The pocket particle flow]{Particle flow in four rules. Left: two
+charged hadrons, a photon and a neutron of a jet in the tracker and the
+calorimeters. Right: what the script does with tracks and towers. The
+real algorithm, with clusters, electrons, muons and a calibration of
+each, is in \cref{ch:census_takers}.}
+\label{fig:second_checkpoint:pf_sketch}
+\end{figure}
+
+The event becomes $2\,530$ particles
+(\cref{tab:second_checkpoint:particles}): the $172$ tracks, $288$
+photons, $587$ neutral hadrons and $1\,483$ particles of the HF. There are
+$102$ groups of tracks and towers, and $41$ of them hold an excess.
+Clustered as before, they give $181$ jets. Ours has $26$ particles and a
+raw \pt of $90.0\GeV$, where the calorimeter jet had $55.2$: the
+$16$ tracks alone carry $70.3\GeV$. The table also shows what a pocket
+costs. The true jet has $13$ photons with $22.8\GeV$ and we find $5$
+with $14.6$: a tower is too coarse to separate a photon from the hadron
+that enters next to it, which is what the clusters of crystals of
+\cref{ch:census_takers} are for. And $6$ of the $16$ tracks, with
+$18.6\GeV$, do not come from the family's vertex but from the two other
+kept vertices. Online, at this step, they stay in the jet; removing
+charged particles of other vertices is the work of the police of
+\cref{ch:the_police}.
+
+\begin{table}[htbp]\centering\small
+\caption[Particles online]{The particles of the pocket particle flow
+(\file{standalone_HLT.log}, step 4): in the event, in the Particle-Flow
+jet of ours, and in the true jet of \cref{ch:family_photograph}.
+$\sum\pt$ in GeV.}
+\label{tab:second_checkpoint:particles}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{event} & \multicolumn{2}{c}{our jet, online} & \multicolumn{2}{c}{our jet, true} \\
+ & $n$ & $\sum\pt$ & $n$ & $\sum\pt$ & $n$ & $\sum\pt$ \\ \midrule
+\hltParticleRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=4,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[The jets of the family, three times online]{Jets online
+(\file{plot_theory_HLT.py}). Left: the six jets of the family above
+$30\GeV$ as the first guard saw them, as calorimeter jets and as
+Particle-Flow jets, raw (open) and corrected (full), on the true jets
+(bars). Right: what our jet is made of, in truth and online, without
+and with the crowd.}
+\label{fig:second_checkpoint:jets}
+\end{figure}
 
 \subsection{Online pileup mitigation and jet energy corrections}
 \label{sec:second_checkpoint:online_jec}
-\todo{(C2-1) The online calibration is an older table and a faster method.
-(C2-2) TikZ: the factorised correction applied online.
-(C2-3) $\pt^{\mathrm{corr}}=C(\pt,\eta,\rhoPU,A)\,\pt^{\mathrm{raw}}$, with
-the offset of \cref{ch:crowd_on_the_road}.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the online response against the offline one.}
+A threshold is only as good as the scale of the jet it cuts on. The raw
+jet is wrong in two directions at once: the crowd has added energy, and
+the detector has lost some. Offline, the repair fills four chapters
+(\cref{ch:tax_office})
+and uses collision data. Online the same factorised
+scheme~\cite{CMS:2016lmd} is applied with tables made once, from
+simulation, before the data are taken
+(\cref{fig:second_checkpoint:jec_sketch}).
 
-\subsection{Measuring a trigger efficiency}
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{chapter/tikz/hlt_jec}}
+\caption[The correction of a jet, online and offline]{The factorised
+correction. Above: the levels the HLT applies to its Particle-Flow jets,
+with the factors of our jet. Below: the offline chain, with the chapters
+that derive each level; the orange levels need collision data and have
+no online counterpart.}
+\label{fig:second_checkpoint:jec_sketch}
+\end{figure}
+
+The first level removes the crowd. Its measure is \rhoPU, the median
+over the cells of a grid in $(y,\phi)$ of the transverse momentum per
+unit area~\cite{Cacciari:2007fd}, which \cref{ch:crowd_on_the_road}
+introduced on true particles; here it is computed on the particles of
+the HLT. The jet is then scaled by
+\begin{equation}
+  C_{\mathrm{L1}}=\max\!\Big(10^{-4},\;1-\frac{A}{\pt}\big[p_0+p_1\,\rhoPU\,(1+p_2\ln\pt)\big]\Big) ,
+  \qquad
+  \pt^{\mathrm{corr}}=C_{\mathrm{L1}}\,C_{\mathrm{L2}}(\pt C_{\mathrm{L1}},\eta)\;\pt^{\mathrm{raw}} ,
+  \label{eq:second_checkpoint:jec}
+\end{equation}
+where $A$ is the area of the jet and $p_0,p_1,p_2$ are numbers of the
+table in $118$ bins of $\eta$. The second level, $C_{\mathrm{L2}}$, is a
+function of $\log_{10}\pt$ with nine parameters in the same bins: the
+inverse of the response of the detector to a true jet, in simulation.
+The third level and the residual, which offline come from data, are $1$.
+
+For our event $\rhoPU=48.9\GeV$ per unit area on $198$ cells, and a jet
+of $A=0.503$ sits on $24.6\GeV$ of it. The table does not subtract that
+much, because \rhoPU is a median over the whole detector including the
+HF and the table knows how much of it reaches a jet at $\eta=-1.4$: our
+jet is scaled by $0.851$, from $90.0$ to $76.6\GeV$, and then by
+$C_{\mathrm{L2}}=1.213$ to $92.9\GeV$
+(\cref{fig:second_checkpoint:jec}). The family alone, without any crowd,
+gives $71.4\GeV$ raw and $86.5$ corrected. So the crowd added
+$18.6\GeV$, the offset level took $13.4$ of them away on average, and
+the event keeps a fluctuation of the crowd under our jet. The true jet
+has $99.8\GeV$. Without the offset level (\code{--no-l1fastjet}) the jet
+would be $108.9\GeV$ and the scalar sum of jets, $H_T$, would go from
+$258$ to $558\GeV$: an uncorrected trigger fires on the crowd.
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=5,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[The online corrections for Particle-Flow jets]{The table
+\code{AK4PFHLT} (\file{plot_theory_HLT.py}), with our jet as a star.
+Left: the offset level against raw \pt for three values of \rhoPU, and
+the plain subtraction $1-\rhoPU A/\pt$ (grey). Middle: the response
+level at four pseudorapidities. Right: both, against $\eta$, for three
+raw momenta at the \rhoPU of our event.}
+\label{fig:second_checkpoint:jec}
+\end{figure}
+
+\Cref{tab:second_checkpoint:jets} lists the six jets of the family. In
+the tracker the online jets are within about $15\,\%$ of the truth, on
+one event. In the HF they are low by a third: the two forward jets of
+$94.1$ and $60.5\GeV$ come out at $68.1$ and $39.5$. The offset level
+was derived for the pileup of the simulation it came from, and the
+forward crowd of our crossing is denser than that; the event of \CMSSW,
+with $\rhoPU=31.7$, has its forward jet of $115.9\GeV$ at $120.9$. A
+table made once cannot follow every crossing, and that is what the
+residual levels of \cref{sec:tax_office:residual} exist for.
+
+\begin{table}[htbp]\centering\small
+\caption[The jets of the family online]{The six jets of the family above
+$30\GeV$ at the two checkpoints (\file{validate_HLT.log}, check 7): the
+true jet, the Level-1 jet, the calorimeter jet raw and corrected
+(stand-in table), the Particle-Flow jet raw and corrected. \pt in GeV.}
+\label{tab:second_checkpoint:jets}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+ & true & $\eta$ & L1 & calo raw & calo & PF raw & PF & PF/true \\ \midrule
+\hltJetRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The decision, and measuring its efficiency}
 \label{sec:second_checkpoint:efficiency}
-\todo{(C2-1) An analysis needs the efficiency of the path it used, measured
-in data.
-(C2-2) TikZ: orthogonal datasets, tag-and-probe and the bootstrap of
-paths.
-(C2-3) $\varepsilon=N(\mathrm{ref}\wedge\mathrm{probe})/N(\mathrm{ref})$ and
-its binomial uncertainty.
-(C2-4) Numbers from the \code{-v} log.
-(C2-5) Plot: the turn-on of the path our event fired.}
+The last module of a path compares a number with a threshold
+(\cref{tab:second_checkpoint:paths}). \code{HLT\_PFJet40}, \code{60} and
+\code{80} are seeded by every crossing and accept our jet of $92.9\GeV$.
+\code{HLT\_PFJet110} would not have accepted it either, but that is not
+what stops it: its seed \code{L1\_SingleJet90} did not fire, because the
+first guard measured $86.0\GeV$, and the path ends before any
+reconstruction. The forward path fails on its Particle-Flow cut, the
+dijet path passes by half a \GeV, the path on $H_T$ comfortably.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption[The eighteen jet paths on our event]{The decision
+(\file{standalone_HLT.log}, step 5). For each path: its Level-1 seed,
+the calorimeter pre-filter, the value the last
+filter cuts on (the leading Particle-Flow jet; for \code{AK8} with
+$R=0.8$; for \code{DiPFJetAve} the mean of the two leading jets; for
+\code{PFHT} the sum of jets above $30\GeV$ within $|\eta|<2.5$), its
+margin over the threshold, and the verdict. GeV.}
+\label{tab:second_checkpoint:paths}
+\begin{tabular}{@{}lllrrl@{}}\toprule
+path & seed & calo filter & value & margin & \\ \midrule
+\hltPathRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+One event says yes or no. An analysis needs a probability: how often
+would a jet of a given true \pt have been kept? This
+\emph{efficiency} cannot be taken from the events of the path itself,
+since those all passed. It is measured on a \emph{reference} sample
+that was stored for another reason, a muon, or a jet path of lower
+threshold (\cref{fig:second_checkpoint:eff_sketch}),
+\begin{equation}
+  \varepsilon(\pt)=\frac{N(\text{reference}\wedge\text{probe})}{N(\text{reference})} ,
+  \qquad
+  \sigma_\varepsilon\simeq\sqrt{\frac{\varepsilon(1-\varepsilon)}{N(\text{reference})}} ,
+  \label{eq:second_checkpoint:efficiency}
+\end{equation}
+in bins of the offline jet \pt, and it is why the ladder of prescaled
+paths exists: each path measures the one above it. The curve rises from
+zero to one over a range set by how differently the trigger and the
+offline reconstruction measure the same jet. If the online jet is the
+true one times a scale $s$ with a Gaussian resolution $\sigma_{\!r}$,
+a threshold $T$ gives
+\begin{equation}
+  \varepsilon(\pt)=\tfrac12\,\mathrm{erfc}\!\left(\frac{T/(s\,\pt)-1}{\sqrt2\,\sigma_{\!r}}\right) ,
+  \label{eq:second_checkpoint:turnon}
+\end{equation}
+and a path with a seed is the product of two such curves. We have one
+event and cannot measure a curve; \cref{fig:second_checkpoint:turnon}
+draws \cref{eq:second_checkpoint:turnon} for assumed resolutions of
+$12\,\%$ online and $20\,\%$ at Level-1 with the scale $0.86$ of our
+jet, and it is a model, not a measurement. It explains the event all
+the same. At $99.8\GeV$ \code{HLT\_PFJet80} is on its plateau
+($\varepsilon=0.95$), and \code{HLT\_PFJet110} is at $0.08$, of which
+the seed alone is $0.41$: its seed is the slower of its two curves, so
+that the path becomes fully efficient only near $200\GeV$ where its own
+cut would be at $150$. A fast online reconstruction that resembles the
+offline one makes the rise steep, and that, and not the decision on any
+single event, is the argument for running particle flow in a trigger.
+
+\begin{figure}[htbp]\centering
+\resizebox{0.95\textwidth}{!}{\input{chapter/tikz/hlt_efficiency}}
+\caption[Measuring the efficiency of a path]{Left: the efficiency of a
+probe path is counted in a reference sample that did not need it.
+Right: the ladder of single-jet paths; each one is used by an analysis
+on its plateau and measures the rise of the next.}
+\label{fig:second_checkpoint:eff_sketch}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[page=6,width=\textwidth]{HLT/Standalone/theory_HLT.pdf}
+\caption[A model of the turn-on, and our event]{Left: the model of
+\cref{eq:second_checkpoint:turnon} for \code{HLT\_PFJet80} and for
+\code{HLT\_PFJet110} with its seed; the vertical line is the true \pt of
+our jet. Right: our jet at the four stages against the thresholds
+(\file{plot_theory_HLT.py}).}
+\label{fig:second_checkpoint:turnon}
+\end{figure}
 
 \paragraph{The recipe.}
-\todo{The recipe, step by step, that the standalone script runs.}
+\begin{enumerate}[nosep]
+  \item Read the raw file of \cref{ch:avatar_at_the_cavern}; find the
+    blocks, check lengths and checksums, unpack, compare with what was
+    packed.
+  \item Read the Level-1 bits; for each path, stop if its seed did not
+    fire.
+  \item Fit the pulses of crystals and tiles
+    (\cref{eq:second_checkpoint:multifit}); build towers; cluster them
+    with \antikt, $R=0.4$; compute \rhoPU; correct; apply the
+    calorimeter filters.
+  \item Cluster pixels and strips; build pixel tracks from pairs, a
+    circle (\cref{eq:second_checkpoint:helix}) and a fourth hit; find
+    and rank vertices (\cref{eq:second_checkpoint:vertex}); follow the
+    pixel tracks of the kept vertices through the strips and fit them.
+  \item Link tracks and towers; make particles
+    (\cref{eq:second_checkpoint:pf}); cluster them; compute \rhoPU on
+    them; correct the jets (\cref{eq:second_checkpoint:jec}).
+  \item Apply the last filter of each path; list the paths that accept,
+    their datasets and the stream.
+\end{enumerate}
 
 \section{The energy ledger: our jet at this stage}
 \label{sec:second_checkpoint:ledger}
-% (C3-1) the ledger table, "The same event in CMSSW", one figure page
-\todo{What the record \file{example/HLT/event_HLT.*} holds, and what the
-ledger says: the HLT jet is a quick copy of the census to come, and the
-stamp is the decision.}
+The record of this stop, \file{example/HLT/event_HLT.lhe}, is the record
+of \cref{ch:avatar_at_the_cavern} with five tables added: a summary, the
+calorimeter jets, the Particle-Flow jets, the vertices and the decision
+of every path. \Cref{tab:second_checkpoint:ledger} follows our jet
+through it. The second checkpoint is the first stop of the journey that
+measures the jet as an analysis will: with tracks, with particles, with
+a correction. Read from the top, the ledger is a sequence of better and
+better guesses at one number, $99.83\GeV$: $86.0$ from $81$ coarse
+towers, $55.2$ and then $72.1$ from the calorimeters alone, $90.0$ once
+the tracks are used, $76.6$ when the crowd is paid off, $92.9$ when the
+response is restored. None of these steps changed the event. The raw
+event that is written to storage is the one that arrived; what the HLT
+adds to it is a few kilobytes: its jets and the bits of its paths.
 
 \begin{ledgerboth}{The Second Checkpoint}{tab:second_checkpoint:ledger}{%
-\todo{What the two blocks are.}}
-\ledgerblock{Standalone (seed 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
-\ledgerrow{the L1 jet (chapter 12)}{\todo{}}{--}{--}{\todo{}}
-\ledgerrow{the HLT jet, raw}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
-\ledgerrow{the HLT jet, corrected online}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+Below the photograph \pt is what each stage says about the jet: the
+Level-1 jet of $81$ towers, the vector sum of the towers and of the
+tracks within $\Delta R<0.4$ of the axis, and the \antikt jets of towers
+and of particles, where $n_{\mathrm{const}}$ counts towers, tracks or
+particles. The corrected calorimeter jet of the standalone block uses a
+stand-in table (\cref{sec:second_checkpoint:caveats}).}
+\ledgerblock{Standalone (seed 1, \file{event_HLT.lhe})}
+\hltJetLedgerRows
 \ledgerblock{\CMSSW (run 1, event 1)}
-\ledgerrow{the photograph, \code{ak4GenJets} jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
-\ledgerrow{the HLT jet, corrected online}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\hltJetLedgerCmsswRows
 \end{ledgerboth}
+
+\Cref{tab:second_checkpoint:variants} repeats the last rows under three
+changes, each an option of the script. Without its crowd the jet is
+$86.5\GeV$ and five paths accept. Without the offset correction it is
+$108.9$, and a seventh path accepts, the forward one, on a jet that is
+half crowd. With tracks from all $31$ vertices the jet holds $26$
+tracks and $89.4\GeV$ of charged particles, more than the true jet has
+in total; \rhoPU rises to $66.5$ and the correction brings the jet back
+to $85.8$, but $H_T$ reaches $1\,402\GeV$ in an event whose true jets sum
+to a few hundred. So keeping only the leading vertices is more than a
+saving of time: it is the first pileup mitigation of the trigger.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption[Our jet under three changes]{Our jet and the decision under
+three changes (\file{hlt_ledger.txt}): \rhoPU of the particles, tracks
+in the circle ($n$ / $\sum\pt$), the calorimeter jet raw and corrected,
+the Particle-Flow jet raw, its two factors and its corrected \pt, $H_T$,
+and the number of the eighteen jet paths that accept. GeV.}
+\label{tab:second_checkpoint:variants}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+ & \rhoPU & tracks & calo raw & calo & PF raw & $C_{\mathrm{L1}}$ & $C_{\mathrm{L2}}$ & PF & $H_T$ & accept \\ \midrule
+\hltOurJetRows
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{The same event in \CMSSW.}
 \label{sec:second_checkpoint:cmssw_event}
-\todo{The 2025 HLT menu of JitJetSW on our event: the online jets and the
-paths fired, read from the log of the analyser.}
+The companion runs the 2025 menu of the release on its event with $995$
+collisions in sixteen crossings. Its raw event of $1\,734.1\kB$ in $678$
+blocks unpacks to $9\,713$ calorimeter rec-hits and $1\,958$ towers with
+$2\,195.6\GeV$. From $17\,842$ pixel clusters it builds $2\,251$ pixel
+tracks and $27$ vertices and keeps $3$; around them it reconstructs
+$270$ tracks, $262$ in the first pass and $8$ in a second that recovers
+tracks with a missing pixel hit, and its signal vertex is $26\um$ from
+the true one. Particle flow gives $1\,392$ particles with $2\,337.8\GeV$
+and $209$ jets, with $\rhoPU=31.7$. Its $b$ jet, $117.8\GeV$ in its
+photograph, of which $79.8$ are visible to a detector, was $93.5\GeV$ at
+Level-1 and is $64.7\to90.4\GeV$ as a calorimeter jet and
+$79.5\to83.8\GeV$ as a Particle-Flow jet. In that event the other jet of
+the family decides: the $\bar b$ jet went into the HF, $115.9\GeV$ true,
+and is $120.9\GeV$ online. It fired \code{L1\_SingleJet90}, and so
+\code{HLT\_PFJet110} accepts by $10.9\GeV$ while \code{HLT\_PFJet140}
+fails by $19.1$ (\cref{fig:second_checkpoint:cmssw}). Of the $754$ paths
+of the menu $33$ accept, in $45$ datasets and $31$ streams. Two
+families, two crowds: ours is kept by the path at $80$, the other by
+the path at $110$, and in both it is the first guard's measurement that
+set the ceiling.
 
 \begin{figure}[p]\centering
-\placeholderfig{Standalone display: \file{HLT/journey_HLT.pdf}.}\\[2mm]
-\placeholderfig{\CMSSW display: \file{HLT/CMSSW/hltAnalyzer_13_HLT.pdf}.}
-% when the files exist:
-% \ledgerdisplays
-%   {HLT/journey_HLT.pdf}{Standalone: ...}{fig:second_checkpoint:journey}
-%   {HLT/CMSSW/hltAnalyzer_13_HLT.pdf}{\CMSSW: ...}{fig:second_checkpoint:cmssw}
-\caption[The event at the HLT, standalone and \CMSSW]{The event at the
-HLT, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\ledgerdisplays{HLT/Standalone/pages/hlt_mixed_14_HLT_etaphi.png}{Standalone:
+the event as the HLT reconstructs it (\file{plot_display_HLT.py}).
+Squares: towers, coloured by transverse energy. Grey dots: pixel tracks;
+black dots: the $172$ full tracks. Red circles: Particle-Flow jets above
+$30\GeV$ with their corrected \pt; orange squares: calorimeter jets; open
+squares: Level-1 jets; dashed circles: the true jets of the
+family.}{fig:second_checkpoint:journey}{HLT/CMSSW/hlt_14_HLT_seed_ladders_run1_event1.png}{\CMSSW:
+the ladders of the jet paths of the 2025 menu on its event. Ticks are
+thresholds: green accepted, red stopped by a filter, grey stopped by
+the seed; the triangle is the value of the
+event.}{fig:second_checkpoint:cmssw}
+\caption[The event at the second checkpoint, standalone and
+\CMSSW]{The second checkpoint on the two events. Top: what was
+reconstructed, in the $(\eta,\phi)$ plane. Bottom: what was decided.}
 \label{fig:second_checkpoint:displays}
 \end{figure}
 
-\subsection{What this stop is, and what it is not}
+\paragraph{What this stop is, and what it is not.}
 \label{sec:second_checkpoint:caveats}
-\begin{itemize}
-  \item \todo{A checkpoint, not the census: the offline reconstruction of
-    \cref{ch:footprints} and \cref{ch:census_takers} is slower and better.}
-  \item \todo{The online corrections are not the offline ones.}
-  \item \todo{One event is one sample: the efficiency is the ensemble.}
-\end{itemize}
+It is the sequence of an HLT jet path, step for step, on the raw bytes
+of the last stop, with real algorithms at the places where a number is
+decided: the non-negative fit of the pulses, \antikt, the grid median
+\rhoPU, the ranking of the vertices, and the correction of the
+Particle-Flow jets from the tables of the experiment, which reproduce
+the factors of \CMSSW. The rest is ours and is listed in
+\file{release_HLT.py}. The pixel tracks are found by roads and a circle
+through three hits, not by the cellular automaton of the release, and
+the full tracks by a road and a circle fit, not by a Kalman filter;
+there is one tracking pass where the menu has two; and the hardest
+track of our jet, $14.3\GeV$ in truth and $14.2$ from its pixel hits
+alone, is $17.1\GeV$ after our strip fit. The particle flow is the
+pocket version on towers with its two numbers, $r=0.65$ and $1.2$,
+measured on our own event; it knows no electrons and no muons. We
+follow $18$ jet paths of $754$, with every prescale at one. And one
+table is missing: the correction of calorimeter jets, \code{AK4CaloHLT},
+is in the conditions database and not in any public text file, so that
+the script scales calorimeter jets with a stand-in read off thirteen
+jets of the \CMSSW log. Only the calorimeter pre-filters use it, none
+by a small margin, but the $72.1\GeV$ of this chapter will change when
+the real table is ported (the companion says how). What this stop is
+not, above all, is the census. It never reconstructed $28$ of the $31$
+vertices, it has no photon smaller than a tower, and its jet is
+corrected for a detector that exists only in simulation. Everything it
+did will be done again, on the same raw event, from
+\cref{ch:weighing_the_avatars} on.
 
 \section{Further reading}
 \label{sec:second_checkpoint:further_reading}
-The trigger system of CMS is described in \cite{CMS:2016ngn} and its
-Run-3 state, including the HLT on GPUs, in \cite{CMS:2024aqx}; the jet
-energy corrections the online ones descend from are in \cite{CMS:2016lmd}.
-\todo{Literature survey: the Run-3 HLT, online jets and corrections,
-scouting and parking.}
+The trigger system of CMS is described in~\cite{CMS:2016ngn} and its
+Run-3 state, with the farm and its graphics processors,
+in~\cite{CMS:2024aqx}; the pixel tracking on them
+in~\cite{Bocci:2020pmi}, and tracking and vertexing in general
+in~\cite{CMS:2014pgm}. The fit of overlapping pulses is
+in~\cite{CMS:2020uim} for the ECAL and in~\cite{CMS:2023hcalreco} for the
+HCAL. Particle flow is~\cite{CMS:2017yfk}; \antikt and its
+implementation~\cite{Cacciari:2008gp,Cacciari:2011ma}; the area-median
+subtraction~\cite{Cacciari:2007fd} and pileup mitigation in
+CMS~\cite{CMS:2020ebo}; the factorised jet energy
+corrections~\cite{CMS:2016lmd}. Scouting and parking, the two ways of
+keeping more events than the offline computing can reconstruct, are
+reviewed in~\cite{CMS:2024zhe}.
 
 \begin{pitfalls}
 \begin{itemize}[nosep]
-  \item \todo{Pitfall 1.}
-  \item \todo{Pitfall 2.}
+  \item \emph{``The HLT is a second, tighter cut on the Level-1 jet.''}
+    It never looks at the Level-1 jet again. It reconstructs the event
+    from the raw data and uses the first decision only as a seed.
+  \item \emph{``Online and offline reconstruction are different
+    programs.''} They are one program in two configurations. The online
+    one is the lite version: fewer tracking passes, fewer vertices, an
+    older calibration.
+  \item \emph{``A jet of $92.9\GeV$ passes every threshold below
+    $92.9$.''} It passes the paths whose seed fired. \code{HLT\_PFJet110}
+    was lost at the first checkpoint, by $4\GeV$, before the second one
+    began.
+  \item \emph{``The HLT jet is the jet.''} It is corrected with a table
+    from simulation, on tracks from three of $31$ vertices. Our forward
+    jet of $94.1\GeV$ is $68.1\GeV$ online.
+  \item \emph{``\rhoPU times the area is what the crowd put into the
+    jet.''} It is $24.6\GeV$ for our jet; the table subtracts $13.4$,
+    and the crowd had added $18.6$.
+  \item \emph{``Tracking online is a quicker fit of the same tracks.''}
+    The saving is in not looking: $189$ of $1\,129$ pixel tracks are
+    followed. A particle that does not point to a kept vertex is not
+    found, however clear its hits.
+  \item \emph{``The vertex with the most tracks is the hard
+    collision.''} The vertex at $z=1.08$~cm has $82$ pixel tracks and is
+    not kept; the family's has $58$. The ranking is by $\sum\pt^2$.
+  \item \emph{``Prescaled paths are unimportant.''} They are the
+    reference samples. Without \code{HLT\_PFJet80} nobody could measure
+    where \code{HLT\_PFJet110} becomes efficient.
+  \item \emph{``The event was accepted by a path, so the path is
+    efficient for it.''} One event has no efficiency. On the model of
+    \cref{fig:second_checkpoint:turnon} a jet like ours is kept by
+    \code{HLT\_PFJet110} eight times in a hundred.
+  \item \emph{``What the HLT reconstructed is stored.''} For most
+    streams the raw event is stored and the reconstruction is thrown
+    away; offline starts again from the bytes. Scouting is the
+    exception, and there the online reconstruction is final.
 \end{itemize}
 \end{pitfalls}
 
 \begin{exercises}
-\item \todo{Exercise 1.}
-\item \todo{Exercise 2.}
+\item With \cref{eq:second_checkpoint:budget}, how many cores does a
+  menu of $400\ms$ per event need at $110$~kHz? If tracking and particle
+  flow take $300\ms$ of it, which fraction of the Level-1 rate may reach
+  them in a farm of $25\,600$ cores, the rest costing $30\ms$?
+\item Take the samples of the crystal in
+  \cref{sec:second_checkpoint:local} and the pulse shape of
+  \cref{ch:customs_form}. Add a pulse of half the amplitude one crossing
+  earlier and solve \cref{eq:second_checkpoint:multifit} by hand for two
+  amplitudes. What does the single sample give?
+\item Run \code{standalone\_HLT.py -vv}. For the tile of the barrel in
+  the log, why does the fit assign charge to crossing $+1$ and none to
+  $-1$? Compare with the slices before the pulse.
+\item A track has hits at radii $2.9$, $6.8$ and $10.9$~cm with a
+  sagitta of $0.11$~mm. Use \cref{eq:second_checkpoint:helix} to find
+  its \pt. How does the relative uncertainty grow with \pt for a fixed
+  hit resolution, and why do the strips improve it?
+\item With the vertices of \file{event_HLT.lhe}, replace the limits
+  $1$ and $20\GeV$ of \cref{eq:second_checkpoint:vertex} by none. Does
+  the order change? Invent one mismeasured track that makes vertex~4
+  the first.
+\item Run \code{standalone\_HLT.py --all-vertices -v}. Explain each
+  change of \cref{tab:second_checkpoint:variants}: why do the photons of
+  our jet vanish, and why does $H_T$ grow five times while our jet
+  barely moves?
+\item From \cref{eq:second_checkpoint:pf}, compute the smallest photon
+  the pocket particle flow can find next to a charged hadron of $10$ and
+  of $100\GeV$. What sets the same limit in
+  \cref{ch:census_takers}?
+\item Evaluate \cref{eq:second_checkpoint:jec} for our jet with the
+  parameters printed by \code{release\_HLT.py}. At which \rhoPU would
+  the jet fall below $80\GeV$? Compare with the \rhoPU of the event of
+  \CMSSW.
+\item Run \code{standalone\_HLT.py --sample signal -v} and
+  \code{--no-l1fastjet -v}. Which paths change their verdict, and which
+  of the changes would an analysis notice?
+\item In \cref{eq:second_checkpoint:turnon}, take $T=110\GeV$ and
+  $s=1$. For which $\sigma_{\!r}$ is the path $99\,\%$ efficient at
+  $130\GeV$? What does a resolution twice as large cost an analysis in
+  events, if the spectrum falls like $\pt^{-5}$?
+\item A reference path has prescale $500$ and collects $2\,000$ events
+  in a bin where the probe is $90\,\%$ efficient. Use
+  \cref{eq:second_checkpoint:efficiency} for the uncertainty. Why is the
+  binomial formula wrong near $\varepsilon=1$, and what is used instead?
 \end{exercises}
 
 \subsection*{Open problems in the context of Phase-2 LHC}
 \label{sec:second_checkpoint:open_problems}
-\todo{Literature survey: the Phase-2 HLT, its input rate from the Phase-2
-Level-1 trigger~\cite{CMS:2020jkc}, heterogeneous computing, and
-pileup mitigation online at two hundred collisions.}
 \begin{enumerate}
-  \item \todo{Open problem 1.}
-  \item \todo{Open problem 2.}
+  \item \textbf{Seven times the input, the same kind of budget.} The
+    Phase-2 HLT~\cite{CMS:2021daq} receives $750$~kHz from the new
+    Level-1 trigger~\cite{CMS:2020jkc} and writes $7.5$~kHz, on events
+    with $200$ collisions. \Cref{eq:second_checkpoint:budget} with
+    today's code would need a farm several tens of times larger; the
+    plan rests on accelerators doing most of the reconstruction, and how
+    much of it can be moved, and validated there, is open.
+  \item \textbf{One code, many processors.} A module that runs on a
+    graphics processor in one node and on a CPU in the next does not
+    give bit-identical results. How to certify a trigger whose decision
+    may depend on where the event landed is new for the experiments.
+  \item \textbf{The crowd is no longer an offset.} The jets of the
+    Phase-2 menu are PUPPI jets, cleaned particle by particle
+    (\cref{ch:the_police}), and in the release of this book the offset
+    level of their correction table is the constant one. The whole
+    subtraction of \cref{eq:second_checkpoint:jec} moves into the
+    weights, and their calibration at the trigger, with a new endcap
+    calorimeter~\cite{CMS:2017jpq} and a new
+    tracker~\cite{CMS:2017lum}, has not been derived on data that do
+    not exist yet.
+  \item \textbf{No ladder.} The Phase-2 menu of the release has some
+    fifty paths, and its single-jet path asks for $520\GeV$; there is no
+    set of prescaled jet paths, no forward jet path and no dijet path
+    for the calibration of the HF. The paths with which Run~3 measures
+    its efficiencies and its jet energy scale, the six that kept our
+    event among them, remain to be designed for $200$ collisions.
+  \item \textbf{Tracks before the HLT.} With tracks at
+    $40$~MHz~\cite{CMS:2020jkc} the first checkpoint runs a particle
+    flow of its own, and the two checkpoints become alike. Which seed
+    is then efficient for which path, the question that decided our
+    event, has to be measured again from the start.
+  \item \textbf{Time as a fourth coordinate.} A timing layer separates
+    collisions that overlap along the beam line. Using it in
+    \cref{eq:second_checkpoint:vertex}, online, within the budget,
+    would let the trigger keep the right vertex where $31$ become
+    $130$; the algorithms are under study.
+  \item \textbf{When the online jet is the only jet.} Scouting stores
+    the objects of this chapter and no raw
+    event~\cite{CMS:2024zhe,Badaro:2020scouting}. An analysis on them
+    inherits the three kept vertices, the pocket of the particle flow
+    and a correction from simulation, and cannot redo any of it. How to
+    derive residual corrections and uncertainties for jets that were
+    never reconstructed offline is an active question already in Run~3.
 \end{enumerate}
-The family has passed both checkpoints and is written to the archive; the
-census begins at the next stop.
+The family has passed both checkpoints. Its raw event is written to the
+archive unchanged, two megabytes, with six stamps on it, the highest of
+them \code{HLT\_PFJet80}. The officers in a hurry made of our jet
+$92.9\GeV$ in ten seconds of our script and a few hundred milliseconds
+of theirs. At the next stop the census takers open the same parcels
+again, and take their time.

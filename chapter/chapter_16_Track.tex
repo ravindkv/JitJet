@@ -1,0 +1,210 @@
+% ---------------------------------------------------------------------------
+% Chapter 16: Following the Footprints: Tracks
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/Track/,
+% the technical companion is chapter/chapter_16_Track.md, and the CMSSW side
+% is chapter 16 of JitJetSW, linked from example/Track/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/track_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{Following the Footprints: Tracks}
+\chaptermark{Following the Footprints}
+\label{ch:following_the_footprints}
+
+\begin{journeybox}
+The charged members of the family left footprints on every layer of
+the tracker they crossed (\cref{ch:crowd_at_the_border}), and so did sixty
+other families. The second clerk of the census joins footprints into
+paths. He starts from three or four prints close to the road, guesses the
+curve, walks outwards layer by layer picking up the print that fits, and
+at the end fits the whole path at once. The easy walkers are found first
+and their prints are taken off the floor, and then he looks again for the
+slow ones, the ones who set out far from the road, and the ones who walk
+too close together to be told apart: inside our jet. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{pixel clusters and strip clusters; hit position and its uncertainty;
+seeding from pixel $n$-tuplets; the combinatorial Kalman filter; the
+track fit and smoothing; iterative tracking; the five helix parameters;
+impact parameters; tracking in the dense core of a jet; fakes and
+efficiency.
+The one number to take away: \todo{how many of the charged particles of our jet become tracks, and how much of its $\pt$ they carry}.}
+
+\section{What we will see at this stop}
+\label{sec:following_the_footprints:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+Two thirds of the energy of a jet is charged, and the tracker measures
+a charged hadron of a few GeV a hundred times better than the calorimeter
+of \cref{ch:weighing_the_avatars}. The tracks are also the only objects
+that point back to where a particle came from, which is what
+\cref{ch:where_the_family_set_out}, \cref{ch:the_police} and
+\cref{ch:registry_office} live on. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:following_the_footprints:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/Track/Standalone/animate_standalone_Track_stills.pdf}.}
+\caption[Key frames of the animated stage: tracks]{Key frames of the animated
+stage, tracks. \todo{Caption.}}
+\label{fig:following_the_footprints:stills}
+\end{figure}
+
+\paragraph{The picture to carry: a path through the layers.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: one track of our jet in the transverse plane: the seed in the pixel layers, the Kalman steps outwards and the smoothed helix. TikZ in
+\file{chapter/tikz/track_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: a path through the layers (\file{chapter/tikz/track_picture.tex}).}
+\caption[Following the Footprints: the picture to carry]{Following the Footprints: a path through the layers. \todo{Caption.}}
+\label{fig:following_the_footprints:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:following_the_footprints:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (a reference Kalman fit on the same hits (to be chosen: which package)) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_16_Track}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[Following the Footprints: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:following_the_footprints:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+pixel / strip clusters & \todo{} & \todo{} & \todo{} \\
+tracks, all / high purity & \todo{} & \todo{} & \todo{} \\
+tracks within $\Delta R<0.4$ of our jet & \todo{} & \todo{} & \todo{} \\
+$\sum\pt$ of the tracks of our jet [GeV] & \todo{} & \todo{} & \todo{} \\
+tracks of our jet matched to a charged particle of the photograph & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:following_the_footprints:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{From digis to hits: clustering and position}
+\label{sec:following_the_footprints:clusters}
+\todo{(C2-1) A particle fires several neighbouring pixels or strips, and its position is better than a pitch.
+(C2-2) TikZ: a pixel cluster with its charge sharing and the Lorentz drift.
+(C2-3) the charge-weighted position and its uncertainty; the template fit.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: cluster size and charge for the hits of our jet.}
+
+\subsection{Seeds: where a track starts}
+\label{sec:following_the_footprints:seeding}
+\todo{(C2-1) Three or four pixel hits already define a helix.
+(C2-2) TikZ: pixel triplets and quadruplets compatible with the beam spot.
+(C2-3) the helix through three points: curvature $\kappa=0.003\,B/\pt$ (GeV, T, cm).
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the seeds of our event per iteration.}
+
+\subsection{The Kalman filter: building and fitting}
+\label{sec:following_the_footprints:kalman}
+\todo{(C2-1) Walk outwards one layer at a time, predicting, picking a hit and updating.
+(C2-2) TikZ: predict, filter, smooth on three layers, with multiple scattering widening the window.
+(C2-3) $x_{k|k}=x_{k|k-1}+K_k\,(m_k-H_k x_{k|k-1})$, $K_k=C_{k|k-1}H_k^{T}(V_k+H_kC_{k|k-1}H_k^{T})^{-1}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the residuals and pulls of one track of our jet, layer by layer.}
+
+\subsection{Iterative tracking}
+\label{sec:following_the_footprints:iterations}
+\todo{(C2-1) Find the easy tracks first, remove their hits, and look again with looser seeds.
+(C2-2) TikZ: the ladder of iterations: prompt, low-\pt, displaced, jet core, muon-seeded.
+(C2-3) efficiency and fake rate per iteration.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: tracks of our event per iteration, and which iteration found the tracks of the B decay.}
+
+\subsection{Helix parameters and impact parameters}
+\label{sec:following_the_footprints:impact}
+\todo{(C2-1) Five numbers per track; two of them say how far from the road the particle set out.
+(C2-2) TikZ: the helix and the signed transverse impact parameter with respect to the jet axis.
+(C2-3) $\sigma(\pt)/\pt=a\,\pt\oplus b$ and $\sigma(d_0)=\sigma_0\oplus k/(\pt\sin^{1/2}\theta)$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the impact parameters of the tracks of our jet, B daughters highlighted.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:following_the_footprints:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/Track/event_Track.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{Following the Footprints}{tab:following_the_footprints:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{charged particles of the jet in the photograph}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{tracks of our jet}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{their $\sum\pt$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{their $\sum\pt$}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:following_the_footprints:cmssw_event}
+\todo{The tracking sequence of the \code{RECO} step of JitJetSW: \code{generalTracks} of our event with the iteration of each track, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{Track/journey_Track.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{Track/CMSSW/*_16_Track_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {Track/journey_Track.pdf}{Standalone: ...}{fig:following_the_footprints:journey}
+%   {Track/CMSSW/..._16_Track_etaphi_run1_event1.png}{\CMSSW: ...}{fig:following_the_footprints:cmssw}
+\caption[The event at this stage (tracks), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:following_the_footprints:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:following_the_footprints:caveats}
+\begin{itemize}
+  \item \todo{A standalone Kalman filter on our geometry, not the CMSSW pattern recognition with its hundreds of tuned cuts.}
+  \item \todo{Tracks see only the charged members.}
+  \item \todo{Efficiency in the core of a jet is an ensemble statement; ours is one jet.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:following_the_footprints:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2014pgm}.
+\todo{Literature survey: the tracking paper of Run 1, the Phase-1 pixel detector and its performance, mkFit, the Patatrack pixel tracks, DeepCore; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:following_the_footprints:open_problems}
+\todo{Literature survey: the Phase-2 tracker, tracks at Level-1, tracking at 200 pileup and timing layers.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The paths are drawn; the next stop follows them back to where each family set out.

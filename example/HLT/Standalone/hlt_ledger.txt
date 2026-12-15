@@ -1,0 +1,28 @@
+== signal (the family alone)
+raw event: 652 blocks, 575.6 kB, unpacked identical: True
+calorimeters: 5401 rec-hits, 1017 towers with 463.4 GeV, rho 2.68, 54 jets
+tracker: 1799 pixel and 8419 strip clusters, 67 pixel tracks, 2 vertices (1 kept), 45 full tracks
+particle flow: 759 particles with 514.4 GeV, rho 2.44, 70 jets
+our jet: true 99.83, L1 92.5, calo 44.5 -> 73.3, PF 71.4 x 0.996 x 1.217 -> 86.5 GeV
+decision: 5 of 18 jet paths accept: HLT_PFJet40 HLT_PFJet60 HLT_PFJet80 HLT_AK8PFJet80 HLT_PFHT180
+== mixed (with its crowd)
+raw event: 652 blocks, 2027.4 kB, unpacked identical: True
+calorimeters: 10134 rec-hits, 2389 towers with 3347.7 GeV, rho 41.86, 188 jets
+tracker: 28171 pixel and 148884 strip clusters, 1129 pixel tracks, 31 vertices (3 kept), 172 full tracks
+particle flow: 2530 particles with 3516.2 GeV, rho 48.87, 181 jets
+our jet: true 99.83, L1 86.0, calo 55.2 -> 72.1, PF 90.0 x 0.851 x 1.213 -> 92.9 GeV
+decision: 6 of 18 jet paths accept: HLT_PFJet40 HLT_PFJet60 HLT_PFJet80 HLT_AK8PFJet80 HLT_DiPFJetAve80 HLT_PFHT180
+== mixednol1_nol1 (no offset correction)
+raw event: 652 blocks, 2027.4 kB, unpacked identical: True
+calorimeters: 10134 rec-hits, 2389 towers with 3347.7 GeV, rho 41.86, 188 jets
+tracker: 28171 pixel and 148884 strip clusters, 1129 pixel tracks, 31 vertices (3 kept), 172 full tracks
+particle flow: 2530 particles with 3516.2 GeV, rho 48.87, 181 jets
+our jet: true 99.83, L1 86.0, calo 55.2 -> 90.6, PF 90.0 x 1.005 x 1.205 -> 108.9 GeV
+decision: 7 of 18 jet paths accept: HLT_PFJet40 HLT_PFJet60 HLT_PFJet80 HLT_PFJetFwd80 HLT_AK8PFJet80 HLT_DiPFJetAve80 HLT_PFHT180
+== mixedallvtx_allvtx (tracks of all 31 vertices)
+raw event: 652 blocks, 2027.4 kB, unpacked identical: True
+calorimeters: 10134 rec-hits, 2389 towers with 3347.7 GeV, rho 41.86, 188 jets
+tracker: 28171 pixel and 148884 strip clusters, 1129 pixel tracks, 31 vertices (3 kept), 960 full tracks
+particle flow: 2741 particles with 5111.7 GeV, rho 66.53, 194 jets
+our jet: true 99.83, L1 86.0, calo 55.2 -> 72.1, PF 88.8 x 0.794 x 1.217 -> 85.8 GeV
+decision: 6 of 18 jet paths accept: HLT_PFJet40 HLT_PFJet60 HLT_PFJet80 HLT_AK8PFJet80 HLT_DiPFJetAve80 HLT_PFHT180

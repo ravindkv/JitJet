@@ -1,0 +1,207 @@
+% ---------------------------------------------------------------------------
+% Chapter 25: The Registry Office: $b$-Tagging
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/BTag/,
+% the technical companion is chapter/chapter_25_BTag.md, and the CMSSW side
+% is chapter 25 of JitJetSW, linked from example/BTag/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/btag_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\hadflav}{\code{hadronFlavour}\xspace}
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Registry Office: $b$-Tagging}
+\chaptermark{The Registry Office}
+\label{ch:registry_office}
+
+\begin{journeybox}
+At the destination the registry office decides whether this really is
+the family in the photograph. It looks for the birthmarks the journey
+left: paths that set out off the road (\cref{ch:following_the_footprints}),
+the second meeting point with its heavy mass
+(\cref{ch:where_the_family_set_out}), a familiar face inside the jet
+(\cref{ch:familiar_faces}). For years the registrar ticked these off one
+by one; today a network looks at every member of the family at once and
+returns a single number between zero and one. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{what makes a $b$ jet: lifetime, mass, multiplicity, hard fragmentation,
+soft leptons; impact-parameter significance and track counting; the
+secondary-vertex taggers; DeepCSV, DeepJet, ParticleNet and the particle
+transformers; working points and mistag rates; scale factors from data;
+the flavour definition of the truth.
+The one number to take away: \todo{the tagger score of our jet, and the working points it passes, against its true flavour $\hadflav=5$ of \cref{ch:family_photograph}}.}
+
+\section{What we will see at this stop}
+\label{sec:registry_office:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+Our jet has carried a B~hadron since \cref{ch:children_getting_married},
+and nothing downstream has used it. The flavour is what makes this jet a
+signal for the top quark and the Higgs boson, and identifying it is the
+last decision of the reconstruction. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:registry_office:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/BTag/Standalone/animate_standalone_BTag_stills.pdf}.}
+\caption[Key frames of the animated stage: $b$-tagging]{Key frames of the animated
+stage, $b$-tagging. \todo{Caption.}}
+\label{fig:registry_office:stills}
+\end{figure}
+
+\paragraph{The picture to carry: the birthmarks.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: our jet in the transverse plane: the primary vertex, the displaced tracks with their impact parameters, the secondary vertex and the soft lepton. TikZ in
+\file{chapter/tikz/btag_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: the birthmarks (\file{chapter/tikz/btag_picture.tex}).}
+\caption[The Registry Office: the picture to carry]{The Registry Office: the birthmarks. \todo{Caption.}}
+\label{fig:registry_office:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:registry_office:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (the published network evaluated with ONNX Runtime on the same inputs) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_25_BTag}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Registry Office: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:registry_office:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+tracks of our jet with $d_0/\sigma_{d_0}>2$ & \todo{} & \todo{} & \todo{} \\
+secondary vertex: mass [GeV] / flight significance & \todo{} & \todo{} & \todo{} \\
+soft lepton in the jet & \todo{} & \todo{} & \todo{} \\
+tagger scores of our jet (which taggers: \todo{}) & \todo{} & \todo{} & \todo{} \\
+working points passed & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:registry_office:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{What makes a $b$ jet recognisable}
+\label{sec:registry_office:lifetime}
+\todo{(C2-1) A B~hadron lives 1.5 ps, weighs 5 GeV, decays to five charged particles and takes most of the jet's momentum.
+(C2-2) TikZ: a $b$, a $c$ and a light jet side by side.
+(C2-3) $\langle L\rangle=\beta\gamma c\tau\simeq 0.45\,\mathrm{mm}\times p/m$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the lifetime observables of our jet against the three flavours.}
+
+\subsection{Impact parameters and track counting}
+\label{sec:registry_office:ip}
+\todo{(C2-1) The simplest tagger is one number per track.
+(C2-2) TikZ: the sign of the impact parameter from the jet axis.
+(C2-3) $S=d_0/\sigma_{d_0}$; the jet probability from the negative side.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the signed significances of the tracks of our jet.}
+
+\subsection{From vertices to networks}
+\label{sec:registry_office:networks}
+\todo{(C2-1) Combine everything, then stop engineering variables.
+(C2-2) TikZ: the inputs of DeepJet and of a particle transformer.
+(C2-3) the score $P(b)+P(bb)+P(\mathrm{lepb})$ and the discriminant $b$ against $c$, light.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the history of light-jet rejection at 70\% efficiency.}
+
+\subsection{Working points, efficiencies and mistags}
+\label{sec:registry_office:wp}
+\todo{(C2-1) A tag is a cut on a score.
+(C2-2) TikZ: the ROC curve with three working points.
+(C2-3) $\varepsilon_b$ at mistag $10\%$, $1\%$, $0.1\%$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the ROC of the tagger with our jet's score marked.}
+
+\subsection{Scale factors: calibrating the registrar}
+\label{sec:registry_office:sf}
+\todo{(C2-1) The efficiency in data is not that of simulation.
+(C2-2) TikZ: $t\bar t$ dilepton and muon-enriched samples.
+(C2-3) $\mathrm{SF}_b=\varepsilon_b^{\mathrm{data}}/\varepsilon_b^{\mathrm{MC}}$ and the event weight.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the scale factors against $\pt$.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:registry_office:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/BTag/event_BTag.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Registry Office}{tab:registry_office:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{our jet, corrected (chapter 24)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{true flavour (chapter 7)}{5}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{tagger score}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{tagger score}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:registry_office:cmssw_event}
+\todo{The tag infos and the discriminators of our jet in the release (\code{pfDeepFlavourJetTags}, ParticleNet, the particle transformer), read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{BTag/journey_BTag.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{BTag/CMSSW/*_25_BTag_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {BTag/journey_BTag.pdf}{Standalone: ...}{fig:registry_office:journey}
+%   {BTag/CMSSW/..._25_BTag_etaphi_run1_event1.png}{\CMSSW: ...}{fig:registry_office:cmssw}
+\caption[The event at this stage ($b$-tagging), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:registry_office:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:registry_office:caveats}
+\begin{itemize}
+  \item \todo{The standalone side computes the classical observables and evaluates a published network; it trains nothing.}
+  \item \todo{One score is not an efficiency.}
+  \item \todo{The energy of the jet is untouched here; the ledger gains a label.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:registry_office:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2017wtu}, \cite{Bols:2020bkb}, \cite{Qu:2019gqs}, \cite{Qu:2022mxj}, \cite{CMS:2012feb}.
+\todo{Literature survey: heavy-flavour identification in Run 2, DeepJet, ParticleNet, ParT, the Run 3 tagger notes, calibration methods; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:registry_office:open_problems}
+\todo{Literature survey: tagging with the extended tracker to $|\eta|<4$, with timing, and at Level-1.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The family is recognised; being a $b$ family, it is entitled to an allowance.

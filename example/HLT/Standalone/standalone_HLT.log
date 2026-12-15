@@ -1,0 +1,139 @@
+[0] RAW2DIGI: raw_mixed.dat, 652 blocks, 2,076,056 bytes = 2027.4 kB; the file is the one chapter 13 wrote: True
+       pixel digis            packed    95,764  unpacked    95,764  identical  
+       strip digis            packed   514,983  unpacked   514,983  identical  
+       ECAL frames (EB, EE)   packed     2,669  unpacked     2,669  identical  
+       ECAL trigger primitives packed     4,032  unpacked     4,032  identical  
+       ECAL selective-readout flags packed     3,600  unpacked     3,600  identical  
+       preshower strips       packed    24,680  unpacked    24,680  identical  
+       HB, HE frames          packed     5,737  unpacked     5,737  identical  
+       HF frames              packed     1,728  unpacked     1,728  identical  
+       HCAL trigger primitives packed     4,824  unpacked     4,824  identical  
+       CSC strip digis        packed     3,040  unpacked     4,496  identical  1456 more with zero samples: the other strips of the boards that were read
+       CSC wire digis         packed       175  unpacked       175  identical  
+       DT digis               packed       132  unpacked       132  identical  
+       RPC digis              packed        17  unpacked        17  identical  
+       GEM digis              packed        74  unpacked        74  identical  
+       Level-1 towers         packed     5,760  unpacked     5,760  identical  
+       Level-1 jets           packed         8  unpacked         8  identical  
+       Level-1 algorithm bits packed        48  unpacked        48  identical  final OR 1
+[1] THE SEEDS: 48 of 465 Level-1 algorithms fired; L1 jets [GeV]: 86.0 at (-1.35, -2.75), 72.0 at (-3.58, 0.65), 59.0 at (0.22, -0.83), 58.0 at (-2.11, -1.35)
+       L1_SingleJet60: fired, margin +26.0 GeV
+       L1_SingleJet90: did not fire, margin -4.0 GeV
+       L1_SingleJet120: did not fire, margin -34.0 GeV
+       L1_SingleJet180: did not fire, margin -94.0 GeV
+       of the 18 jet paths followed, 7 start their reconstruction and 11 stop at their seed: HLT_PFJet110, HLT_PFJet140, HLT_PFJet200, HLT_PFJet260, HLT_PFJet320, HLT_PFJet400, HLT_PFJet450, HLT_PFJet500, HLT_PFJet550, HLT_PFJetFwd140, HLT_AK8PFJet140
+[2] CALORIMETER JETS: rec-hits by a fit of pulses with non-negative amplitudes; towers; anti-kT R = 0.4; rho; corrections
+       EB: 1,837 rec-hits, sum E 279.3 GeV, sum ET 193.2, max ET 3.23; above the tower threshold 614; fit 279.3 GeV against 506.5 of the simple estimate and 296.2 received in our crossing; other crossings 605.0
+       EE: 832 rec-hits, sum E 504.4 GeV, sum ET 116.3, max ET 6.69; above the tower threshold 327; fit 504.4 GeV against 1176.1 of the simple estimate and 447.6 received in our crossing; other crossings 1785.4
+       HB: 1,932 rec-hits, sum E 676.2 GeV, sum ET 500.4, max ET 6.56; above the tower threshold 519; fit 676.2 GeV against 877.1 of the simple estimate and 428.8 received in our crossing; other crossings 589.4
+       HE: 3,805 rec-hits, sum E 3377.5 GeV, sum ET 630.9, max ET 4.91; above the tower threshold 1,994; fit 3377.5 GeV against 7470.6 of the simple estimate and 3754.7 received in our crossing; other crossings 9291.4
+       HF: 1,728 rec-hits, sum E 75768.9 GeV, sum ET 2114.8, max ET 17.26; above the tower threshold 1,573
+       towers: 2,389 with 3347.7 GeV of ET (barrel 479.5, endcap 718.7, HF 2149.5); EM / HAD 913.5 / 2434.1
+       rho = 41.86 GeV per unit area (median of 198 cells of 0.317); a jet of area 0.503 holds 21.0 GeV of it
+       188 jets from 1,892 towers above 0.3 GeV; above 30 GeV: 37 raw, 6 corrected; 8 fail the identification; CORRECTIONS: STAND-IN, the payload AK4CaloHLT is not public
+       calo jet   72.1 GeV (raw   55.2 x 0.777 x 1.680) at (-1.39, -2.77), 33 towers, EM fraction 0.47  <- true jet 99.8
+       calo jet   64.1 GeV (raw   92.4 x 0.649 x 1.069) at (-3.36, +0.62), 16 towers, EM fraction 0.17  <- true jet 94.1
+       calo jet   53.9 GeV (raw   41.8 x 0.747 x 1.728) at (+0.27, -0.77), 28 towers, EM fraction 0.75  <- true jet 48.1
+       calo jet   50.6 GeV (raw   48.1 x 0.606 x 1.739) at (-2.14, -1.25), 18 towers, EM fraction 0.56  <- true jet 40.7
+       calo jet   35.1 GeV (raw   63.7 x 0.481 x 1.147) at (-3.42, +1.43), 16 towers, EM fraction 0.27  <- true jet 60.5
+       calo jet   33.5 GeV (raw   28.0 x 0.622 x 1.923) at (-0.52, +0.29), 23 towers, EM fraction 0.06
+       calo jet   28.3 GeV (raw   36.8 x 0.368 x 2.093) at (-2.45, -2.47), 15 towers, EM fraction 0.24  <- true jet 46.4
+       calo jet   24.2 GeV (raw   21.5 x 0.502 x 2.246) at (-0.93, -2.28), 21 towers, EM fraction 0.60
+[3] TRACKS AND VERTICES: pixel clusters -> doublets -> three or four hits on a helix -> vertices -> full tracks around the kept ones
+       28,171 pixel clusters from 95,764 pixels; 148,884 strip clusters from 508,099 written strips
+       331,735 doublets, 14,041 triplets on a circle from the beam line, 14,041 distinct sets of three or four hits, 9,752 pass pT > 0.9 GeV and the fit; 373 quadruplets, 756 triplets kept of 1768 (they point to a vertex; 137 of them take part in the vertices): 1,129 pixel tracks, 63 above 10 GeV
+       31 pixel vertices; kept (sum pT^2 >= 0.3 x the first): 3
+       vertex 0: z = +0.1540 cm, 58 tracks, sum pT^2 = 1177.4 GeV^2  kept
+       vertex 1: z = +0.2877 cm, 33 tracks, sum pT^2 = 441.7 GeV^2  kept
+       vertex 2: z = -0.0733 cm, 15 tracks, sum pT^2 = 438.1 GeV^2  kept
+       vertex 3: z = +1.0777 cm, 82 tracks, sum pT^2 = 240.7 GeV^2
+       vertex 4: z = +6.7868 cm, 28 tracks, sum pT^2 = 207.8 GeV^2
+       vertex 5: z = -7.3622 cm, 3 tracks, sum pT^2 = 128.3 GeV^2
+       vertex 6: z = -0.3073 cm, 34 tracks, sum pT^2 = 119.8 GeV^2
+       vertex 7: z = -2.9461 cm, 10 tracks, sum pT^2 = 89.0 GeV^2
+       iteration 0: 189 pixel tracks within 0.3 cm of a kept vertex; 172 full tracks (151 above 1 GeV), sum pT 469.4 GeV; 3.6 pixel and 6.3 strip hits on average; at the first vertex (1 mm): 70 tracks, 236.8 GeV
+[4] PARTICLE FLOW: a track is a charged hadron; calorimeter energy the tracks do not explain is neutral
+       charged hadron         172  sum pT    469.4 GeV
+       photon                 288  sum pT    215.6 GeV
+       neutral hadron         587  sum pT    656.3 GeV
+       HF hadronic            771  sum pT   1526.9 GeV
+       HF electromagnetic     712  sum pT    648.0 GeV
+       all 2,530 particles, sum pT 3516.2 GeV; 102 groups of tracks and towers (1318 GeV of tracks on 1304 GeV of towers), 41 with an excess
+       rho = 48.87 GeV per unit area; 181 jets; above 30 GeV: 44 raw, 6 corrected (payload AK4PFHLT)
+       PF jet   92.9 GeV (raw   90.0 x 0.851 x 1.213) at (-1.42, -2.71), 26 particles: charged 0.78, photons 0.16, neutral 0.06, HF 0.00  <- true jet 99.8
+       PF jet   68.1 GeV (raw   94.4 x 0.664 x 1.087) at (-3.36, +0.62), 28 particles: charged 0.00, photons 0.00, neutral 0.00, HF 1.00  <- true jet 94.1
+       PF jet   59.3 GeV (raw   64.4 x 0.716 x 1.284) at (-2.10, -1.25), 21 particles: charged 0.52, photons 0.24, neutral 0.24, HF 0.00  <- true jet 40.7
+       PF jet   55.3 GeV (raw   56.6 x 0.850 x 1.148) at (+0.29, -0.79), 16 particles: charged 0.54, photons 0.46, neutral 0.00, HF 0.00  <- true jet 48.1
+       PF jet   50.7 GeV (raw   55.5 x 0.661 x 1.381) at (-2.47, -2.51), 19 particles: charged 0.38, photons 0.16, neutral 0.47, HF 0.00  <- true jet 46.4
+       PF jet   39.5 GeV (raw   65.2 x 0.532 x 1.139) at (-3.40, +1.45), 29 particles: charged 0.00, photons 0.00, neutral 0.00, HF 1.00  <- true jet 60.5
+       PF jet   29.6 GeV (raw   34.0 x 0.709 x 1.228) at (-0.93, +2.02), 11 particles: charged 0.82, photons 0.07, neutral 0.11, HF 0.00
+       PF jet   28.4 GeV (raw   37.4 x 0.516 x 1.468) at (+4.92, +1.75), 16 particles: charged 0.00, photons 0.00, neutral 0.00, HF 1.00
+[5] THE DECISION
+       leading: PF jet 92.9, second 68.1, forward 68.1, AK8 107.0, calo jet 72.1, average 80.5, HT 258.1 GeV
+       HLT_PFJet40          seed L1_ZeroBias              accept    value   92.9, margin  +52.9 GeV
+       HLT_PFJet60          seed L1_ZeroBias              accept    value   92.9, margin  +32.9 GeV
+       HLT_PFJet80          seed L1_ZeroBias              accept    value   92.9, margin  +12.9 GeV
+       HLT_PFJet110         seed L1_SingleJet90           seed     
+       HLT_PFJet140         seed L1_SingleJet90           seed     
+       HLT_PFJet200         seed L1_SingleJet120          seed     
+       HLT_PFJet260         seed L1_SingleJet180          seed     
+       HLT_PFJet320         seed L1_SingleJet180          seed     
+       HLT_PFJet400         seed L1_SingleJet180          seed     
+       HLT_PFJet450         seed L1_SingleJet180          seed     
+       HLT_PFJet500         seed L1_SingleJet180          seed     
+       HLT_PFJet550         seed L1_SingleJet180          seed     
+       HLT_PFJetFwd80       seed L1_SingleJet60_FWD2p5    PF cut    value   68.1, margin  -11.9 GeV
+       HLT_PFJetFwd140      seed L1_SingleJet90_FWD2p5    seed     
+       HLT_AK8PFJet80       seed L1_ZeroBias              accept    value  107.0, margin  +27.0 GeV
+       HLT_AK8PFJet140      seed L1_SingleJet90           seed     
+       HLT_DiPFJetAve80     seed L1_ZeroBias              accept    value   80.5, margin   +0.5 GeV
+       HLT_PFHT180          seed L1_HTT120er              accept    value  258.1, margin  +78.1 GeV
+       6 of 18 paths accept; 11 stopped by their seed, 1 by a filter; datasets JetMET0, JetMET1; stream PhysicsJetMET0
+[6] OUR JET, Delta R < 0.4 around the axis of chapter 7
+       true jet 99.83 GeV; Level-1 jet 86.0 GeV; towers in the circle: 49 with 64.0 GeV (EM 29.2, HAD 34.8)
+       calo jet: raw 55.2 x 0.777 x 1.680 = 72.1 GeV
+       tracks in the circle: 16 with 70.3 GeV; from the first vertex 10 with 51.7 GeV; the hardest 17.1 GeV
+       PF jet: 26 particles (16 charged hadron 70.3, 5 photon 14.6, 5 neutral hadron 5.5), raw 90.0 x 0.851 x 1.213 = 92.9 GeV
+
+-vv: the circle of our jet
+   tower (-1.349, -2.749): ET  12.70 GeV = EM  9.38 + HAD  3.32, 18 rec-hits
+   tower (-1.435, -2.836): ET   5.40 GeV = EM  2.19 + HAD  3.21, 12 rec-hits
+   tower (-1.522, -2.836): ET   4.49 GeV = EM  0.00 + HAD  4.49, 3 rec-hits
+   tower (-1.785, -2.531): ET   3.96 GeV = EM  0.75 + HAD  3.21, 4 rec-hits
+   tower (-1.175, -2.749): ET   3.83 GeV = EM  0.38 + HAD  3.45, 3 rec-hits
+   tower (-1.349, -2.574): ET   3.28 GeV = EM  3.07 + HAD  0.21, 10 rec-hits
+   tower (-1.349, -2.662): ET   2.45 GeV = EM  2.45 + HAD  0.00, 6 rec-hits
+   tower (-1.435, -3.098): ET   2.33 GeV = EM  1.50 + HAD  0.83, 7 rec-hits
+   tower (-1.349, -2.836): ET   2.12 GeV = EM  1.84 + HAD  0.27, 12 rec-hits
+   tower (-1.261, -2.749): ET   2.12 GeV = EM  0.40 + HAD  1.71, 8 rec-hits
+   track pT  17.13 GeV (pixels alone  14.17), eta -1.336, phi -2.724, z0 +0.065 cm (-892 um from the vertex), 3 + 6 hits, charge +1
+   track pT  11.26 GeV (pixels alone  10.45), eta -1.389, phi -2.771, z0 +0.164 cm (+99 um from the vertex), 3 + 7 hits, charge -1
+   track pT   8.09 GeV (pixels alone   8.23), eta -1.444, phi -2.717, z0 +0.330 cm (+1760 um from the vertex), 4 + 4 hits, charge +1
+   track pT   5.20 GeV (pixels alone   5.38), eta -1.359, phi -2.715, z0 +0.101 cm (-527 um from the vertex), 3 + 7 hits, charge -1
+   track pT   4.74 GeV (pixels alone   4.54), eta -1.289, phi -2.704, z0 -0.078 cm (-2323 um from the vertex), 4 + 4 hits, charge -1
+   track pT   4.45 GeV (pixels alone   4.31), eta -1.583, phi -2.597, z0 +0.146 cm (-76 um from the vertex), 4 + 9 hits, charge -1
+   track pT   3.94 GeV (pixels alone   3.45), eta -1.405, phi -2.812, z0 +0.231 cm (+771 um from the vertex), 3 + 5 hits, charge +1
+   track pT   3.18 GeV (pixels alone   3.31), eta -1.540, phi -2.525, z0 +0.158 cm (+44 um from the vertex), 4 + 5 hits, charge +1
+   track pT   2.86 GeV (pixels alone   3.20), eta -1.565, phi -2.623, z0 +0.168 cm (+143 um from the vertex), 4 + 5 hits, charge -1
+   track pT   2.59 GeV (pixels alone   2.22), eta -1.480, phi -2.690, z0 +0.465 cm (+3112 um from the vertex), 4 + 5 hits, charge +1
+   track pT   1.90 GeV (pixels alone   1.82), eta -1.653, phi -2.648, z0 +0.166 cm (+120 um from the vertex), 4 + 8 hits, charge +1
+   track pT   1.16 GeV (pixels alone   1.12), eta -1.586, phi -2.431, z0 +0.286 cm (+1322 um from the vertex), 3 + 7 hits, charge +1
+   particle charged hadron  pT  17.13 GeV at (-1.336, -2.724)
+   particle photon          pT  11.61 GeV at (-1.381, -2.770)
+   particle charged hadron  pT  11.26 GeV at (-1.389, -2.771)
+   particle charged hadron  pT   8.09 GeV at (-1.444, -2.717)
+   particle charged hadron  pT   5.20 GeV at (-1.359, -2.715)
+   particle charged hadron  pT   4.74 GeV at (-1.289, -2.704)
+   particle charged hadron  pT   4.45 GeV at (-1.583, -2.597)
+   particle charged hadron  pT   3.94 GeV at (-1.405, -2.812)
+   particle neutral hadron  pT   3.45 GeV at (-1.175, -2.749)
+   particle neutral hadron  pT   3.21 GeV at (-1.785, -2.531)
+   particle charged hadron  pT   3.18 GeV at (-1.540, -2.525)
+   particle charged hadron  pT   2.86 GeV at (-1.565, -2.623)
+   particle charged hadron  pT   2.59 GeV at (-1.480, -2.690)
+   particle charged hadron  pT   1.90 GeV at (-1.653, -2.648)
+   EB crystal: samples above pedestal 1 -2 0 0 71 94 82 57 38 22; amplitudes of crossings -5..+4: 0 0 0 0 0 90 0 0 0 0; x 52.0 MeV = 4.68 GeV (the one sample: 4.89; received 4.84)
+   HB channel (depth 1): charge of slices 1..8 [fC] 836 -150 297 -113 5858 2510 762 408; pulses of crossings -1, 0, +1 [fC]: 0 9112 464; = 5.69 GeV (two slices: 5.86; received 5.96)
+   HE channel (depth 4): charge of slices 1..8 [fC] 41 -70 292 116 9797 3473 1129 404; pulses of crossings -1, 0, +1 [fC]: 208 15040 0; = 9.40 GeV (two slices: 9.30; received 8.86)
+
+mixed: our jet 99.83 GeV true -> L1 86.0 -> calo 72.1 -> PF 92.9 GeV; 6 of 18 jet paths accept, highest single-jet path HLT_PFJet80  [9.6 s]

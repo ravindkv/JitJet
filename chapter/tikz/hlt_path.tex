@@ -1,0 +1,33 @@
+% chapter 14, the picture to carry: one path of the second checkpoint, HLT_PFJet80, as a chain of producers (boxes) and
+% filters (diamonds), with the cheap steps first. Our event walks through it. Numbers: standalone_HLT.log.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  p/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=15mm,text width=2.25cm},
+  f/.style={draw,diamond,aspect=1.5,fill=blue!10,align=center,inner sep=1pt,font=\scriptsize,text width=1.5cm},
+  nt/.style={font=\scriptsize,align=center},
+  no/.style={font=\scriptsize,text=red!70!black}]
+\node[p,fill=green!12] (raw) at (0,0) {\textbf{raw event}\\$652$ blocks\\$2\,027$ kB};
+\node[f] (seed) at (2.9,0) {\textbf{seed}\\L1 bit set?};
+\node[p] (unp) at (5.7,0) {\textbf{unpack}\\\texttt{RAW2DIGI}\\calorimeters};
+\node[p] (calo) at (8.5,0) {\textbf{calo jets}\\rec-hits, towers,\\anti-$k_T$, corrections};
+\node[f] (cf) at (11.4,0) {\textbf{filter}\\calo jet\\$>50$?};
+\node[p,fill=orange!12] (trk) at (2.9,-3.3) {\textbf{tracks}\\pixel tracks,\\vertices, full tracks\\near the vertices};
+\node[p,fill=orange!12] (pf) at (5.7,-3.3) {\textbf{particle flow}\\tracks $+$ towers\\$\to$ particles};
+\node[p,fill=orange!12] (pfj) at (8.5,-3.3) {\textbf{PF jets}\\anti-$k_T$, \rhoPU,\\corrections};
+\node[f] (pff) at (11.4,-3.3) {\textbf{filter}\\PF jet\\$>80$?};
+\node[p,fill=green!12] (acc) at (14.4,-3.3) {\textbf{accept}\\dataset \texttt{JetMET},\\stream, storage};
+\draw[->,thick] (raw) -- (seed); \draw[->,thick] (seed) -- (unp); \draw[->,thick] (unp) -- (calo); \draw[->,thick] (calo) -- (cf);
+\draw[->,thick] (cf.south) -- ++(0,-0.6) -| (trk.north);
+\draw[->,thick] (trk) -- (pf); \draw[->,thick] (pf) -- (pfj); \draw[->,thick] (pfj) -- (pff); \draw[->,thick] (pff) -- (acc);
+\foreach \n in {seed,cf}{\draw[->,red!70!black] (\n.north) -- ++(0,0.5) node[above,no]{no: stop};}
+\draw[->,red!70!black] (pff.south) -- ++(0,-0.5) node[below,no]{no: stop};
+% our event
+\node[nt,text=blue!70!black,anchor=east] at (2.2,-1.0) {\texttt{L1\_ZeroBias}: yes};
+\node[nt,text=blue!70!black] at (8.5,-1.05) {ours: $55.2\to72.1\GeV$};
+\node[nt,text=blue!70!black,anchor=west] at (12.75,0.0) {$72.1>50$: yes};
+\node[nt,text=blue!70!black] at (2.9,-4.45) {$1\,129\to31\to172$};
+\node[nt,text=blue!70!black] at (5.7,-4.45) {$2\,530$ particles};
+\node[nt,text=blue!70!black] at (8.5,-4.45) {ours: $90.0\to92.9\GeV$};
+\node[nt,text=blue!70!black,anchor=west] at (12.3,-2.35) {$92.9>80$: yes};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-1.2,2.0) -- (12.4,2.0) node[midway,above=4pt,nt]{cheap: milliseconds, on every seeded event};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (1.6,-5.2) -- (12.4,-5.2) node[midway,below=4pt,nt]{expensive: most of the time of the farm, only on events that passed the filter above};
+\end{tikzpicture}

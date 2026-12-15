@@ -52,13 +52,13 @@ detector of \cref{ch:crossing_the_border}, where it will be smeared,
 split, merged with the crowd of \cref{ch:crowd_on_the_road} and
 reassembled from tracks and calorimeter cells, we take its photograph,
 the \emph{generator-level jet}, and every reconstructed jet of
-\crefrange{ch:the_inn}{ch:registry_office_top} will be judged by how well it
+\crefrange{ch:the_inn}{ch:next_pilgrimage} will be judged by how well it
 reproduces that photograph. The cone around the quark was our own
 bookkeeping; the photograph is taken by the algorithm the experiment
 uses, \antikt with $R=0.4$ run on the stable particles, exactly as the
 \code{GenJet} producers of \CMSSW run it, and it is the reference of the
-jet energy corrections of \crefrange{ch:paying_for_uninvited}{ch:the_receipt}
-and of every flavour efficiency of \cref{ch:footprints}. This stop builds
+jet energy corrections of \cref{ch:tax_office}
+and of every flavour efficiency of \cref{ch:registry_office}. This stop builds
 that photograph by hand: the sequential recombination with its distance,
 the three choices that change the picture without changing the family,
 and then the question the journey box asks, who decides that the jet is
@@ -156,7 +156,7 @@ circle is round and centred on the hard core, and a soft particle at the
 edge belongs or does not belong by its distance to that core alone. Two
 things in the picture matter for everything that follows. The circle is
 a choice three times over: its radius, $0.4$ for the small jets of this
-book and $0.8$ for the boosted ones of \cref{ch:three_families}; whether
+book and $0.8$ for the boosted ones of \cref{ch:next_pilgrimage}; whether
 the neutrino inside it is counted, which CMS does not, because the
 detector will not see it and a calibration against a photograph with
 neutrinos would ask the detector to measure what it cannot; and the
@@ -658,9 +658,9 @@ when a soft particle is added, removed or shifted: so the underlying
 event of \cref{ch:uninvited_cousins} and the pile-up of
 \cref{ch:crowd_on_the_road} add momentum to a circle of known area
 without redrawing it, which is what the subtraction of
-\cref{ch:paying_for_uninvited} needs, and the detector's response to a
+\cref{sec:tax_office:offset} needs, and the detector's response to a
 jet becomes a function of one radius, which is what the calibration of
-\cref{ch:fair_price} needs. It is infrared and collinear safe like its two
+\cref{sec:tax_office:mctruth} needs. It is infrared and collinear safe like its two
 siblings, so the cross section of a jet is a prediction of perturbative
 QCD; and it is a sequential algorithm with the same $N\ln N$ bookkeeping,
 so it costs nothing more~\cite{Cacciari:2011ma,Salam:2009jx}. What it
@@ -717,7 +717,7 @@ them: $42$ \akfour jets in our event, $11$ above $10\GeV$ and $6$ above
 $30$, the two $b$ jets and four gluon and quark jets from the shower and
 the secondary scatterings of \cref{ch:uninvited_cousins}. The $30\GeV$
 of an analysis is a fourth choice made later, in
-\cref{ch:paying_for_uninvited}, and the number of jets a photograph holds
+\cref{sec:tax_office:offset}, and the number of jets a photograph holds
 depends on it more than on anything in this chapter.
 
 \paragraph{The numbers.} Page~1 of \file{theory_genjets.pdf}
@@ -791,7 +791,7 @@ the first unsigned and from the hadrons, the second signed and from the
 partons of status 71 to 79, \PYTHIA's copies of the final partons as they
 enter the hadronisation, which the standalone record carries as the rows
 the strings were built from. The hadron label is what the $b$-tagging
-efficiencies of \cref{ch:footprints} are measured
+efficiencies of \cref{ch:registry_office} are measured
 against~\cite{CMS:2017wtu}; the parton label is what a gluon jet and a
 quark jet are told apart by in a calibration, and the two disagree
 whenever a gluon splits into a heavy pair, which is a quarter of all
@@ -1259,7 +1259,7 @@ carry their caveats:
     a definition, and a different generator, tune or decay model gives a
     different one for the same hard event; the $21.5\GeV$ of gluons and
     underlying event in our jet are \PYTHIA's shower and CP5's
-    multiparton interactions, and \cref{ch:paying_for_uninvited} will
+    multiparton interactions, and \cref{sec:tax_office:offset} will
     correct the reconstructed jet towards \emph{this} picture, not
     towards the quark.
   \item \textbf{The \akfournonu convention is CMS's.} ATLAS calibrates
@@ -1461,7 +1461,7 @@ the status codes and \code{SlowJet}.
 The photograph is a convention, and the High-Luminosity LHC will stretch
 every convention in it: jets at two hundred collisions per crossing need
 a reference whose own ambiguities are smaller than the corrections of
-\crefrange{ch:paying_for_uninvited}{ch:the_receipt}, and measurements of
+\cref{ch:tax_office}, and measurements of
 $t\bar t+b\bar b$, $Z+b$ and $H\to b\bar b$ at the precision of
 \cite{Azzi:2019yne} need a flavour definition that a calculation can
 share with the experiment. Each of the following can be started with
@@ -1501,26 +1501,26 @@ the scripts of this chapter.
     adds $0.9\GeV$ per unit of area per collision at the generator level,
     $0.6$ after the detector, before subtraction.
     With the profile of the ensemble and the pileup density of
-    \cref{ch:paying_for_uninvited}, find the radius at which the
+    \cref{sec:tax_office:offset}, find the radius at which the
     family's own radiation lost outside equals the pileup fluctuation
     inside, as a function of the jet \pt; the question, raised for Run~2
     in \cite{CMS:2016lmd} and open for Phase~2, is whether $0.4$ is still
     the right photograph for a $100\GeV$ $b$ jet at $\langle\mu\rangle=200$.
   \item \textbf{Truth for substructure.} The $\bar b$'s \akeight jet
     holds three B~hadrons and two families; the boosted top of
-    \cref{ch:three_families} will hold three partons' families in one
+    \cref{ch:next_pilgrimage} will hold three partons' families in one
     circle, and its truth definition, which partons and which hadrons
     belong, is as much a convention as this chapter's. With the
     constituent table and the ghosts of the \akeight jets, define the
     ``truth'' of a two-family jet three ways, by the ghosts, by the
     status-23 partons and by IFN, and measure how often they agree; the
     question is which definition the substructure taggers of
-    \cref{ch:three_families} should be calibrated against at the HL-LHC.
+    \cref{ch:next_pilgrimage} should be calibrated against at the HL-LHC.
   \item \textbf{Generator dependence of the photograph.} The $21.5\GeV$
     of gluons and underlying event in the reference jet are \PYTHIA's
     and CP5's, and a different shower or tune moves the reference by a
     GeV without touching the quark; the jet energy corrections of
-    \cref{ch:paying_for_uninvited} inherit that GeV as a flavour and
+    \cref{sec:tax_office:offset} inherit that GeV as a flavour and
     generator uncertainty~\cite{CMS:2016lmd}. With the \code{full} mode of
     the validation script under different tunes and showers, measure the
     spread of the mother's \akfournonu response; the Phase-2 question,

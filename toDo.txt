@@ -104,5 +104,13 @@ nicely fits in the mass-differences of bottom (4 GeV) vs top (173 GeV).
 
 + Pitfalls, FAQ, what this stop is in footnote
 
++ The references from "Further Reading" should be cited in the main text at the respective
+places then we can remove the "Further Reading" section. 
+
 + Vertical & horizontal review
 
++ On the film for the book: the idea was motivated by my MSc study days in 2011-12 where
+Prof. Desdeep Sahdev at IIT Kanpur taught us computational physics in which he always 
+emphasised the need for a better physics visualisation of mathematical formulae. At that
+time we used Mayavi python package. A decade later, with AI agents, converting each idea
+into a film became absolutley feasible. 

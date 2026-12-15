@@ -1,0 +1,220 @@
+% ---------------------------------------------------------------------------
+% Chapter 30: The Next Pilgrimage: The Top Family
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/TTbar/,
+% the technical companion is chapter/chapter_30_TTbar.md, and the CMSSW side
+% is chapter 30 of JitJetSW, linked from example/TTbar/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/ttbar_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Next Pilgrimage: The Top Family}
+\chaptermark{The Next Pilgrimage}
+\label{ch:next_pilgrimage}
+
+\begin{journeybox}
+The $b$ family has arrived, and on the same road the next pilgrimage
+sets out. A top quark does not live long enough to marry: it decays to a
+$b$ and a $W$, and the $W$ to two more quarks, so three families leave
+the ancestral home together. If the top was slow they take three inns,
+and each is a journey we already know. If it was fast they crowd into
+one large inn of $R=0.8$. Everything that happened to our $b$ jet
+happens to them too, but now the mass of the household matters, so they
+visit the barber, who trims what the crowd and the cousins left on them,
+and they are counted head by head: one, two or three. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{$pp\to t\bar t$ and the top decay; resolved and boosted topologies,
+$\Delta R\simeq 2m/\pt$; AK8 PUPPI jets; grooming: soft drop, trimming,
+pruning; substructure: $N$-subjettiness, energy correlators, the Lund
+plane; top tagging from $\tau_{32}$ and a mass window to ParticleNet and
+transformers, mass decorrelation; the jet mass scale and resolution;
+what changes at each stop of this book for a large-radius jet.
+The one number to take away: \todo{the soft-drop mass and $\tau_{32}$ of our top jet against the $172.5\GeV$ and the three quarks it started from}.}
+
+\section{What we will see at this stop}
+\label{sec:next_pilgrimage:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+The journey of this book was made by one $b$ jet of $R=0.4$. The same
+road is travelled by every other jet, and the one that differs most is
+the boosted top: three partons in one jet, a mass that carries the
+physics, and a sensitivity to pileup and the underlying event that
+grows as $R^2$ for the momentum and faster for the mass. This stop walks the whole road again, quickly, and
+says at each earlier stop what is different. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:next_pilgrimage:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/TTbar/Standalone/animate_standalone_TTbar_stills.pdf}.}
+\caption[Key frames of the animated stage: the top family]{Key frames of the animated
+stage, the top family. \todo{Caption.}}
+\label{fig:next_pilgrimage:stills}
+\end{figure}
+
+\paragraph{The picture to carry: three families, one inn.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: a resolved and a boosted top decay in $(\eta,\phi)$, with the $R=0.8$ jet and its three prongs. TikZ in
+\file{chapter/tikz/ttbar_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: three families, one inn (\file{chapter/tikz/ttbar_picture.tex}).}
+\caption[The Next Pilgrimage: the picture to carry]{The Next Pilgrimage: three families, one inn. \todo{Caption.}}
+\label{fig:next_pilgrimage:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:next_pilgrimage:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (FastJet and fastjet-contrib (soft drop, N-subjettiness) on the same particles) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_30_TTbar}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Next Pilgrimage: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:next_pilgrimage:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+top quark $\pt$ [GeV] and $\Delta R$ of its three quarks & \todo{} & \todo{} & \todo{} \\
+AK8 jet of the photograph: $\pt$ / mass [GeV] & \todo{} & \todo{} & \todo{} \\
+reconstructed AK8 PUPPI jet: $\pt$ / mass [GeV] & \todo{} & \todo{} & \todo{} \\
+soft-drop mass [GeV], $\tau_{32}$ & \todo{} & \todo{} & \todo{} \\
+top-tagger score & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:next_pilgrimage:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{From $pp\to t\bar t$ to a single jet}
+\label{sec:next_pilgrimage:boosted}
+\todo{(C2-1) The decay products of a heavy particle come closer as it gets faster.
+(C2-2) TikZ: the opening angle against $\pt$.
+(C2-3) $\Delta R\simeq 2m/\pt$: merged in $R=0.8$ above $\pt\simeq 400\GeV$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the fraction of tops contained in one jet against $\pt$.}
+
+\subsection{The same journey with a larger inn}
+\label{sec:next_pilgrimage:same_journey}
+\todo{(C2-1) Stop by stop: what changes for an AK8 jet.
+(C2-2) TikZ: the road of this book with the stops that differ marked.
+(C2-3) pileup $\propto R^2$ in $\pt$; mass shift $\delta m^2\simeq\rhoPU\,\pt\,R^4\,\pi/2$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the two ledgers side by side: $b$ jet and top jet.}
+
+\subsection{The barber shop: grooming}
+\label{sec:next_pilgrimage:grooming}
+\todo{(C2-1) Remove what is soft and at wide angle, and the mass becomes that of the top.
+(C2-2) TikZ: the declustering of a jet and the soft-drop condition.
+(C2-3) $\dfrac{\min(p_{T,1},p_{T,2})}{p_{T,1}+p_{T,2}}>z_{\mathrm{cut}}\Big(\dfrac{\Delta R_{12}}{R_0}\Big)^{\beta}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the mass of our top jet before and after grooming, stage by stage.}
+
+\subsection{Counting the heads: substructure}
+\label{sec:next_pilgrimage:substructure}
+\todo{(C2-1) Three prongs or one.
+(C2-2) TikZ: the axes of $N$-subjettiness on our jet.
+(C2-3) $\tau_N=\dfrac{1}{d_0}\sum_k p_{T,k}\min_i\Delta R_{i,k}$, $\tau_{32}=\tau_3/\tau_2$; the Lund plane.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: $\tau_{32}$ and the Lund plane of our jet.}
+
+\subsection{The registry office for three families}
+\label{sec:next_pilgrimage:tagging}
+\todo{(C2-1) From a mass window and $\tau_{32}$ to mass-decorrelated networks.
+(C2-2) TikZ: the inputs of a constituent-based tagger.
+(C2-3) background rejection at fixed efficiency; decorrelation from the mass.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the tagger scores of our jet.}
+
+\subsection{Calibrating the mass}
+\label{sec:next_pilgrimage:jms}
+\todo{(C2-1) A mass has its own scale and resolution.
+(C2-2) TikZ: the merged $W$ peak in semileptonic $t\bar t$.
+(C2-3) $m\to m\times\mathrm{JMS}$, smeared by JMR; from the $W$ and top peaks in data.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the jet mass scale and resolution in data and simulation.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:next_pilgrimage:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/TTbar/event_TTbar.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Next Pilgrimage}{tab:next_pilgrimage:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{the top quark (matrix element)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{the AK8 jet of the photograph}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{the reconstructed AK8 PUPPI jet, raw}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{corrected}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{groomed (soft drop)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{groomed (soft drop)}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:next_pilgrimage:cmssw_event}
+\todo{A $t\bar t$ event of JitJetSW taken through the same jobs: \code{slimmedJetsAK8} with its soft-drop mass, $N$-subjettiness and tagger scores, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{TTbar/journey_TTbar.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{TTbar/CMSSW/*_30_TTbar_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {TTbar/journey_TTbar.pdf}{Standalone: ...}{fig:next_pilgrimage:journey}
+%   {TTbar/CMSSW/..._30_TTbar_etaphi_run1_event1.png}{\CMSSW: ...}{fig:next_pilgrimage:cmssw}
+\caption[The event at this stage (the top family), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:next_pilgrimage:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:next_pilgrimage:caveats}
+\begin{itemize}
+  \item \todo{One chapter for a second journey: the stops are summarised, not repeated.}
+  \item \todo{A new event: the top ledger does not continue the $b$-jet ledger.}
+  \item \todo{The Run 3 and Phase-2 outlook of the old plan lives in the open problems of each chapter.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:next_pilgrimage:further_reading}
+References already in the bibliography for this stop: \cite{Larkoski:2014wba}, \cite{Dasgupta:2013ihk}, \cite{Krohn:2009th}, \cite{Ellis:2009su}, \cite{Thaler:2010tr}, \cite{Larkoski:2013eya}, \cite{Dreyer:2018nbf}, \cite{CMS:2020poo}, \cite{Lapsien:2016zor}, \cite{Qu:2019gqs}, \cite{Kasieczka:2019dbj}.
+\todo{Literature survey: soft drop and mMDT, $N$-subjettiness, energy correlators, the Lund plane, HOTVR, heavy-object tagging at CMS, the top-tagging landscape; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:next_pilgrimage:open_problems}
+\todo{Literature survey: boosted objects at 200 collisions, substructure in the HGCAL, tagging at Level-1, the other families ($W$, $Z$, $H$).}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+Every jet is a journey; this was one of them.

@@ -1,0 +1,18 @@
+% chapter 14, design: from the Level-1 accept to the streams. The numbers of rates are the design figures of Run 3
+% quoted in the text; the counts of paths are those of the menu of the CMSSW run of JitJetSW.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=15mm},
+  nt/.style={font=\scriptsize,align=center}]
+\node[b,text width=2.2cm] (l1) at (0,0) {\textbf{Level-1}\\$40$ MHz in\\$\sim110$ kHz out};
+\node[b,text width=2.4cm,fill=green!12] (eb) at (3.3,0) {\textbf{event builder}\\$\sim700$ blocks\\$\to$ one raw event};
+\node[draw,rounded corners=3pt,fill=blue!6,minimum width=8.4cm,minimum height=42mm] (farm) at (9.4,0) {};
+\node[nt,font=\scriptsize\bfseries] at (9.4,1.8) {the farm: $\sim200$ nodes, each $2\times64$ cores and $2$ GPUs};
+\foreach \y/\t in {0.95/{path 1:\quad seed $\to$ producers $\to$ filter $\to$ \ldots},0.35/{path 2:\quad seed $\to$ filter},-0.25/{\ldots},-0.85/{path $754$:\quad seed $\to$ producers $\to$ filter}}{
+  \node[draw,fill=white,minimum width=7.6cm,minimum height=4.5mm,font=\scriptsize,anchor=center] at (9.4,\y) {\t};}
+\node[nt] at (9.4,-1.6) {one event per process; a module runs once, whoever asks};
+\node[b,text width=2.5cm,fill=orange!12] (out) at (17.0,1.1) {\textbf{streams}\\physics, parking,\\scouting, calibration};
+\node[b,text width=2.5cm] (no) at (17.0,-1.1) {\textbf{no path accepts}\\the raw event\\is deleted};
+\draw[->,thick] (l1) -- (eb); \draw[->,thick] (eb) -- (farm);
+\draw[->,thick] (farm.east |- out) -- (out) node[midway,above,nt]{a few kHz};
+\draw[->,thick,red!70!black] (farm.east |- no) -- (no) node[midway,below,nt,text=red!70!black]{$\sim98\,\%$};
+\end{tikzpicture}

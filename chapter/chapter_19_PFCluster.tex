@@ -1,0 +1,200 @@
+% ---------------------------------------------------------------------------
+% Chapter 19: Drawing the Neighbourhoods: Particle-Flow Clusters
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/PFCluster/,
+% the technical companion is chapter/chapter_19_PFCluster.md, and the CMSSW side
+% is chapter 19 of JitJetSW, linked from example/PFCluster/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/pfcluster_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{Drawing the Neighbourhoods: Particle-Flow Clusters}
+\chaptermark{Drawing the Neighbourhoods}
+\label{ch:drawing_the_neighbourhoods}
+
+\begin{journeybox}
+One traveller does not fill one room. A photon spreads over a handful
+of crystals, a hadron over several tiles, and where two travellers arrive
+side by side their rooms overlap. The census takers therefore begin by
+drawing neighbourhoods: starting from the brightest room, they add every
+neighbour with the lights on until the lit area ends. Where one
+neighbourhood has two bright rooms, the energy of the rooms in between is
+shared between the two according to the distance to each. A neighbourhood
+is the first guess at one neutral traveller, or at the luggage of a
+charged one. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{particle-flow rec-hits and their thresholds; seeds; topological
+clusters; the Gaussian sharing of energy between seeds; cluster position
+(log-weighting) and depth; clusters in the ECAL, the HCAL (with depth
+segmentation), the HF and the preshower; cluster calibration.
+The one number to take away: \todo{the number of clusters in the cone of our jet and their energy, against the photons and neutral hadrons of the photograph}.}
+
+\section{What we will see at this stop}
+\label{sec:drawing_the_neighbourhoods:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+The rec-hits of \cref{ch:weighing_the_avatars} are energies per cell.
+Particle flow does not work with towers, which would merge everything in
+$0.087\times0.087$; it needs clusters as fine as the granularity allows,
+so that a photon three centimetres from a charged pion keeps its own
+energy. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:drawing_the_neighbourhoods:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/PFCluster/Standalone/animate_standalone_PFCluster_stills.pdf}.}
+\caption[Key frames of the animated stage: particle-flow clusters]{Key frames of the animated
+stage, particle-flow clusters. \todo{Caption.}}
+\label{fig:drawing_the_neighbourhoods:stills}
+\end{figure}
+
+\paragraph{The picture to carry: a neighbourhood with two bright rooms.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: a grid of ECAL crystals with two seeds, the topological cluster around them and the shared fractions. TikZ in
+\file{chapter/tikz/pfcluster_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: a neighbourhood with two bright rooms (\file{chapter/tikz/pfcluster_picture.tex}).}
+\caption[Drawing the Neighbourhoods: the picture to carry]{Drawing the Neighbourhoods: a neighbourhood with two bright rooms. \todo{Caption.}}
+\label{fig:drawing_the_neighbourhoods:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:drawing_the_neighbourhoods:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (the CMSSW clustering parameters applied to the same rec-hits) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_19_PFCluster}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[Drawing the Neighbourhoods: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:drawing_the_neighbourhoods:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+PF rec-hits above threshold, ECAL / HCAL & \todo{} & \todo{} & \todo{} \\
+seeds, ECAL / HCAL & \todo{} & \todo{} & \todo{} \\
+topological clusters / PF clusters, ECAL & \todo{} & \todo{} & \todo{} \\
+topological clusters / PF clusters, HCAL & \todo{} & \todo{} & \todo{} \\
+cluster energy in the cone of our jet, ECAL / HCAL [GeV] & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:drawing_the_neighbourhoods:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{Particle-flow rec-hits and thresholds}
+\label{sec:drawing_the_neighbourhoods:rechits}
+\todo{(C2-1) What is noise and what is the tail of a shower is decided by a threshold per cell.
+(C2-2) TikZ: the noise distribution of a crystal and of a tile with the thresholds.
+(C2-3) $E_{\mathrm{cell}}>n\,\sigma_{\mathrm{noise}}(\eta,\mathrm{depth})$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the rec-hit spectrum of our crossing with the thresholds.}
+
+\subsection{Seeds and topological clusters}
+\label{sec:drawing_the_neighbourhoods:topo}
+\todo{(C2-1) A seed is a local maximum; a topological cluster grows from it through neighbours above threshold.
+(C2-2) TikZ: seed, four or eight neighbours, growth.
+(C2-3) seed: $E>E_{\mathrm{seed}}$ and $E>E_{\mathrm{neighbours}}$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the topological clusters in the cone of our jet.}
+
+\subsection{Sharing energy between seeds}
+\label{sec:drawing_the_neighbourhoods:sharing}
+\todo{(C2-1) One topological cluster with $N$ seeds is $N$ particles; the cells are shared.
+(C2-2) TikZ: two Gaussians on a row of crystals and the fraction of each cell.
+(C2-3) $f_{ji}=\dfrac{A_i\,e^{-(\vec c_j-\vec\mu_i)^2/2\sigma^2}}{\sum_k A_k\,e^{-(\vec c_j-\vec\mu_k)^2/2\sigma^2}}$, iterated.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the convergence of the positions for a two-seed cluster of our jet.}
+
+\subsection{Position, depth and calibration}
+\label{sec:drawing_the_neighbourhoods:position}
+\todo{(C2-1) A cluster is an energy at a point, and the point is not the centre of the hottest cell.
+(C2-2) TikZ: the log-weighted position and the shower depth.
+(C2-3) $w_i=\max\!\big(0,\,w_0+\ln(E_i/E)\big)$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: cluster position against the entry point of the particle from \cref{ch:crowd_at_the_border}.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:drawing_the_neighbourhoods:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/PFCluster/event_PFCluster.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{Drawing the Neighbourhoods}{tab:drawing_the_neighbourhoods:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{ECAL clusters in the cone of our jet}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{HCAL clusters in the cone of our jet}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{photons and neutral hadrons of the photograph}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{photons and neutral hadrons of the photograph}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:drawing_the_neighbourhoods:cmssw_event}
+\todo{\code{particleFlowClusterECAL}, \code{particleFlowClusterHCAL} and \code{particleFlowClusterHF} of our event, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{PFCluster/journey_PFCluster.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{PFCluster/CMSSW/*_19_PFCluster_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {PFCluster/journey_PFCluster.pdf}{Standalone: ...}{fig:drawing_the_neighbourhoods:journey}
+%   {PFCluster/CMSSW/..._19_PFCluster_etaphi_run1_event1.png}{\CMSSW: ...}{fig:drawing_the_neighbourhoods:cmssw}
+\caption[The event at this stage (particle-flow clusters), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:drawing_the_neighbourhoods:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:drawing_the_neighbourhoods:caveats}
+\begin{itemize}
+  \item \todo{A cluster is not yet a particle: charged hadrons deposit clusters too.}
+  \item \todo{The HCAL cluster energy is at the electromagnetic scale until \cref{ch:census_takers}.}
+  \item \todo{The sharing assumes a shower width, which is right for photons and a guess for hadrons.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:drawing_the_neighbourhoods:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2017yfk}.
+\todo{Literature survey: the particle-flow paper (sections on clustering), PF clustering on GPUs in Run 3; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:drawing_the_neighbourhoods:open_problems}
+\todo{Literature survey: clustering in three dimensions in the HGCAL (CLUE, TICL).}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+The neighbourhoods are drawn; the next question is who came with whom.

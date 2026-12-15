@@ -1,0 +1,28 @@
+1 corrections: payload AK4PFHLT evaluated here, against the factors in the log of the CMSSW analyser
+   raw 146.5 GeV at eta -3.76: L1FastJet 0.8390 (CMSSW 0.8390), total 0.8254 (0.8254) -> 120.9 GeV (120.9)  PASS
+   raw 79.5 GeV at eta -1.57: L1FastJet 0.8819 (CMSSW 0.8820), total 1.0532 (1.0533) -> 83.7 GeV (83.8)  PASS
+   (the inputs are the rounded numbers of the log: three digits of rho, area and eta)
+2 clustering: 300 of our particles, anti_kt gives 127 jets, the brute-force algorithm 127; same members: True; largest difference in pT 0.0e+00 GeV  PASS
+   rho: 48.8746 from fixed_grid_rho, 48.8746 from a loop over the 198 cells  PASS
+3 round trip: 17 collections unpacked from 652 blocks (2027.4 kB), all identical: True; the file is the one of chapter 13: True  PASS
+4 rec-hits: the fit against the energy received in our crossing, channels that received more than 1 GeV
+   EB:   68 channels; fit / received: median 0.898, spread 0.115; simple estimate / received: median 1.011, spread 0.123
+   EE:  100 channels; fit / received: median 0.901, spread 0.395; simple estimate / received: median 1.217, spread 3.420
+   HB:  104 channels; fit / received: median 0.878, spread 0.281; simple estimate / received: median 1.004, spread 0.218
+   HE:  962 channels; fit / received: median 0.863, spread 0.293; simple estimate / received: median 1.568, spread 1.062
+5 tracks: 46 charged particles of the family above 1 GeV, |eta| < 2.4, born within 2 cm of the beam; 40 leave hits in three pixel layers
+   found as a full track: 44 (96 %), of those with three layers 39 (98 %)
+   pT(track) / pT(true) - 1: median -0.002, spread 0.054 (within 0.5), 2 beyond 20 %
+   in our jet: 12 of 13 found, carrying 62.5 of 66.9 GeV
+   of the 172 full tracks, 128 (290.8 GeV) match none of them: neighbours from the crowd at a kept vertex, softer particles, wrong combinations
+6 vertices: 64 collisions in our crossing, 31 vertices; the first at z = +0.1540 cm, the family's collision at +0.1570 cm: -30 um  PASS
+   27 of 31 vertices lie within 500 um of a collision (median distance 61 um); the three kept: z +0.154 cm, nearest collision 20 um, 4 collisions within 1 mm; z +0.288 cm, nearest collision 87 um, 2 collisions within 1 mm; z -0.073 cm, nearest collision 7 um, 1 collisions within 1 mm
+7 jets: online against true (chapter 7), jets of the family above 30 GeV
+   true   99.8 at eta -1.44: L1   86.0, calo   55.2 ->   72.1, PF   90.0 ->   92.9
+   true   94.1 at eta -3.45: L1   72.0, calo   92.4 ->   64.1, PF   94.4 ->   68.1
+   true   60.5 at eta -3.39: L1   35.5, calo   63.7 ->   35.1, PF   65.2 ->   39.5
+   true   48.1 at eta +0.28: L1   59.0, calo   41.8 ->   53.9, PF   56.6 ->   55.3
+   true   46.4 at eta -2.52: L1   29.5, calo   36.8 ->   28.3, PF   55.5 ->   50.7
+   true   40.7 at eta -2.07: L1   58.0, calo   48.1 ->   50.6, PF   64.4 ->   59.3
+   corrected / true: PF mean 1.00, spread 0.27; calo (stand-in corrections) mean 0.83, spread 0.26
+all checks that have a criterion: PASS

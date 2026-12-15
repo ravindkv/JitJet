@@ -1,0 +1,18 @@
+% chapter 14, the factorised correction as it is applied online, with our jet, and the offline chain below it.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>={Stealth[length=2mm]},nt/.style={font=\scriptsize,align=center},
+  b/.style={draw,rounded corners=2pt,fill=black!5,align=center,inner sep=3pt,font=\scriptsize,minimum height=14mm,text width=2.9cm}]
+\node[nt,font=\scriptsize\bfseries,anchor=west] at (-1.9,1.2) {online (payload \texttt{AK4PFHLT})};
+\node[b,fill=green!12,text width=2.0cm] (raw) at (-0.6,0) {\textbf{raw jet}\\$90.0\GeV$};
+\node[b] (l1) at (3.0,0) {\textbf{L1FastJet}\\$f(\rhoPU,A,p_T,\eta)$\\$\times0.851$};
+\node[b] (l2) at (7.0,0) {\textbf{L2Relative}\\$f(p_T,\eta)$, simulation\\$\times1.213$};
+\node[b,fill=black!2,text=black!55] (l3) at (11.0,0) {\textbf{L3Absolute,\\L2L3Residual}\\$\times1$};
+\node[b,fill=green!12,text width=2.0cm] (out) at (14.6,0) {\textbf{HLT jet}\\$92.9\GeV$};
+\draw[->,thick] (raw) -- (l1); \draw[->,thick] (l1) -- (l2) node[midway,above,nt]{$76.6$}; \draw[->,thick] (l2) -- (l3) node[midway,above,nt]{$92.9$}; \draw[->,thick] (l3) -- (out);
+\node[nt,font=\scriptsize\bfseries,anchor=west] at (-1.9,-1.55) {offline (\cref{ch:tax_office})};
+\node[b,minimum height=9mm,fill=black!2] (o1) at (3.0,-2.5) {pile-up offset, per era};
+\node[b,minimum height=9mm,fill=black!2] (o2) at (7.0,-2.5) {simulated response};
+\node[b,minimum height=9mm,fill=orange!12] (o3) at (11.0,-2.5) {residuals from data:\\dijet, $\gamma$+jet, $Z$+jet};
+\node[b,minimum height=9mm,fill=orange!12,text width=2.0cm] (o4) at (14.6,-2.5) {resolution,\\flavour};
+\draw[->] (o1) -- (o2); \draw[->] (o2) -- (o3); \draw[->] (o3) -- (o4);
+\draw[densely dotted] (l1) -- (o1); \draw[densely dotted] (l2) -- (o2); \draw[densely dotted] (l3) -- (o3);
+\end{tikzpicture}

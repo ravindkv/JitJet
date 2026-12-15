@@ -1,0 +1,104 @@
+% written by example/HLT/Standalone/tables_HLT.py: do not edit
+\newcommand{\hltRoundRows}{%
+pixel digis & 95\,764 & 95\,764 & identical \\
+strip digis & 514\,983 & 514\,983 & identical \\
+ECAL frames (EB, EE) & 2\,669 & 2\,669 & identical \\
+ECAL trigger primitives & 4\,032 & 4\,032 & identical \\
+ECAL selective-readout flags & 3\,600 & 3\,600 & identical \\
+preshower strips & 24\,680 & 24\,680 & identical \\
+HB, HE frames & 5\,737 & 5\,737 & identical \\
+HF frames & 1\,728 & 1\,728 & identical \\
+HCAL trigger primitives & 4\,824 & 4\,824 & identical \\
+CSC strip digis & 3\,040 & 4\,496 & identical; $1\,456$ more, empty \\
+CSC wire digis & 175 & 175 & identical \\
+DT digis & 132 & 132 & identical \\
+RPC digis & 17 & 17 & identical \\
+GEM digis & 74 & 74 & identical \\
+Level-1 towers & 5\,760 & 5\,760 & identical \\
+Level-1 jets & 8 & 8 & identical \\
+Level-1 algorithm bits & 48 & 48 & identical \\}
+\newcommand{\hltRechitRows}{%
+EB & 1\,837 & 506.5 & 279.3 & 296.2 & 605.0 & 1.01 & 0.90 \\
+EE & 832 & 1\,176.1 & 504.4 & 447.6 & 1\,785.4 & 1.22 & 0.90 \\
+HB & 1\,932 & 877.1 & 676.2 & 428.8 & 589.4 & 1.00 & 0.88 \\
+HE & 3\,805 & 7\,470.6 & 3\,377.5 & 3\,754.7 & 9\,291.4 & 1.57 & 0.86 \\}
+\newcommand{\hltJetRows}{%
+our jet & 99.8 & $-1.44$ & 86.0 & 55.2 & 72.1 & 90.0 & 92.9 & 0.93 \\
+family & 94.1 & $-3.45$ & 72.0 & 92.4 & 64.1 & 94.4 & 68.1 & 0.72 \\
+family & 60.5 & $-3.39$ & 35.5 & 63.7 & 35.1 & 65.2 & 39.5 & 0.65 \\
+family & 48.1 & $+0.28$ & 59.0 & 41.8 & 53.9 & 56.6 & 55.3 & 1.15 \\
+family & 46.4 & $-2.52$ & 29.5 & 36.8 & 28.3 & 55.5 & 50.7 & 1.09 \\
+family & 40.7 & $-2.07$ & 58.0 & 48.1 & 50.6 & 64.4 & 59.3 & 1.46 \\}
+\newcommand{\hltVertexRows}{%
+0 & $+0.154$ & 58 & 1\,177.4 & 1.00 & kept \\
+1 & $+0.288$ & 33 & 441.7 & 0.38 & kept \\
+2 & $-0.073$ & 15 & 438.1 & 0.37 & kept \\
+3 & $+1.078$ & 82 & 240.7 & 0.20 & -- \\
+4 & $+6.787$ & 28 & 207.8 & 0.18 & -- \\
+5 & $-7.362$ & 3 & 128.3 & 0.11 & -- \\}
+\newcommand{\hltParticleRows}{%
+charged hadron & 172 & 469.4 & 16 & 70.3 & 17 & 68.3 \\
+photon & 288 & 215.6 & 5 & 14.6 & 13 & 22.8 \\
+neutral hadron & 587 & 656.3 & 5 & 5.5 & 1 & 9.0 \\
+HF hadronic & 771 & 1\,526.9 & 0 & 0.0 & -- & -- \\
+HF electromagnetic & 712 & 648.0 & 0 & 0.0 & -- & -- \\
+\midrule
+all & 2\,530 & 3\,516.2 & 26 & 90.4 & 31 & 100.1 \\}
+\newcommand{\hltPathRows}{%
+\texttt{HLT\_PFJet40} & \texttt{L1\_ZeroBias} & 72.1 $>$ 10 & 92.9 & $+52.9$ & \textbf{accepted} \\
+\texttt{HLT\_PFJet60} & \texttt{L1\_ZeroBias} & 72.1 $>$ 40 & 92.9 & $+32.9$ & \textbf{accepted} \\
+\texttt{HLT\_PFJet80} & \texttt{L1\_ZeroBias} & 72.1 $>$ 50 & 92.9 & $+12.9$ & \textbf{accepted} \\
+\texttt{HLT\_PFJet110} & \texttt{L1\_SingleJet90} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet140} & \texttt{L1\_SingleJet90} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet200} & \texttt{L1\_SingleJet120} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet260} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet320} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet400} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet450} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet500} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJet550} & \texttt{L1\_SingleJet180} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_PFJetFwd80} & \texttt{L1\_SingleJet60\_FWD2p5} & 64.1 $>$ 50 & 68.1 & $-11.9$ & stopped by its PF cut \\
+\texttt{HLT\_PFJetFwd140} & \texttt{L1\_SingleJet90\_FWD2p5} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_AK8PFJet80} & \texttt{L1\_ZeroBias} & 72.1 $>$ 50 & 107.0 & $+27.0$ & \textbf{accepted} \\
+\texttt{HLT\_AK8PFJet140} & \texttt{L1\_SingleJet90} & -- & -- & -- & seed did not fire \\
+\texttt{HLT\_DiPFJetAve80} & \texttt{L1\_ZeroBias} & -- & 80.5 & $+0.5$ & \textbf{accepted} \\
+\texttt{HLT\_PFHT180} & \texttt{L1\_HTT120er} & -- & 258.1 & $+78.1$ & \textbf{accepted} \\}
+\newcommand{\hltOurJetRows}{%
+the family alone & 2.4 & 10 / 55.9 & 44.5 & 73.3 & 71.4 & 0.996 & 1.217 & 86.5 & 218 & 5 \\
+with its crowd & 48.9 & 16 / 70.3 & 55.2 & 72.1 & 90.0 & 0.851 & 1.213 & 92.9 & 258 & 6 \\
+\quad no offset correction & 48.9 & 16 / 70.3 & 55.2 & 90.6 & 90.0 & 1.005 & 1.205 & 108.9 & 558 & 7 \\
+\quad tracks of all $31$ vertices & 66.5 & 26 / 89.4 & 55.2 & 72.1 & 88.8 & 0.794 & 1.217 & 85.8 & 1402 & 6 \\}
+\newcommand{\hltNumbersRows}{%
+correction of the \CMSSW jet of $79.5\GeV$: L1FastJet, total & 0.8819, 1.0532 & 0.8820, 1.0533 \\
+correction of the \CMSSW jet of $146.5\GeV$: L1FastJet, total & 0.8390, 0.8254 & 0.8390, 0.8254 \\
+\antikt jets of $300$ particles; largest difference [GeV] & 127; 0.0 & 127 (brute force) \\
+signal vertex: found $-$ true [$\mu$m] & $-30$ & $+26$ \\
+\midrule
+raw event [kB] & 2\,027.4 & 1\,734.1 \\
+calorimeter towers, $\sum E_T$ [GeV] & 2\,389, 3\,347.7 & 1\,958, 2\,195.6 \\
+\rhoPU, calorimeter / Particle Flow [GeV] & 41.9 / 48.9 & 26.5 / 31.7 \\
+pixel tracks, vertices, vertices kept & 1\,129, 31, 3 & 2\,251, 27, 3 \\
+full tracks; particles & 172; 2\,530 & 270; 1\,392 \\
+our jet: true $\to$ Level-1 [GeV] & 99.8 $\to$ 86.0 & 117.8 $\to$ 93.5 \\
+\quad calorimeter jet, raw $\to$ corrected & 55.2 $\to$ 72.1$^\ast$ & 64.7 $\to$ 90.4 \\
+\quad Particle-Flow jet, raw $\to$ corrected & 90.0 $\to$ 92.9 & 79.5 $\to$ 83.8 \\
+highest single-jet path accepted & \texttt{HLT\_PFJet80} & \texttt{HLT\_PFJet110} \\}
+\newcommand{\hltJetLedgerRows}{%
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{99.83}{14.83}{31}{--}
+\ledgerrow{the Level-1 jet (chapter 12)}{86.0}{--}{81}{--}
+\ledgerrow{the towers in its circle}{64.0}{--}{49}{--}
+\ledgerrow{the calorimeter jet, raw}{55.2}{9.79}{33}{--}
+\ledgerrow{\quad corrected online (stand-in table)}{72.1}{--}{--}{$+16.9$}
+\ledgerrow{the tracks in its circle}{70.3}{--}{16}{--}
+\ledgerrow{the Particle-Flow jet, raw}{90.0}{14.24}{26}{--}
+\ledgerrow{\quad minus the crowd (L1FastJet, $\times0.851$)}{76.6}{--}{--}{$-13.4$}
+\ledgerrow{\quad the HLT jet (L2Relative, $\times1.213$)}{92.9}{--}{--}{$+16.3$}
+\ledgerrow{\quad (the family alone: 71.4 corrected to)}{86.5}{--}{18}{--}}
+\newcommand{\hltJetLedgerCmsswRows}{%
+\ledgerrow{the photograph, \akfour jet [0] (chapter 7)}{117.79}{16.72}{24}{--}
+\ledgerrow{the Level-1 jet (chapter 12)}{93.5}{--}{81}{--}
+\ledgerrow{the calorimeter jet, raw}{64.7}{--}{--}{--}
+\ledgerrow{\quad corrected online ($\times0.852\times1.642$)}{90.4}{--}{--}{$+25.7$}
+\ledgerrow{the Particle-Flow jet, raw}{79.5}{--}{22}{--}
+\ledgerrow{\quad minus the crowd (L1FastJet, $\times0.882$)}{70.1}{--}{--}{$-9.4$}
+\ledgerrow{\quad the HLT jet (L2Relative, $\times1.194$)}{83.8}{--}{--}{$+13.7$}}

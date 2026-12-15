@@ -1,0 +1,206 @@
+% ---------------------------------------------------------------------------
+% Chapter 15: The Avatars Are Weighed: Calorimeter Rec-Hits
+% SKELETON (2026-12-15), laid out after Constitution.md rules B-E. Every
+% \todo marks text, numbers or figures still to come.
+% The scripts, records, logs and films of this stop will live in example/CaloHit/,
+% the technical companion is chapter/chapter_15_CaloHit.md, and the CMSSW side
+% is chapter 15 of JitJetSW, linked from example/CaloHit/CMSSW/README.md.
+% The TikZ sketches of this stop go to chapter/tikz/calohit_*.tex.
+% The online, lite version of this stop is in chapter 14 (HLT), which will
+% point here once this chapter is written.
+% ---------------------------------------------------------------------------
+%% chapter-local shorthands
+\providecommand{\placeholderfig}[1]{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\todo{#1}}}}
+\chapter{The Avatars Are Weighed: Calorimeter Rec-Hits}
+\chaptermark{The Avatars Are Weighed}
+\label{ch:weighing_the_avatars}
+
+\begin{journeybox}
+The census begins where the parcels from the cavern are opened. Inside
+are the avatars of \cref{ch:customs_form}: rows of counts, ten samples per
+crystal and eight per tile, in the units of the electronics. The first
+clerk of the census puts every avatar on the scales. He subtracts the
+weight of the empty pan, looks at the shape of the pulse to tell the
+family's crossing from the crossings before and after it, and multiplies
+by the constants of his scales. What leaves his desk is no longer a count
+but an energy and a time, one per cell. \todo{Polish the metaphor paragraph (B1).}
+\end{journeybox}
+
+\physicsline{local reconstruction of the calorimeters: from digis to \emph{rec-hits};
+pedestals and gains; the ECAL multifit and the HCAL pulse fit (MAHI);
+out-of-time pileup; intercalibration, laser corrections and response
+corrections; timing; noise, spikes and dead channels; calorimeter towers.
+The one number to take away: \todo{the energy of the rec-hits inside the cone of our jet against the $99.8\GeV$ of the photograph of \cref{ch:family_photograph}}.}
+
+\section{What we will see at this stop}
+\label{sec:weighing_the_avatars:what_we_compute}
+
+% (C1-1) motivation, connected to the previous chapter
+\Cref{ch:avatar_at_the_cavern} left us with the raw event, and
+\cref{sec:second_checkpoint:raw2digi} unpacked it into digis again. A digi is
+ten numbers in ADC counts. Nothing downstream can use it before it is an
+energy in GeV at a known time: this stop turns the samples of every ECAL
+crystal and every HCAL channel into a rec-hit. \todo{Finish the motivation (C1-1) and give the numbers to take away.}
+
+\paragraph{The film.}
+\label{sec:weighing_the_avatars:animation}
+% (C1-2) one paragraph, at most one figure of key frames
+\todo{One paragraph on the film of this stop in the playlist of \jitjetworld.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{Key frames of the film, from
+\file{example/CaloHit/Standalone/animate_standalone_CaloHit_stills.pdf}.}
+\caption[Key frames of the animated stage: calorimeter rec-hits]{Key frames of the animated
+stage, calorimeter rec-hits. \todo{Caption.}}
+\label{fig:weighing_the_avatars:stills}
+\end{figure}
+
+\paragraph{The picture to carry: a pulse on the scales.}
+% (C1-3) a sketch or diagram
+\todo{The picture to carry: one pulse of ten samples, the in-time template and the out-of-time templates under it, and the amplitude that the fit returns. TikZ in
+\file{chapter/tikz/calohit_*.tex}.}
+
+\begin{figure}[htbp]\centering
+\placeholderfig{TikZ: a pulse on the scales (\file{chapter/tikz/calohit_picture.tex}).}
+\caption[The Avatars Are Weighed: the picture to carry]{The Avatars Are Weighed: a pulse on the scales. \todo{Caption.}}
+\label{fig:weighing_the_avatars:sketch}
+\end{figure}
+
+\paragraph{The number, three ways.}
+\label{sec:weighing_the_avatars:validation}
+% (C1-4) the agreement table, one or two paragraphs
+\todo{One or two paragraphs on the agreement table: the standalone script,
+the official package (the CMSSW multifit and MAHI on the same samples) and \CMSSW (the job of JitJetSW). How
+each column is produced is in the companion,}
+\begin{center}
+  \companion{chapter_15_CaloHit}
+\end{center}
+
+\begin{table}[htbp]\centering\small
+\caption[The Avatars Are Weighed: the numbers obtained three ways]{The numbers of this stop
+obtained three ways. \todo{Caption: what each column is.}}
+\label{tab:weighing_the_avatars:numbers}
+\begin{tabular}{lrrr}\toprule
+ & standalone & official & \CMSSW 2025 \\ \midrule
+ECAL rec-hits above threshold, barrel / endcap & \todo{} & \todo{} & \todo{} \\
+HCAL rec-hits above threshold, HB / HE / HF & \todo{} & \todo{} & \todo{} \\
+rec-hit energy in the cone of our jet, ECAL / HCAL [GeV] & \todo{} & \todo{} & \todo{} \\
+out-of-time energy removed by the fits [GeV] & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Let us dive into the details: the theory}
+\label{sec:weighing_the_avatars:theory}
+% Every subsection: (C2-1) motivation, (C2-2) TikZ sketch, (C2-3) equation,
+% (C2-4) numbers for our event from the -v log, inline, (C2-5) one plot.
+
+\subsection{From counts to an amplitude: pedestals and gains}
+\label{sec:weighing_the_avatars:pedestal_gain}
+\todo{(C2-1) A sample is a pedestal plus a signal, in one of three gains (ECAL) or in the non-linear code of a QIE (HCAL).
+(C2-2) TikZ: the gain switch of an ECAL sample and the QIE code of an HCAL sample undone.
+(C2-3) $A_i=(\mathrm{ADC}_i-P)\,g_i$ and the linearised charge of a QIE.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the linearised samples of the hottest crystal and the hottest tile of our jet.}
+
+\subsection{The ECAL multifit}
+\label{sec:weighing_the_avatars:ecal_multifit}
+\todo{(C2-1) A crystal's pulse lasts longer than 25 ns, so the crossings before and after ours sit under it.
+(C2-2) TikZ: ten samples as a sum of one in-time and nine out-of-time templates.
+(C2-3) $\chi^2=\big(\sum_j A_j\,\vec p_j-\vec S\big)^{T}\mathbf{C}^{-1}\big(\sum_j A_j\,\vec p_j-\vec S\big)$, $A_j\ge 0$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the fitted amplitudes per bunch crossing for a crystal of our jet.}
+
+\subsection{The HCAL pulse fit: MAHI}
+\label{sec:weighing_the_avatars:hcal_mahi}
+\todo{(C2-1) Eight samples, three of them carrying the pulse, and the same out-of-time problem.
+(C2-2) TikZ: the HCAL pulse shape over the time slices and the three fitted crossings.
+(C2-3) the same non-negative least squares with the HCAL covariance (pedestal, photostatistics, pulse-shape).
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: method 0 against MAHI for the channels of our jet.}
+
+\subsection{From an amplitude to an energy: calibration}
+\label{sec:weighing_the_avatars:calibration}
+\todo{(C2-1) An amplitude becomes an energy through constants that are themselves measurements: one per channel, one per time.
+(C2-2) TikZ: the chain of constants: ADC-to-GeV, intercalibration, laser (transparency) correction, response correction.
+(C2-3) $E=G\,c_i\,L_i(t)\,A$ for the ECAL; $E=g_i\,r_i\,Q$ for the HCAL.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the rec-hit energy against the simulated energy of \cref{ch:crowd_at_the_border}, cell by cell.}
+
+\subsection{Time, noise and towers}
+\label{sec:weighing_the_avatars:towers}
+\todo{(C2-1) A rec-hit has a time and a quality, and a calorimeter jet needs towers.
+(C2-2) TikZ: one HCAL tower and the $5	imes5$ crystals in front of it.
+(C2-3) the time from the pulse shape and the tower sum $E_{\mathrm{tower}}=\sum_{\mathrm{cells}}E$.
+(C2-4) Numbers for our event from the \code{-v} log.
+(C2-5) Plot: the rec-hit times of our crossing and of the out-of-time crowd.}
+
+\paragraph{The recipe.}
+\todo{The recipe, step by step, that the standalone script runs.}
+
+\section{The energy ledger: our jet at this stage}
+\label{sec:weighing_the_avatars:ledger}
+% (C3-1) the ledger table, "The same event in CMSSW", one figure page
+\todo{What the record \file{example/CaloHit/event_CaloHit.*} holds, and what the
+ledger says.}
+
+\begin{ledgerboth}{The Avatars Are Weighed}{tab:weighing_the_avatars:ledger}{%
+\todo{What the two blocks are.}}
+\ledgerblock{Standalone (seed 1)}
+\ledgerrow{rec-hits in the cone of our jet, ECAL}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{rec-hits in the cone of our jet, HCAL}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerrow{calorimeter jet from towers, raw}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\ledgerblock{\CMSSW (run 1, event 1)}
+\ledgerrow{calorimeter jet from towers, raw}{\todo{}}{\todo{}}{\todo{}}{\todo{}}
+\end{ledgerboth}
+
+\paragraph{The same event in \CMSSW.}
+\label{sec:weighing_the_avatars:cmssw_event}
+\todo{The \code{RECO} step of JitJetSW: \code{ecalRecHit}, \code{hbhereco}, \code{hfreco}, \code{horeco} and \code{towerMaker} of our event, read from the log of the analyser.}
+
+\begin{figure}[p]\centering
+\placeholderfig{Standalone display: \file{CaloHit/journey_CaloHit.pdf}.}\\[2mm]
+\placeholderfig{\CMSSW display: \file{CaloHit/CMSSW/*_15_CaloHit_etaphi_run1_event1.png}.}
+% when the files exist:
+% \ledgerdisplays
+%   {CaloHit/journey_CaloHit.pdf}{Standalone: ...}{fig:weighing_the_avatars:journey}
+%   {CaloHit/CMSSW/..._15_CaloHit_etaphi_run1_event1.png}{\CMSSW: ...}{fig:weighing_the_avatars:cmssw}
+\caption[The event at this stage (calorimeter rec-hits), standalone and \CMSSW]{The event at
+this stage, standalone (top) and \CMSSW (bottom). \todo{Caption.}}
+\label{fig:weighing_the_avatars:displays}
+\end{figure}
+
+\subsection{What this stop is, and what it is not}
+\label{sec:weighing_the_avatars:caveats}
+\begin{itemize}
+  \item \todo{An energy per cell, not a particle: nobody has been counted yet.}
+  \item \todo{The constants of simulation are exact; in data they are the largest part of the work.}
+  \item \todo{The response to hadrons is still below one: \cref{ch:tax_office} exists for it.}
+\end{itemize}
+
+\section{Further reading}
+\label{sec:weighing_the_avatars:further_reading}
+References already in the bibliography for this stop: \cite{CMS:2013lxn}, \cite{CMS:2024ecalperf}, \cite{CMS:2023hcalreco}, \cite{CMS:2019hcalcal}.
+\todo{Literature survey: the ECAL multifit paper, the HCAL local reconstruction of Run 3, calorimeter timing; add the missing entries to
+\file{reference/JitJet.bib}.}
+
+\begin{pitfalls}
+\begin{itemize}[nosep]
+  \item \todo{Pitfall 1.}
+  \item \todo{Pitfall 2.}
+\end{itemize}
+\end{pitfalls}
+
+\begin{exercises}
+\item \todo{Exercise 1.}
+\item \todo{Exercise 2.}
+\end{exercises}
+
+\subsection*{Open problems in the context of Phase-2 LHC}
+\label{sec:weighing_the_avatars:open_problems}
+\todo{Literature survey: the HGCAL rec-hits, the barrel ECAL at 160 MHz sampling with 30 ps timing, and local reconstruction on GPUs.}
+\begin{enumerate}
+  \item \todo{Open problem 1.}
+  \item \todo{Open problem 2.}
+\end{enumerate}
+Every cell now has a weight; the next clerk follows the footprints in the tracker.

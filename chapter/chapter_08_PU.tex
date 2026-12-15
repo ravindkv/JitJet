@@ -69,7 +69,7 @@ walks, and how much of it falls inside our jet before any detector has
 seen a single particle. The mitigation, the tracks that point back to the
 right vertex, is the business of
 \crefrange{ch:crossing_the_border}{ch:the_police}; the correction that
-pays for what cannot be removed is \cref{ch:paying_for_uninvited}. Here we
+pays for what cannot be removed is \cref{sec:tax_office:offset}. Here we
 only let the crowd arrive and measure what it does.
 
 The crowd is the crowd of 2025, and the choice deserves a sentence. The
@@ -631,7 +631,7 @@ The crowd walks in the same picture, but not from the same point. Two
 bunches of protons pass through each other, and a collision can happen
 anywhere in their overlap and at any moment of it; the region where the
 collisions happen, the \emph{beam spot}, is what the vertex finder of
-\cref{ch:footprints} will use to tell the crowd from the family, and
+\cref{ch:where_the_family_set_out} will use to tell the crowd from the family, and
 its time spread is what no detector of Run~3 can resolve.
 \Cref{fig:crowd_on_the_road:region_sketch} draws it. Bunch~1 moves along
 $+z$ and bunch~2 along $-z$; at the laboratory time $t$ their centres are
@@ -825,7 +825,7 @@ jet are the top few percent and would pull a mean up, $83$ against $75$
 in our crossing, and the median ignores them as long as fewer than half
 the patches are jets, which is true of any event. Two choices of patch are
 in use. CMS's \code{fixedGridRhoFastjetAll}, the \rhoPU of the jet energy
-corrections of \cref{ch:paying_for_uninvited}, is \FASTJET's
+corrections of \cref{sec:tax_office:offset}, is \FASTJET's
 \code{GridMedianBackgroundEstimator} on the particles of the whole
 detector: a fixed grid of $18$ by $11$ cells of $0.56\times0.57$ over
 $|y|<5$, in rapidity and with $\phi$ counted from zero, as \FASTJET draws
@@ -885,7 +885,7 @@ $0.54$ when the script scatters its ghosts with four other seeds, the
 jets themselves unchanged;
 the leading twelve jets of the crossing range from $0.49$ to $0.59$. The
 subtraction is then one line, \cref{eq:crowd_on_the_road:area}, the
-\code{L1FastJet} correction of \cref{ch:paying_for_uninvited} in its
+\code{L1FastJet} correction of \cref{sec:tax_office:offset} in its
 generator-level form, and the script can check it against a truth the
 detector never has, because every constituent of a mixed jet carries the
 collision it came from: our jet reads $133.53\GeV$ with the crowd,
@@ -908,13 +908,13 @@ more, and the little more is the family's doing: with the \rhoPU of the
 crowd alone the residual would be $+2.0\pm6.1\GeV$, the median of an
 uneven crowd sitting below its mean, and the signal, by raising the
 median six GeV per unit area, takes three GeV more out of every jet; the
-offset corrections of \cref{ch:paying_for_uninvited}
+offset corrections of \cref{sec:tax_office:offset}
 measure and remove exactly this kind of bias. And it cannot remove the
 fluctuation: the crowd inside a circle of area $0.5$ varies by $\pm8\GeV$
 from crossing to crossing, the estimate $\rhoPU A$ follows only the part
 of that which is common to the whole plane, and $\pm6\GeV$ remain, on a
 $100\GeV$ jet whose own photograph was stable to half a GeV. This is the
-first term of the jet resolution of \cref{ch:wobbly_ruler} in Run~3, and
+first term of the jet resolution of \cref{sec:tax_office:resolution} in Run~3, and
 the reason the chapters between here and there exist: a subtraction that
 knows which particles came from which vertex, \cref{ch:the_police}, can
 do what a density cannot. \Cref{fig:crowd_on_the_road:theory_rho} shows
@@ -1061,7 +1061,7 @@ signal with its in-time pileup, by kind and by region, number and scalar
 by \file{overlay_ledger.py} from \file{event_PU.lhe} and the library in
 the layout of the \CMSSW ledger of the companion. The out-of-time pileup
 is not overlaid: it is removed later from the ECAL and HCAL pulses by
-their local reconstruction (\cref{ch:footprints}), as the in-time pileup
+their local reconstruction (\cref{ch:weighing_the_avatars}), as the in-time pileup
 is removed at the reconstruction stage by CHS and PUPPI
 (\cref{ch:the_police}). The mixed jets are clustered within $|\eta|<5$
 without neutrinos, the photograph on every final particle; the quark is
@@ -1106,7 +1106,7 @@ have to identify live below that threshold. The second half is what the
 subtraction does and does not do, and the ensemble lines of the table
 carry it: the average is removed and a GeV more, the family's own weight
 on the median, a bias the corrections of
-\cref{ch:paying_for_uninvited} calibrate away, and six GeV of
+\cref{sec:tax_office:offset} calibrate away, and six GeV of
 fluctuation remain and are not; our crossing, at $-6\GeV$ for our jet
 and $+6$ for the $\bar b$'s, is one standard deviation on either side.
 The $\bar b$ jet at $\eta=-3.5$, in the
@@ -1115,7 +1115,7 @@ on average a residual a GeV and a half lower, because \rhoPU is one
 number for the whole plane; at $\mup=60$ that $\eta$
 dependence is still smaller than the fluctuation, and the
 $\rhoPU(\eta)$ of \cite{Cacciari:2009dp}, or the $\eta$-dependent offset
-of \cref{ch:paying_for_uninvited}, is the repair where it is not. The
+of \cref{sec:tax_office:offset}, is the repair where it is not. The
 crowd of \cref{fig:crowd_on_the_road:journey} is what the detector of
 \cref{ch:crossing_the_border} will see, hits and all; the photograph of
 \cref{fig:family_photograph:journey}, the same frame without the crowd,
@@ -1177,7 +1177,7 @@ existed; only the truth links of the simulation remember it, and a
 premixed sample does not even keep those. The reconstruction then takes
 the crowd out again in the order in which time can tell it apart. The
 out-of-time pileup goes first, at the local reconstruction of the
-calorimeters (\cref{ch:footprints}): the pulse fits of the ECAL and of the
+calorimeters (\cref{ch:weighing_the_avatars}): the pulse fits of the ECAL and of the
 HCAL (the multifit and MAHI) give every channel one template per
 crossing and keep only the in-time amplitude. The in-time pileup, which
 no clock of Run~3 can separate from the signal, goes later, at the level
@@ -1186,7 +1186,7 @@ subtraction (CHS) drops the charged particles that come from another
 vertex, and PUPPI weights every particle by how likely it is to belong
 to the crowd. What the two leave inside a jet, mostly the neutral part of
 the in-time crowd, is the pedestal of this chapter, and the offset
-correction of \cref{ch:paying_for_uninvited} pays for it with
+correction of \cref{sec:tax_office:offset} pays for it with
 $\rhoPU A$.
 
 \paragraph{The same event in \CMSSW.}
@@ -1337,7 +1337,7 @@ a model rather than a port carry their caveats:
     detector of \cref{ch:crossing_the_border} will lose the neutrals
     below its thresholds, the charged ones below $\pt\simeq0.3\GeV$ that
     curl in the field, and the forward ones in the cracks, so that the
-    $\rhoPU$ of \cref{ch:paying_for_uninvited} is nearer $0.6\GeV$ per
+    $\rhoPU$ of \cref{sec:tax_office:offset} is nearer $0.6\GeV$ per
     collision than $0.9$. The crowd shrinks; its structure does not.
   \item \textbf{One value of \mup, not the profile.} The record mixes at
     a fixed $\mup=60$, the \code{AVE\_60} of the companion's exercise; the
@@ -1350,7 +1350,7 @@ a model rather than a port carry their caveats:
     with their offsets and in the out-of-time columns of the ledger, and
     nowhere else, because nothing at the generator level lasts $25\ns$.
     The calorimeters do: \cref{ch:customs_form} feels them, and the pulse
-    fits of \cref{ch:footprints} take them out again.
+    fits of \cref{ch:weighing_the_avatars} take them out again.
   \item \textbf{The beam spot is a payload, not a model of the beams.}
     \Cref{eq:crowd_on_the_road:region} is what two head-on Gaussian
     bunches give, and \CMSSW's generator draws exactly that shape, but with
@@ -1360,7 +1360,7 @@ a model rather than a port carry their caveats:
     the real one is measured run by run.
   \item \textbf{The visible vertex is a proxy.} Four charged particles of
     $\pt>0.5\GeV$ within $|\eta|<2.5$ is a count, not a fit; the vertex
-    finder of \cref{ch:footprints} needs tracks, and loses more of
+    finder of \cref{ch:where_the_family_set_out} needs tracks, and loses more of
     the crowd than the proxy does.
   \item \textbf{The subtraction is scalar.} $\pt-\rhoPU A$ corrects the
     transverse momentum and leaves the mass of the jet at its inflated
@@ -1442,7 +1442,7 @@ calorimeter~\cite{CMS:2017jpq} and the timing layer~\cite{Butler:2019rpu}.
     plateau falls off at large $|\eta|$ and the detector's response with
     it; a jet in the endcap can be over-subtracted by a \rhoPU measured
     over $|\eta|<5$, and the offset corrections of
-    \cref{ch:paying_for_uninvited} are binned in $\eta$ for that reason.
+    \cref{sec:tax_office:offset} are binned in $\eta$ for that reason.
     \rhoPU also feels the signal itself, which raises the median by
     $6\GeV$ per unit area here, and subtracts that with the crowd.
   \item \textbf{$\pt-\rhoPU A$ can be negative.} A soft jet in a crowded
@@ -1513,7 +1513,7 @@ calorimeter~\cite{CMS:2017jpq} and the timing layer~\cite{Butler:2019rpu}.
 \item A jet of $R=0.8$ has four times the area. Using the ensemble's
   numbers, estimate the pileup inside an $R=0.8$ circle around our jet and
   its fluctuation, and say why the boosted-top jets of
-  \cref{ch:three_families} cannot live with $\rhoPU A$ alone.
+  \cref{ch:next_pilgrimage} cannot live with $\rhoPU A$ alone.
 \item Run \code{--scenario ultimate} and compare the four numbers of
   this chapter, \rhoPU, the pileup inside the circle, the residual and
   the number of pileup jets above $30\GeV$ after the subtraction, between
@@ -1549,7 +1549,7 @@ questions below can each be started with it.
   \item \textbf{The density in $\eta$ and in time.} \rhoPU is one number
     here and one number in \CMSSW; the crowd's plateau is not flat and
     the detector's response to it less so, and at $\mup=200$ the
-    $\eta$-dependent offset of \cref{ch:paying_for_uninvited} becomes
+    $\eta$-dependent offset of \cref{sec:tax_office:offset} becomes
     the largest correction of the chain. With the library, measure
     $\rhoPU_1(\eta)$ and its fluctuation in bins of $\eta$, and ask
     whether a $\rhoPU(\eta,t)$, a density per unit area per unit time
